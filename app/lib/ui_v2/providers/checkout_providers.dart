@@ -417,3 +417,4 @@ final requestsProvider = StateProvider<List<OrderRequest>>((ref) => const []);
 
 /// The batch of requests created by the most recent checkout submission (shown on `/checkout/done`).
 final lastSentRequestsProvider = StateProvider<List<OrderRequest>>((ref) => const []);
+
