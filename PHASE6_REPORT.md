@@ -106,3 +106,4 @@ No issues found! (ran in 15.4s)
    - As a guest, tap "Send request", tap "Create account" in the bottom sheet, create a sample buyer account, then tap the floating cart pill -> Continue and confirm your checkout choices are still selected, then tap "Send request" to view `/checkout/done`.
 6. **Hindi and Marathi Readability:**
    - Switch to हिंदी and मराठी in Profile and visually inspect `/cart`, the Change-seller sheet, `/checkout`, and `/checkout/done` for line wrapping and Devanagari typography.
+
