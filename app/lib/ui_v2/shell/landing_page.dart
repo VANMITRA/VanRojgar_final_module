@@ -8,7 +8,7 @@ import '../theme/van_rozgar_tokens.dart';
 import 'app_shell.dart';
 import 'landing_geometry.dart';
 
-/// The pixel-accurate VanRozgar Landing (onboarding) Page with custom rounded-quadrilateral
+/// The pixel-accurate VanMitra Landing (onboarding) Page with custom rounded-quadrilateral
 /// image cards, overlapping text, handwritten note accents, and fixed controls.
 class LandingPage extends ConsumerStatefulWidget {
   const LandingPage({super.key});

@@ -1,10 +1,10 @@
-# PHASE 6 PROMPT: CART AND CHECKOUT for the VanRozgar app
+# PHASE 6 PROMPT: CART AND CHECKOUT for the VanMitra app
 
 You are working in this folder only. Read this whole file before you touch anything, then follow it step by step.
 
 ## 0. Who and what
 
-VanRozgar is a shop app for forest produce from Community Forest Rights (CFR) villages in Nashik, India. Sellers are Gram Sabhas and
+VanMitra is a shop app for forest produce from Community Forest Rights (CFR) villages in Nashik, India. Sellers are Gram Sabhas and
 CFR holders. Buyers are wholesalers and businesses. It is a Flutter Android app. We are building a NEW UI as a demo inside
 `app/lib/ui_v2/` (run with `flutter run -t lib/ui_v2/main_demo.dart`). All data in the demo is SAMPLE data (made up, shown as "Sample").
 Nothing talks to a server yet. Three languages: English, Hindi, Marathi (never mixed on one screen, never auto-changed).
@@ -40,6 +40,19 @@ merged with his. That is why the file rules in section 1 are strict.
    `coTitle`, `coSendRequest`) so it can never clash with the other engineer's strings. The Hindi and Marathi texts are machine drafts
    (note that in a comment). In Hindi and Marathi no English word may be visible (the word "UPI" and brand/place names are allowed).
 7. Do not leave debug prints, TODO-less stubs, commented-out code or unused files. `flutter analyze` must report "No issues found".
+
+## 1b. THE APP NAME CHANGED: it is now VanMitra (Hindi and Marathi: वनमित्र), no longer VanRozgar
+
+The product name was changed from "VanRozgar" / "वनरोजगार" to **"VanMitra" / "वनमित्र"**. The round VanMitra logo is the new logo. A rename of the VISIBLE
+text was already applied to this folder by a script before you started (English `VanRozgar` -> `VanMitra`, `Van Rozgar` -> `Van Mitra`, Hindi/Marathi `वनरोजगार` -> `वनमित्र`).
+Your FIRST job (before Step 0) is to double-check that rename and finish it in the files YOU own, then leave the rest alone:
+1. Search this whole folder (case-sensitive) for `VanRozgar`, `Van Rozgar`, `वनरोजगार`, `वन रोजगार`, `Rozgar`, and the Marathi/Hindi variants with a different spelling of the same name.
+2. These are CODE NAMES and must NOT be renamed, because renaming them breaks imports, the build and the live servers: `VanRozgarTokens`, `VanRozgarColorTokens`,
+   `VanRozgarTheme`, `VanRozgarDemoApp`, `VanRozgarApp`, the Dart package name `vanrozgar` (every `package:vanrozgar/...` import), file names `van_rozgar_*.dart`,
+   the Android application id `in.vanrozgar.app` and `app/android/**`, `pubspec.yaml`, database or service names such as `vanrozgar`, `vanrozgar-api`, and anything in `docs/DEPLOY.md`.
+3. Everything else that a user can SEE (screen texts, comments that describe the app, test group names, semantic labels, strings in your own new files) must say VanMitra / वनमित्र.
+   In your own new strings (`checkout_strings.dart`) and tests never write the old name. If you find a visible old name in a file you must not edit, do NOT edit it; list it in `CHANGE_REQUESTS.md`.
+4. Make this check as its own small commit (message: `Check: brand name is VanMitra`) even if it changes nothing in your files, then go on to Step 0.
 
 ## 2. Step 0: get your bearings (do this first)
 
