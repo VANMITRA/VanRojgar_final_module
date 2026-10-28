@@ -120,11 +120,11 @@ class _CheckoutPageState extends ConsumerState<CheckoutPage> {
           context.go('/cart');
         }
       });
-      return Scaffold(
+      return const Scaffold(
         body: AppBackground(
           categorySlug: 'forest-produce',
           useSafeArea: true,
-          child: const SizedBox.shrink(),
+          child: SizedBox.shrink(),
         ),
       );
     }

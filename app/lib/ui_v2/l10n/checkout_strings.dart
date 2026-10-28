@@ -1,5 +1,4 @@
 import 'app_strings.dart';
-import 'shop_extra_strings.dart';
 
 /// Strings for the Phase 6 Cart extensions, Seller picker sheet, Checkout page, Guest gate sheet
 /// and Request-sent confirmation page.
@@ -202,3 +201,4 @@ extension CheckoutStrings on AppStrings {
         'या सत्रात अजून कोणतीही मागणी पाठवलेली नाही.',
       );
 }
+
