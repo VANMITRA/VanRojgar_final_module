@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../l10n/app_strings.dart';
+import '../../l10n/round3_strings.dart';
 import '../../l10n/sell_strings.dart';
 import '../../l10n/shop_extra_strings.dart';
 import '../../models/catalog_models.dart';
@@ -261,7 +262,7 @@ class MyListingCard extends StatelessWidget {
                   child: FittedBox(
                     fit: BoxFit.scaleDown,
                     child: Text(
-                      strings.slRemoveAction,
+                      strings.rtTakeDownListing,
                       maxLines: 1,
                       style: TextStyle(fontSize: 13.0 * s, fontWeight: FontWeight.w700),
                     ),

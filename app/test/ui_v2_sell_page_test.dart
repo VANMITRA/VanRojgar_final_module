@@ -235,8 +235,8 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byKey(const Key('remove_listing_dialog')), findsOneWidget);
-      expect(find.text('Remove listing?'), findsOneWidget);
-      expect(find.text('Remove Mango from your listings?'), findsOneWidget);
+      expect(find.text('Take down this listing?'), findsOneWidget);
+      expect(find.text('This will hide the listing from buyers. You can reactivate it later.'), findsOneWidget);
 
       // Cancel keeps it
       await tester.tap(find.byKey(const Key('remove_dialog_cancel')));
