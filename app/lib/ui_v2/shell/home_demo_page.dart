@@ -3,12 +3,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../l10n/app_strings.dart';
+import '../l10n/round3_strings.dart';
 import '../models/catalog_models.dart';
 import '../providers/catalog_providers.dart';
 import '../theme/van_rozgar_tokens.dart';
 import '../widgets/app_background.dart';
 import '../widgets/app_shell_top_area.dart';
 import '../widgets/category_tab_row.dart';
+import '../widgets/data_states.dart';
 import '../widgets/home_hero_banner.dart';
 import '../widgets/home_top_deals_section.dart';
 import '../widgets/product_card.dart';
@@ -87,9 +89,17 @@ class _HomeDemoPageState extends ConsumerState<HomeDemoPage> {
       useSafeArea: false,
       child: SafeArea(
         bottom: false,
-        child: CustomScrollView(
-          controller: _scrollController,
-          physics: const BouncingScrollPhysics(),
+        child: RefreshIndicator(
+          key: const Key('pull_refresh'),
+          onRefresh: () async {
+            ref.invalidate(shopRepositoryProvider);
+            try {
+              await ref.read(shopHomeProvider.future);
+            } catch (_) {}
+          },
+          child: CustomScrollView(
+            controller: _scrollController,
+            physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
           slivers: [
             // 1. Top Branding, Village Picker, and Search Field
             SliverToBoxAdapter(
@@ -134,7 +144,20 @@ class _HomeDemoPageState extends ConsumerState<HomeDemoPage> {
             ),
 
             // 3. Main Content
-            if (searchQuery.trim().isNotEmpty) ...[
+            if (homeAsync.hasError) ...[
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 16.0 * s, vertical: 24.0 * s),
+                  child: DataProblemCard(
+                    error: homeAsync.error!,
+                    onRetry: () {
+                      ref.invalidate(shopRepositoryProvider);
+                      ref.invalidate(shopHomeProvider);
+                    },
+                  ),
+                ),
+              ),
+            ] else if (searchQuery.trim().isNotEmpty) ...[
               // Search Results View
               _buildSectionTitleSliver(strings.searchResultsTitle, s, tokens),
               _buildProductGridSliver(productsAsync, s, tokens, strings, strings.nothingFound),
@@ -169,29 +192,39 @@ class _HomeDemoPageState extends ConsumerState<HomeDemoPage> {
               // "all" Tab: Home Feed (3.1 to 3.7)
               homeAsync.when(
                 data: (home) {
-                  final bool isAllEmpty = home.topDeals.isEmpty &&
-                      home.bestSellers.isEmpty &&
-                      home.categories.isEmpty &&
-                      home.newArrivals.isEmpty;
+                  final bool isAllEmpty = (home.openListings == 0) ||
+                      (home.topDeals.isEmpty &&
+                          home.bestSellers.isEmpty &&
+                          home.categories.isEmpty &&
+                          home.newArrivals.isEmpty);
 
                   if (isAllEmpty) {
+                    final user = ref.watch(authUserProvider);
+                    final isSeller = user != null &&
+                        (user.role == 'gramsabha' || user.role == 'cfrholder');
+                    final isGuest = user == null;
                     return SliverToBoxAdapter(
                       child: Padding(
-                        padding: EdgeInsets.all(24.0 * s),
-                        child: Center(
-                          child: Card(
-                            child: Padding(
-                              padding: EdgeInsets.all(24.0 * s),
-                              child: Text(
-                                strings.emptyHome,
-                                textAlign: TextAlign.center,
-                                style: TextStyle(
-                                  fontSize: 14.0 * s,
-                                  color: tokens.mutedText,
-                                ),
-                              ),
-                            ),
-                          ),
+                        padding: EdgeInsets.symmetric(horizontal: 16.0 * s, vertical: 24.0 * s),
+                        child: EmptyStateCard(
+                          icon: Icons.storefront_outlined,
+                          title: strings.rtNoProduceListed,
+                          body: strings.rtNoProduceListedBody,
+                          buttonLabel: isGuest
+                              ? strings.rtCreateAccount
+                              : isSeller
+                                  ? strings.rtListProduce
+                                  : null,
+                          buttonKey: isGuest
+                              ? const Key('empty_home_signup_btn')
+                              : isSeller
+                                  ? const Key('empty_home_sell_btn')
+                                  : null,
+                          onButtonPressed: isGuest
+                              ? () => context.push('/signup')
+                              : isSeller
+                                  ? () => context.push('/sell/new')
+                                  : null,
                         ),
                       ),
                     );
@@ -294,7 +327,15 @@ class _HomeDemoPageState extends ConsumerState<HomeDemoPage> {
                   );
                 },
                 loading: () => const SliverToBoxAdapter(child: SizedBox.shrink()),
-                error: (_, __) => const SliverToBoxAdapter(child: SizedBox.shrink()),
+                error: (err, _) => SliverToBoxAdapter(
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 16.0 * s, vertical: 24.0 * s),
+                    child: DataProblemCard(
+                      error: err,
+                      onRetry: () => ref.invalidate(shopRepositoryProvider),
+                    ),
+                  ),
+                ),
               ),
             ],
 
@@ -308,7 +349,8 @@ class _HomeDemoPageState extends ConsumerState<HomeDemoPage> {
           ],
         ),
       ),
-    );
+    ),
+  );
   }
 
   SliverToBoxAdapter _buildSectionTitleSliver(String title, double s, VanRozgarColorTokens tokens) {
