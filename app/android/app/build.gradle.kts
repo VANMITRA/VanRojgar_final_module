@@ -54,7 +54,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "in.vanrozgar.app"
+        applicationId = "in.vanmitra.app"
         minSdk = flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode

@@ -15,6 +15,7 @@ final List<Override> liveServerOverrides = [
     livelihoodApiProvider.overrideWith(
       (ref) => HostApiAdapter(
         ApiClient(baseUrl: livelihoodServerUrl, tokenProvider: ref.read(tokenStorageProvider).read),
+        timeout: const Duration(seconds: 75), // a sleeping free server needs up to a minute to wake up
       ),
     ),
 ];

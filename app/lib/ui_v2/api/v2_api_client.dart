@@ -36,7 +36,7 @@ class V2ApiClient {
     required this.baseUrl,
     this.tokenProvider,
     http.Client? client,
-    this.timeout = const Duration(seconds: 20),
+    this.timeout = const Duration(seconds: 75), // a sleeping free server needs up to a minute to wake up
   }) : _client = client ?? http.Client();
 
   String get _root {
