@@ -158,3 +158,4 @@ When running the application on a physical device, visually inspect the followin
    - Change system language to **हिन्दी** and **मराठी**: verify that all headers, chips, dialogs, and button labels render in natural Devanagari script with zero stray English text.
    - Enable **Dark theme**: verify contrast of card backgrounds, text tokens, chip fills, and borders.
    - Increase system font size to 150%: confirm that labels wrap cleanly without any yellow/black RenderFlex overflow stripes.
+
