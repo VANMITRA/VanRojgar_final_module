@@ -239,9 +239,9 @@ void main() {
           );
           await tester.pump();
 
-          // Verify Village Picker elements exist
+          // Verify Village Location pill elements exist
           expect(find.byIcon(Icons.location_on_outlined), findsOneWidget);
-          expect(find.byIcon(Icons.keyboard_arrow_down_rounded), findsOneWidget);
+          expect(find.text('Nashik'), findsOneWidget);
 
           // Verify Search Field exists and takes input
           expect(find.byType(TextField), findsOneWidget);

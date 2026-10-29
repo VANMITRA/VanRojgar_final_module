@@ -3,11 +3,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../data/shop_repository.dart';
 import '../l10n/app_strings.dart';
+import '../l10n/round3_strings.dart';
 import '../l10n/shop_extra_strings.dart';
 import '../models/catalog_models.dart';
 import '../providers/catalog_providers.dart';
 import '../theme/van_rozgar_tokens.dart';
 import '../widgets/app_background.dart';
+import '../widgets/data_states.dart';
 
 /// The Categories tab: a grid of category tiles (picture and name). Only categories that have
 /// sellers are shown, so no tile opens an empty page. "All products" comes first.
@@ -22,7 +24,8 @@ class CategoriesPage extends ConsumerWidget {
         (isDark ? VanRozgarColorTokens.dark : VanRozgarColorTokens.light);
     final language = ref.watch(uiV2LanguageProvider);
     final strings = AppStrings.of(language);
-    final products = ref.watch(allOpenProductsProvider).valueOrNull ?? const <ShopProduct>[];
+    final productsAsync = ref.watch(allOpenProductsProvider);
+    final products = productsAsync.valueOrNull ?? const <ShopProduct>[];
     final cartCount = ref.watch(cartItemCountProvider);
 
     final s = (MediaQuery.sizeOf(context).width / 360.0).clamp(0.85, 1.25);
@@ -67,36 +70,58 @@ class CategoriesPage extends ConsumerWidget {
             ),
           ),
           Expanded(
-            child: SingleChildScrollView(
-              padding: EdgeInsets.fromLTRB(
-                16.0 * s,
-                8.0 * s,
-                16.0 * s,
-                bottomInset + 24.0 * s + (cartCount > 0 ? 76.0 * s : 0.0),
-              ),
-              child: Column(
-                children: [
-                  for (final row in rows) ...[
-                    IntrinsicHeight(
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          for (var c = 0; c < columns; c++) ...[
-                            if (c > 0) SizedBox(width: 12.0 * s),
-                            Expanded(
-                              child: c < row.length
-                                  ? _CategoryTile(tile: row[c], tokens: tokens, strings: strings, s: s)
-                                  : const SizedBox.shrink(),
-                            ),
-                          ],
-                        ],
+            child: productsAsync.hasError
+                ? Center(
+                    child: Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 16.0 * s, vertical: 24.0 * s),
+                      child: DataProblemCard(
+                        error: productsAsync.error!,
+                        onRetry: () {
+                          ref.invalidate(shopRepositoryProvider);
+                          ref.invalidate(allOpenProductsProvider);
+                        },
                       ),
                     ),
-                    SizedBox(height: 16.0 * s),
-                  ],
-                ],
-              ),
-            ),
+                  )
+                : products.isEmpty
+                    ? Center(
+                        child: Padding(
+                          padding: EdgeInsets.symmetric(horizontal: 16.0 * s, vertical: 24.0 * s),
+                          child: EmptyStateCard(
+                            icon: Icons.category_outlined,
+                            title: strings.rtNoCategoriesTitle,
+                            body: strings.rtNoCategoriesBody,
+                          ),
+                        ),
+                      )
+                    : SingleChildScrollView(
+                        padding: EdgeInsets.fromLTRB(
+                          16.0 * s,
+                          8.0 * s,
+                          16.0 * s,
+                          bottomInset + 24.0 * s + (cartCount > 0 ? 76.0 * s : 0.0),
+                        ),
+                        child: Column(
+                          children: [
+                            for (final row in rows) ...[
+                              Row(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  for (var c = 0; c < columns; c++) ...[
+                                    if (c > 0) SizedBox(width: 12.0 * s),
+                                    Expanded(
+                                      child: c < row.length
+                                          ? _CategoryTile(tile: row[c], tokens: tokens, strings: strings, s: s)
+                                          : const SizedBox.shrink(),
+                                    ),
+                                  ],
+                                ],
+                              ),
+                              SizedBox(height: 16.0 * s),
+                            ],
+                          ],
+                        ),
+                      ),
           ),
         ],
       ),

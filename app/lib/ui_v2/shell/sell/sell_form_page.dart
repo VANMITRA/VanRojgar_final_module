@@ -3,11 +3,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../data/sell_catalog.dart';
 import '../../l10n/app_strings.dart';
+import '../../l10n/round3_strings.dart';
 import '../../l10n/sell_strings.dart';
 import '../../l10n/shop_extra_strings.dart';
 import '../../models/catalog_models.dart';
 import '../../models/sell_models.dart';
 import '../../providers/catalog_providers.dart';
+import '../../providers/sell_live.dart';
 import '../../providers/sell_providers.dart';
 import '../../theme/van_rozgar_tokens.dart';
 import '../../widgets/app_background.dart';
@@ -43,6 +45,7 @@ class _SellFormPageState extends ConsumerState<SellFormPage> {
   late final TextEditingController _priceController;
   late final TextEditingController _minOrderController;
 
+  final GlobalKey _sustainableKey = GlobalKey();
   String _searchQuery = '';
   String? _selectedProductCode;
   String _fulfilment = 'both';
@@ -134,10 +137,16 @@ class _SellFormPageState extends ConsumerState<SellFormPage> {
   }
 
   void _goBack() {
-    if (context.canPop()) {
-      context.pop();
-    } else {
+    try {
+      if (context.canPop()) {
+        context.pop();
+        return;
+      }
       context.go('/sell');
+    } catch (_) {
+      if (Navigator.of(context).canPop()) {
+        Navigator.of(context).pop();
+      }
     }
   }
 
@@ -153,6 +162,16 @@ class _SellFormPageState extends ConsumerState<SellFormPage> {
       language: language,
       unit: unit,
     );
+    if (!widget.isEditing) {
+      final sustainable = ref.read(sellSustainableDeclaredProvider);
+      if (!sustainable) {
+        final ctx = _sustainableKey.currentContext;
+        if (ctx != null) {
+          Scrollable.ensureVisible(ctx, duration: const Duration(milliseconds: 300));
+        }
+        return;
+      }
+    }
     if (errors.isNotEmpty) return;
 
     final productCode = draft.productCode!;
@@ -194,6 +213,7 @@ class _SellFormPageState extends ConsumerState<SellFormPage> {
 
   @override
   Widget build(BuildContext context) {
+    ref.watch(liveSellSyncProvider);
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
     final tokens = theme.extension<VanRozgarColorTokens>() ??
@@ -237,6 +257,10 @@ class _SellFormPageState extends ConsumerState<SellFormPage> {
         ? strings.slErrPriceAboveMrp
         : (_submitted ? errorFor(ListingField.price) : null);
     final minOrderError = _submitted ? errorFor(ListingField.minOrder) : null;
+    final sustainableDeclared = ref.watch(sellSustainableDeclaredProvider);
+    final sustainableError = _submitted && !widget.isEditing && !sustainableDeclared
+        ? strings.rtSustainableError
+        : null;
 
     final filteredCatalog = _filterCatalog(catalog, _searchQuery, strings);
     final previewProduct = selectedProduct ?? (catalog.isNotEmpty ? catalog.first : null);
@@ -395,7 +419,7 @@ class _SellFormPageState extends ConsumerState<SellFormPage> {
                                   SizedBox(height: 8.0 * s),
                                   // Muted line explaining that the catalog photo is always used
                                   Text(
-                                    strings.slCatalogPhotoNote,
+                                    strings.rtAppPictureNote,
                                     style: TextStyle(fontSize: 12.0 * s, color: tokens.mutedText),
                                   ),
 
@@ -571,6 +595,66 @@ class _SellFormPageState extends ConsumerState<SellFormPage> {
                                       fulfilment: _fulfilment,
                                       scale: s,
                                     ),
+                                  ],
+
+                                  if (!widget.isEditing) ...[
+                                    SizedBox(height: 16.0 * s),
+                                    KeyedSubtree(
+                                      key: _sustainableKey,
+                                      child: Material(
+                                        color: Colors.transparent,
+                                        child: InkWell(
+                                          onTap: () {
+                                            ref.read(sellSustainableDeclaredProvider.notifier).state = !sustainableDeclared;
+                                          },
+                                          borderRadius: BorderRadius.circular(8.0 * s),
+                                          child: Padding(
+                                            padding: EdgeInsets.symmetric(vertical: 4.0 * s),
+                                            child: Row(
+                                              crossAxisAlignment: CrossAxisAlignment.start,
+                                              children: [
+                                                SizedBox(
+                                                  width: 24.0 * s,
+                                                  height: 24.0 * s,
+                                                  child: Checkbox(
+                                                    key: const Key('sell_sustainable_checkbox'),
+                                                    value: sustainableDeclared,
+                                                    activeColor: tokens.primaryGreen,
+                                                    onChanged: (val) {
+                                                      ref.read(sellSustainableDeclaredProvider.notifier).state = val ?? false;
+                                                    },
+                                                  ),
+                                                ),
+                                                SizedBox(width: 10.0 * s),
+                                                Expanded(
+                                                  child: Text(
+                                                    strings.rtSustainableCheckbox,
+                                                    style: TextStyle(
+                                                      fontSize: 13.5 * s,
+                                                      fontWeight: FontWeight.w600,
+                                                      color: tokens.heading,
+                                                      height: 1.35,
+                                                    ),
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                    if (sustainableError != null) ...[
+                                      SizedBox(height: 6.0 * s),
+                                      Text(
+                                        sustainableError,
+                                        key: const Key('sell_error_sustainable'),
+                                        style: TextStyle(
+                                          fontSize: 12.0 * s,
+                                          fontWeight: FontWeight.w600,
+                                          color: tokens.orange,
+                                        ),
+                                      ),
+                                    ],
                                   ],
 
                                   SizedBox(height: 20.0 * s),

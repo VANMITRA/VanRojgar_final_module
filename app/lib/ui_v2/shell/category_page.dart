@@ -3,11 +3,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../data/category_query.dart';
 import '../l10n/app_strings.dart';
+import '../l10n/round3_strings.dart';
 import '../l10n/shop_extra_strings.dart';
 import '../models/catalog_models.dart';
 import '../providers/catalog_providers.dart';
 import '../theme/van_rozgar_tokens.dart';
 import '../widgets/app_background.dart';
+import '../widgets/data_states.dart';
 import '../widgets/product_card.dart';
 
 /// One category (or "all"): a grid of product cards with sort and filters. Opened from the
@@ -53,7 +55,8 @@ class _CategoryPageState extends ConsumerState<CategoryPage> {
         (isDark ? VanRozgarColorTokens.dark : VanRozgarColorTokens.light);
     final language = ref.watch(uiV2LanguageProvider);
     final strings = AppStrings.of(language);
-    final products = ref.watch(categoryProductsProvider(widget.slug)).valueOrNull ?? const <ShopProduct>[];
+    final productsAsync = ref.watch(categoryProductsProvider(widget.slug));
+    final products = productsAsync.valueOrNull ?? const <ShopProduct>[];
     final cartCount = ref.watch(cartItemCountProvider);
     final shown = applyCategoryQuery(products, _sort, _filters);
 
@@ -128,11 +131,12 @@ class _CategoryPageState extends ConsumerState<CategoryPage> {
                     ),
                   ),
                 ),
-                Text(
-                  strings.resultsCount(shown.length),
-                  key: const Key('category_count'),
-                  style: TextStyle(fontSize: 12.5 * s, color: tokens.mutedText),
-                ),
+                if (products.isNotEmpty)
+                  Text(
+                    strings.resultsCount(shown.length),
+                    key: const Key('category_count'),
+                    style: TextStyle(fontSize: 12.5 * s, color: tokens.mutedText),
+                  ),
               ],
             ),
           ),
@@ -175,66 +179,98 @@ class _CategoryPageState extends ConsumerState<CategoryPage> {
             ),
           ),
           Expanded(
-            child: CustomScrollView(
-              slivers: [
-                if (products.isEmpty)
-                  emptyCard(strings.noSellersYet)
-                else if (shown.isEmpty)
-                  emptyCard(
-                    strings.nothingFound,
-                    action: FilledButton(
-                      key: const Key('clear_filters'),
-                      onPressed: () => setState(() => _filters = const CategoryFilters()),
-                      style: FilledButton.styleFrom(
-                        backgroundColor: tokens.primaryGreen,
-                        foregroundColor: tokens.onPrimaryGreen,
-                        minimumSize: Size(0, 48.0 * s),
-                        shape: const StadiumBorder(),
+            child: productsAsync.hasError
+                ? Center(
+                    child: Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 16.0 * s, vertical: 24.0 * s),
+                      child: DataProblemCard(
+                        error: productsAsync.error!,
+                        onRetry: () {
+                          ref.invalidate(shopRepositoryProvider);
+                          ref.invalidate(categoryProductsProvider(widget.slug));
+                        },
                       ),
-                      child: Text(strings.clearFilters, style: const TextStyle(fontWeight: FontWeight.w800)),
                     ),
                   )
-                else
-                  SliverPadding(
-                    padding: EdgeInsets.symmetric(horizontal: 16.0 * s),
-                    sliver: SliverList(
-                      delegate: SliverChildBuilderDelegate(
-                        (context, rowIndex) {
-                          final start = rowIndex * crossAxisCount;
-                          return Padding(
-                            padding: EdgeInsets.only(bottom: spacing),
-                            child: IntrinsicHeight(
-                              child: Row(
-                                crossAxisAlignment: CrossAxisAlignment.stretch,
-                                children: [
-                                  for (var c = 0; c < crossAxisCount; c++) ...[
-                                    if (c > 0) SizedBox(width: spacing),
-                                    Expanded(
-                                      child: start + c < shown.length
-                                          ? ProductCard(
-                                              product: shown[start + c],
-                                              cardType: ProductCardType.grid,
-                                              showStockBar: true,
-                                              useQuantityPicker: true,
-                                            )
-                                          : const SizedBox.shrink(),
-                                    ),
-                                  ],
-                                ],
+                : RefreshIndicator(
+                    key: const Key('pull_refresh'),
+                    onRefresh: () async {
+                      ref.invalidate(shopRepositoryProvider);
+                      try {
+                        await ref.read(categoryProductsProvider(widget.slug).future);
+                      } catch (_) {}
+                    },
+                    child: CustomScrollView(
+                      physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
+                      slivers: [
+                        if (products.isEmpty)
+                          SliverToBoxAdapter(
+                            child: Padding(
+                              padding: EdgeInsets.symmetric(horizontal: 16.0 * s, vertical: 24.0 * s),
+                              child: EmptyStateCard(
+                                icon: Icons.storefront_outlined,
+                                title: strings.noSellersYet,
+                                body: strings.rtNoCategoryProduceBody,
                               ),
                             ),
-                          );
-                        },
-                        childCount: rowCount,
-                      ),
+                          )
+                        else if (shown.isEmpty)
+                          emptyCard(
+                            strings.nothingFound,
+                            action: FilledButton(
+                              key: const Key('clear_filters'),
+                              onPressed: () => setState(() => _filters = const CategoryFilters()),
+                              style: FilledButton.styleFrom(
+                                backgroundColor: tokens.primaryGreen,
+                                foregroundColor: tokens.onPrimaryGreen,
+                                minimumSize: Size(0, 48.0 * s),
+                                shape: const StadiumBorder(),
+                              ),
+                              child: Text(strings.clearFilters, style: const TextStyle(fontWeight: FontWeight.w800)),
+                            ),
+                          )
+                        else
+                          SliverPadding(
+                            padding: EdgeInsets.symmetric(horizontal: 16.0 * s),
+                            sliver: SliverList(
+                              delegate: SliverChildBuilderDelegate(
+                                (context, rowIndex) {
+                                  final start = rowIndex * crossAxisCount;
+                                  return Padding(
+                                    padding: EdgeInsets.only(bottom: spacing),
+                                    child: IntrinsicHeight(
+                                      child: Row(
+                                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                                        children: [
+                                          for (var c = 0; c < crossAxisCount; c++) ...[
+                                            if (c > 0) SizedBox(width: spacing),
+                                            Expanded(
+                                              child: start + c < shown.length
+                                                  ? ProductCard(
+                                                      product: shown[start + c],
+                                                      cardType: ProductCardType.grid,
+                                                      showStockBar: true,
+                                                      useQuantityPicker: true,
+                                                    )
+                                                  : const SizedBox.shrink(),
+                                            ),
+                                          ],
+                                        ],
+                                      ),
+                                    ),
+                                  );
+                                },
+                                childCount: rowCount,
+                              ),
+                            ),
+                          ),
+                        // Room for the floating cart pill
+                        SliverToBoxAdapter(
+                          child: SizedBox(height: bottomInset + 24.0 * s + (cartCount > 0 ? 76.0 * s : 0.0)),
+                        ),
+                      ],
                     ),
                   ),
-                // Room for the floating cart pill
-                SliverToBoxAdapter(
-                  child: SizedBox(height: bottomInset + 24.0 * s + (cartCount > 0 ? 76.0 * s : 0.0)),
-                ),
-              ],
-            ),
           ),
         ],
       ),

@@ -79,67 +79,49 @@ class AppShellTopArea extends StatelessWidget {
               ),
               const SizedBox(width: VanRozgarTokens.space8),
 
-              // Right: Compact village picker pill (max width ~45% screen, min touch target 48, painted height 38)
+              // Right: Compact village location pill (max width ~45% screen, painted height 38)
               ConstrainedBox(
                 constraints: BoxConstraints(
                   maxWidth: MediaQuery.sizeOf(context).width * 0.45,
                 ),
-                child: Semantics(
-                  button: true,
-                  label: '${strings.villagePickerLabel}: ${strings.sampleVillageValue}',
-                  child: InkWell(
-                    onTap: onVillagePickerTap ?? () {},
+                child: Container(
+                  height: 38.0,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: VanRozgarTokens.space8,
+                    vertical: 4.0,
+                  ),
+                  decoration: BoxDecoration(
+                    color: isDark
+                        ? tokens.card.withValues(alpha: 0.85)
+                        : VanRozgarTokens.white.withValues(alpha: 0.85),
                     borderRadius: VanRozgarTokens.borderPill,
-                    child: Container(
-                      constraints: const BoxConstraints(minHeight: VanRozgarTokens.minTouchTarget),
-                      alignment: Alignment.center,
-                      child: Container(
-                        height: 38.0,
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: VanRozgarTokens.space8,
-                          vertical: 4.0,
-                        ),
-                        decoration: BoxDecoration(
-                          color: isDark
-                              ? tokens.card.withValues(alpha: 0.85)
-                              : VanRozgarTokens.white.withValues(alpha: 0.85),
-                          borderRadius: VanRozgarTokens.borderPill,
-                          border: Border.all(
-                            color: tokens.borders,
-                            width: 1.0,
+                    border: Border.all(
+                      color: tokens.borders,
+                      width: 1.0,
+                    ),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        Icons.location_on_outlined,
+                        size: 16.0,
+                        color: tokens.primaryGreen,
+                      ),
+                      const SizedBox(width: 4.0),
+                      Flexible(
+                        child: Text(
+                          strings.sampleVillageValue,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            fontWeight: FontWeight.w600,
+                            color: tokens.heading,
+                            fontSize: 12.0,
                           ),
                         ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(
-                              Icons.location_on_outlined,
-                              size: 16.0,
-                              color: tokens.primaryGreen,
-                            ),
-                            const SizedBox(width: 4.0),
-                            Flexible(
-                              child: Text(
-                                strings.sampleVillageValue,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: theme.textTheme.bodyMedium?.copyWith(
-                                  fontWeight: FontWeight.w600,
-                                  color: tokens.heading,
-                                  fontSize: 12.0,
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: 2.0),
-                            Icon(
-                              Icons.keyboard_arrow_down_rounded,
-                              size: 18.0,
-                              color: tokens.outlinedControl,
-                            ),
-                          ],
-                        ),
                       ),
-                    ),
+                    ],
                   ),
                 ),
               ),

@@ -4,6 +4,7 @@ import '../../../../features/livelihood/providers/livelihood_providers.dart';
 import '../../l10n/livelihood_ui_strings.dart';
 import '../../providers/catalog_providers.dart';
 import '../../widgets/community/community_widgets.dart';
+import '../../widgets/data_states.dart';
 import '../../widgets/livelihood/livelihood_widgets.dart';
 
 /// `/livelihood/resources`: Nearby mapped resources.
@@ -23,18 +24,13 @@ class LivelihoodResourcesPage extends ConsumerWidget {
       title: strings.lhHubResources,
       body: reportAsync.when(
         loading: () => const SizedBox.shrink(),
-        error: (_, __) => CommunityCentered(
-          child: CommunityMessageCard(
+        error: (err, _) => CommunityCentered(
+          child: KeyedSubtree(
             key: const Key('lh_resources_error'),
-            icon: Icons.cloud_off_outlined,
-            body: strings.lhReportLoadError,
-            actions: [
-              CommunityPrimaryButton(
-                key: const Key('lh_resources_retry'),
-                label: strings.lhRetry,
-                onPressed: () => ref.invalidate(reportProvider),
-              ),
-            ],
+            child: DataProblemCard(
+              error: err,
+              onRetry: () => ref.invalidate(reportProvider),
+            ),
           ),
         ),
         data: (result) {

@@ -3,13 +3,16 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../data/sell_catalog.dart';
 import '../../l10n/app_strings.dart';
+import '../../l10n/round3_strings.dart';
 import '../../l10n/sell_strings.dart';
 import '../../l10n/shop_extra_strings.dart';
 import '../../models/catalog_models.dart';
 import '../../providers/catalog_providers.dart';
+import '../../providers/sell_live.dart';
 import '../../providers/sell_providers.dart';
 import '../../theme/van_rozgar_tokens.dart';
 import '../../widgets/app_background.dart';
+import '../../widgets/data_states.dart';
 import '../../widgets/sell/my_listing_card.dart';
 
 /// Returns true only when [user] is a seller (`'gramsabha'` or `'cfrholder'`).
@@ -25,6 +28,7 @@ class SellPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    ref.watch(liveSellSyncProvider);
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
     final tokens = theme.extension<VanRozgarColorTokens>() ??
@@ -33,7 +37,8 @@ class SellPage extends ConsumerWidget {
     final strings = AppStrings.of(language);
     final user = ref.watch(authUserProvider);
     final listings = ref.watch(myListingsProvider);
-    final catalog = ref.watch(sellCatalogProvider).valueOrNull ?? const <ShopProduct>[];
+    final catalogAsync = ref.watch(sellCatalogProvider);
+    final catalog = catalogAsync.valueOrNull ?? const <ShopProduct>[];
     final byCode = <String, ShopProduct>{for (final p in catalog) p.productCode: p};
 
     final s = (MediaQuery.sizeOf(context).width / 360.0).clamp(0.85, 1.25);
@@ -79,22 +84,32 @@ class SellPage extends ConsumerWidget {
               ),
             ),
             Expanded(
-              child: !isSellerUser(user)
-                  ? SellRoleGateView(
-                      user: user,
-                      strings: strings,
-                      tokens: tokens,
-                      scale: s,
-                      redirectPath: '/sell',
+              child: catalogAsync.hasError
+                  ? Center(
+                      child: Padding(
+                        padding: EdgeInsets.symmetric(horizontal: 16.0 * s, vertical: 24.0 * s),
+                        child: DataProblemCard(
+                          error: catalogAsync.error!,
+                          onRetry: () => ref.invalidate(sellCatalogProvider),
+                        ),
+                      ),
                     )
-                  : listings.isEmpty
-                      ? _EmptyListingsView(
+                  : !isSellerUser(user)
+                      ? SellRoleGateView(
+                          user: user,
                           strings: strings,
                           tokens: tokens,
                           scale: s,
-                          onAdd: () => context.push('/sell/new'),
+                          redirectPath: '/sell',
                         )
-                      : ListView(
+                      : listings.isEmpty
+                          ? _EmptyListingsView(
+                              strings: strings,
+                              tokens: tokens,
+                              scale: s,
+                              onAdd: () => context.push('/sell/new'),
+                            )
+                          : ListView(
                           padding: EdgeInsets.fromLTRB(16.0 * s, 8.0 * s, 16.0 * s, 24.0 * s),
                           children: [
                             Center(
@@ -396,7 +411,7 @@ Future<bool?> _confirmRemoveDialog(
         side: BorderSide(color: tokens.borders),
       ),
       title: Text(
-        strings.slRemoveDialogTitle,
+        strings.rtTakeDownConfirmTitle,
         style: TextStyle(
           fontSize: 18.0 * s,
           fontWeight: FontWeight.w800,
@@ -404,7 +419,7 @@ Future<bool?> _confirmRemoveDialog(
         ),
       ),
       content: Text(
-        strings.slRemoveDialogBody(title),
+        strings.rtTakeDownConfirmBody,
         style: TextStyle(
           fontSize: 14.0 * s,
           color: tokens.bodyText,
@@ -429,7 +444,7 @@ Future<bool?> _confirmRemoveDialog(
             minimumSize: const Size(48.0, 48.0),
           ),
           child: Text(
-            strings.slRemoveAction,
+            strings.rtTakeDownListing,
             style: const TextStyle(fontWeight: FontWeight.w800),
           ),
         ),

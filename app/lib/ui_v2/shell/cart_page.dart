@@ -10,6 +10,7 @@ import '../providers/checkout_providers.dart';
 import '../theme/van_rozgar_tokens.dart';
 import '../widgets/app_background.dart';
 import '../widgets/checkout/change_seller_sheet.dart';
+import '../widgets/data_states.dart';
 import '../widgets/min_order_dialog.dart';
 import '../widgets/quantity_stepper.dart';
 
@@ -28,7 +29,8 @@ class CartPage extends ConsumerWidget {
     final language = ref.watch(uiV2LanguageProvider);
     final strings = AppStrings.of(language);
     final cart = ref.watch(cartQuantitiesProvider);
-    final lines = ref.watch(cartLinesProvider).valueOrNull ?? const <CartLine>[];
+    final cartLinesAsync = ref.watch(cartLinesProvider);
+    final lines = cartLinesAsync.valueOrNull ?? const <CartLine>[];
 
     final s = (MediaQuery.sizeOf(context).width / 360.0).clamp(0.85, 1.25);
 
@@ -95,11 +97,21 @@ class CartPage extends ConsumerWidget {
               ),
             ),
             Expanded(
-              child: cart.isEmpty
-                  ? _EmptyCart(strings: strings, tokens: tokens, s: s)
-                  : lines.isEmpty
-                      ? const SizedBox.shrink()
-                      : ListView(
+              child: cartLinesAsync.hasError
+                  ? Center(
+                      child: Padding(
+                        padding: EdgeInsets.symmetric(horizontal: 16.0 * s, vertical: 24.0 * s),
+                        child: DataProblemCard(
+                          error: cartLinesAsync.error!,
+                          onRetry: () => ref.invalidate(cartLinesProvider),
+                        ),
+                      ),
+                    )
+                  : cart.isEmpty
+                      ? _EmptyCart(strings: strings, tokens: tokens, s: s)
+                      : lines.isEmpty
+                          ? const SizedBox.shrink()
+                          : ListView(
                           padding: EdgeInsets.fromLTRB(16.0 * s, 8.0 * s, 16.0 * s, 24.0 * s),
                           children: [
                             for (int g = 0; g < groups.length; g++) ...[

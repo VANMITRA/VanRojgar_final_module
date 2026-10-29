@@ -7,6 +7,7 @@ import '../../providers/catalog_providers.dart';
 import '../../providers/community_providers.dart';
 import '../../widgets/barter/barter_card.dart';
 import '../../widgets/community/community_widgets.dart';
+import '../../widgets/data_states.dart';
 
 /// Segment selector: 0 for "Offers to me" (incoming), 1 for "My offers" (outgoing).
 final barterSegmentProvider = StateProvider.autoDispose<int>((ref) => 0);
@@ -40,16 +41,10 @@ class BarterPage extends ConsumerWidget {
 
     final Widget content = asyncOffers.when(
       loading: () => const SizedBox.shrink(),
-      error: (_, __) => CommunityCentered(
-        child: CommunityMessageCard(
-          icon: Icons.cloud_off_outlined,
-          body: strings.msLoadError,
-          actions: [
-            CommunityPrimaryButton(
-              label: strings.dlRetry,
-              onPressed: () => ref.invalidate(isIncoming ? incomingBarterProvider : outgoingBarterProvider),
-            ),
-          ],
+      error: (err, __) => CommunityCentered(
+        child: DataProblemCard(
+          error: err,
+          onRetry: () => ref.invalidate(isIncoming ? incomingBarterProvider : outgoingBarterProvider),
         ),
       ),
       data: (offers) {

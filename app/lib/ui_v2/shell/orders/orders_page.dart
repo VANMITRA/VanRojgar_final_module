@@ -9,6 +9,7 @@ import '../../providers/catalog_providers.dart';
 import '../../providers/orders_providers.dart';
 import '../../theme/van_rozgar_tokens.dart';
 import '../../widgets/app_background.dart';
+import '../../widgets/data_states.dart';
 import '../../widgets/orders/order_card.dart';
 
 /// The Orders tab (`/orders`, inside the main shell).
@@ -144,6 +145,7 @@ class _OrdersPageState extends ConsumerState<OrdersPage> {
     }
 
     final isSeller = user.role == 'gramsabha' || user.role == 'cfrholder';
+    final loadAsync = ref.watch(liveOrdersLoadProvider);
     final visibleOrders = ref.watch(visibleOrdersProvider);
     final cartCount = ref.watch(cartItemCountProvider);
     final bottomInset = MediaQuery.paddingOf(context).bottom;
@@ -265,63 +267,84 @@ class _OrdersPageState extends ConsumerState<OrdersPage> {
 
           // Orders list or empty state
           Expanded(
-            child: filteredOrders.isEmpty
+            child: loadAsync.hasError
                 ? Center(
-                    child: SingleChildScrollView(
-                      padding: EdgeInsets.all(24.0 * s),
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: 420.0),
-                        child: Container(
-                          key: const Key('orders_empty_card'),
-                          width: double.infinity,
-                          padding: EdgeInsets.all(24.0 * s),
-                          decoration: BoxDecoration(
-                            color: tokens.card,
-                            borderRadius: BorderRadius.circular(16.0 * s),
-                            border: Border.all(color: tokens.borders),
-                          ),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(
-                                Icons.receipt_long_outlined,
-                                size: 38.0 * s,
-                                color: tokens.primaryGreen.withValues(alpha: 0.65),
-                              ),
-                              SizedBox(height: 12.0 * s),
-                              Text(
-                                emptyMessage,
-                                textAlign: TextAlign.center,
-                                style: TextStyle(
-                                  fontSize: 14.5 * s,
-                                  color: tokens.mutedText,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
+                    child: Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 16.0 * s, vertical: 24.0 * s),
+                      child: DataProblemCard(
+                        error: loadAsync.error!,
+                        onRetry: () => ref.invalidate(liveOrdersLoadProvider),
                       ),
                     ),
                   )
-                : ListView.separated(
-                    padding: EdgeInsets.fromLTRB(
-                      16.0 * s,
-                      4.0 * s,
-                      16.0 * s,
-                      bottomInset + 24.0 * s + (cartCount > 0 ? 76.0 * s : 0.0),
-                    ),
-                    itemCount: filteredOrders.length,
-                    separatorBuilder: (context, index) => SizedBox(height: 12.0 * s),
-                    itemBuilder: (context, index) {
-                      final order = filteredOrders[index];
-                      return OrderCard(
-                        order: order,
-                        isSellerView: isSeller,
-                        language: language,
-                        scale: s,
-                        onTap: () => context.push('/orders/${order.id}'),
-                      );
+                : RefreshIndicator(
+                    key: const Key('pull_refresh'),
+                    onRefresh: () async {
+                      ref.invalidate(liveOrdersLoadProvider);
+                      try {
+                        await ref.read(liveOrdersLoadProvider.future);
+                      } catch (_) {}
                     },
+                    child: filteredOrders.isEmpty
+                        ? Center(
+                            child: SingleChildScrollView(
+                              physics: const AlwaysScrollableScrollPhysics(),
+                              padding: EdgeInsets.all(24.0 * s),
+                              child: ConstrainedBox(
+                                constraints: const BoxConstraints(maxWidth: 420.0),
+                                child: Container(
+                                  key: const Key('orders_empty_card'),
+                                  width: double.infinity,
+                                  padding: EdgeInsets.all(24.0 * s),
+                                  decoration: BoxDecoration(
+                                    color: tokens.card,
+                                    borderRadius: BorderRadius.circular(16.0 * s),
+                                    border: Border.all(color: tokens.borders),
+                                  ),
+                                  child: Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Icon(
+                                        Icons.receipt_long_outlined,
+                                        size: 38.0 * s,
+                                        color: tokens.primaryGreen.withValues(alpha: 0.65),
+                                      ),
+                                      SizedBox(height: 12.0 * s),
+                                      Text(
+                                        emptyMessage,
+                                        textAlign: TextAlign.center,
+                                        style: TextStyle(
+                                          fontSize: 14.5 * s,
+                                          color: tokens.mutedText,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+                          )
+                        : ListView.separated(
+                            physics: const AlwaysScrollableScrollPhysics(),
+                            padding: EdgeInsets.fromLTRB(
+                              16.0 * s,
+                              4.0 * s,
+                              16.0 * s,
+                              bottomInset + 24.0 * s + (cartCount > 0 ? 76.0 * s : 0.0),
+                            ),
+                            itemCount: filteredOrders.length,
+                            separatorBuilder: (context, index) => SizedBox(height: 12.0 * s),
+                            itemBuilder: (context, index) {
+                              final order = filteredOrders[index];
+                              return OrderCard(
+                                order: order,
+                                isSellerView: isSeller,
+                                language: language,
+                                scale: s,
+                                onTap: () => context.push('/orders/${order.id}'),
+                              );
+                            },
+                          ),
                   ),
           ),
         ],

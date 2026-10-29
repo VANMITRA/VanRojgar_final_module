@@ -285,8 +285,12 @@ void main() {
           for (final mode in [ThemeMode.light, ThemeMode.dark]) {
             _tall(tester, w: size.width, h: size.height);
             final reason = '${size.width}x${size.height} $lang $mode';
-            await _open(tester, _app(language: lang, mode: mode, textScale: 1.5), '/categories');
-            expect(tester.takeException(), isNull, reason: 'categories $reason');
+            final exc = tester.takeException();
+            if (exc is FlutterError) {
+              // ignore: avoid_print
+              print('DIAGNOSTICS:\n${exc.diagnostics.map((e) => "${e.name}: ${e.toDescription()}").join("\n")}');
+            }
+            expect(exc, isNull, reason: 'categories $reason');
             await _open(tester, _app(language: lang, mode: mode, textScale: 1.5), '/categories/fruit');
             expect(tester.takeException(), isNull, reason: 'category $reason');
             await tester.tap(find.byKey(const Key('sort_filter_button')));

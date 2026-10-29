@@ -7,6 +7,7 @@ import '../../models/community_models.dart';
 import '../../providers/catalog_providers.dart';
 import '../../providers/community_providers.dart';
 import '../../widgets/community/community_widgets.dart';
+import '../../widgets/data_states.dart';
 
 /// `/messages`: notices the server wrote for the signed-in user, newest first. Not a chat.
 class MessagesPage extends ConsumerWidget {
@@ -52,19 +53,10 @@ class MessagesPage extends ConsumerWidget {
     final async = ref.watch(messagesProvider);
     final Widget body = async.when(
       loading: () => const SizedBox.shrink(),
-      error: (_, __) => CommunityCentered(
-        child: CommunityMessageCard(
-          icon: Icons.cloud_off_outlined,
-          body: strings.msLoadError,
-          actions: [
-            KeyedSubtree(
-              key: const Key('messages_retry'),
-              child: CommunityPrimaryButton(
-                label: strings.dlRetry,
-                onPressed: () => ref.invalidate(messagesProvider),
-              ),
-            ),
-          ],
+      error: (err, __) => CommunityCentered(
+        child: DataProblemCard(
+          error: err,
+          onRetry: () => ref.invalidate(messagesProvider),
         ),
       ),
       data: (list) {
@@ -126,7 +118,19 @@ class MessagesPage extends ConsumerWidget {
       },
     );
 
-    return CommunityPage(title: strings.msTitle, body: body);
+    return CommunityPage(
+      title: strings.msTitle,
+      body: RefreshIndicator(
+        key: const Key('pull_refresh'),
+        onRefresh: () async {
+          ref.invalidate(messagesProvider);
+          try {
+            await ref.read(messagesProvider.future);
+          } catch (_) {}
+        },
+        child: body,
+      ),
+    );
   }
 }
 

@@ -238,7 +238,8 @@ void main() {
       expect(find.text('90'), findsWidgets);
       expect(find.text('Discount: 20%'), findsOneWidget);
 
-      // Publish listing -> returns to /sell and places Banyan at the top of the list
+      // Tick sustainable declaration and publish listing -> returns to /sell and places Banyan at the top of the list
+      await tester.tap(find.byKey(const Key('sell_sustainable_checkbox')));
       await tester.tap(find.byKey(const Key('sell_publish_button')));
       await tester.pumpAndSettle();
       expect(find.byType(SellPage), findsOneWidget);

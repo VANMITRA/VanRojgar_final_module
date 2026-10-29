@@ -118,14 +118,16 @@ class CommunityPage extends ConsumerWidget {
 class CommunityScroll extends StatelessWidget {
   final List<Widget> children;
   final Key? scrollKey;
+  final ScrollPhysics? physics;
 
-  const CommunityScroll({super.key, required this.children, this.scrollKey});
+  const CommunityScroll({super.key, required this.children, this.scrollKey, this.physics});
 
   @override
   Widget build(BuildContext context) {
     final s = communityScale(context);
     return SingleChildScrollView(
       key: scrollKey,
+      physics: physics ?? const AlwaysScrollableScrollPhysics(),
       padding: EdgeInsets.fromLTRB(16.0 * s, 8.0 * s, 16.0 * s, 28.0 * s),
       child: Center(
         child: ConstrainedBox(
@@ -447,6 +449,7 @@ class CommunityCentered extends StatelessWidget {
     final s = communityScale(context);
     return Center(
       child: SingleChildScrollView(
+        physics: const AlwaysScrollableScrollPhysics(),
         padding: EdgeInsets.all(16.0 * s),
         child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 460.0), child: child),
       ),

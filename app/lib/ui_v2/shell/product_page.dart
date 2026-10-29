@@ -7,6 +7,7 @@ import '../models/catalog_models.dart';
 import '../providers/catalog_providers.dart';
 import '../theme/van_rozgar_tokens.dart';
 import '../widgets/app_background.dart';
+import '../widgets/data_states.dart';
 import '../widgets/min_order_dialog.dart';
 import '../widgets/quantity_stepper.dart';
 
@@ -25,7 +26,8 @@ class ProductPage extends ConsumerWidget {
         (isDark ? VanRozgarColorTokens.dark : VanRozgarColorTokens.light);
     final language = ref.watch(uiV2LanguageProvider);
     final strings = AppStrings.of(language);
-    final product = ref.watch(productByCodeProvider(productCode)).valueOrNull;
+    final productAsync = ref.watch(productByCodeProvider(productCode));
+    final product = productAsync.valueOrNull;
     final cart = ref.watch(cartQuantitiesProvider);
     final choice = ref.watch(cartSellerChoiceProvider);
     final pending = ref.watch(_pendingQuantityProvider(productCode));
@@ -60,16 +62,29 @@ class ProductPage extends ConsumerWidget {
               ),
             ),
             Expanded(
-              child: product == null || selected == null
-                  ? const SizedBox.shrink()
-                  : _ProductBody(
-                      product: product,
-                      selected: selected,
-                      onSelect: (listing) => _selectSeller(ref, product, listing),
-                      language: language,
-                      tokens: tokens,
-                      s: s,
-                    ),
+              child: productAsync.hasError
+                  ? Center(
+                      child: Padding(
+                        padding: EdgeInsets.symmetric(horizontal: 16.0 * s, vertical: 24.0 * s),
+                        child: DataProblemCard(
+                          error: productAsync.error!,
+                          onRetry: () {
+                            ref.invalidate(shopRepositoryProvider);
+                            ref.invalidate(productByCodeProvider(productCode));
+                          },
+                        ),
+                      ),
+                    )
+                  : product == null || selected == null
+                      ? const SizedBox.shrink()
+                      : _ProductBody(
+                          product: product,
+                          selected: selected,
+                          onSelect: (listing) => _selectSeller(ref, product, listing),
+                          language: language,
+                          tokens: tokens,
+                          s: s,
+                        ),
             ),
             if (product != null && selected != null)
               _AddBar(
