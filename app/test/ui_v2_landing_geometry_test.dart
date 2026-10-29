@@ -129,15 +129,15 @@ void main() {
     ];
 
     Map<int, List<int>> pulledIndicesForSlide1(AppLanguage lang) => switch (lang) {
-          AppLanguage.en => const {1: [1, 3]}, // "from the", "forest"
-          AppLanguage.hi => const {1: [1, 2]}, // "गाँव के", "जंगल"
-          AppLanguage.mr => const {1: [1, 2]}, // "गावच्या", "जंगलातून"
+          AppLanguage.en => const {1: [1]}, // "from the" (the highlighted "forest" stays in place)
+          AppLanguage.hi => const {1: [1]}, // "गाँव के" (the highlighted "जंगल" stays in place)
+          AppLanguage.mr => const {1: [1]}, // "गावच्या" (the highlighted "जंगलातून" stays in place)
         };
 
     Map<int, List<int>> pulledIndicesForSlide3(AppLanguage lang) => switch (lang) {
-          AppLanguage.en => const {3: [1, 3]}, // "that stays", "village"
-          AppLanguage.hi => const {3: [0, 1]}, // "रोज़गार", "जो गाँव"
-          AppLanguage.mr => const {3: [0, 2]}, // "रोजगार", "गावातच"
+          AppLanguage.en => const {3: [1]}, // "that stays" (the highlighted "village" stays in place)
+          AppLanguage.hi => const {3: [1]}, // "जो गाँव" (the highlighted "रोज़गार" stays in place)
+          AppLanguage.mr => const {3: [0]}, // "रोजगार" (the highlighted "गावातच" stays in place)
         };
 
     testWidgets(
