@@ -7,6 +7,7 @@ import '../../../../features/livelihood/providers/livelihood_providers.dart';
 import '../../l10n/livelihood_ui_strings.dart';
 import '../../providers/catalog_providers.dart';
 import '../../widgets/community/community_widgets.dart';
+import '../../widgets/data_states.dart';
 import '../../widgets/livelihood/livelihood_widgets.dart';
 
 /// `/livelihood/report`: Livelihood report view with analysis, ideas, legal checks, and PDF export.
@@ -27,17 +28,12 @@ class LivelihoodReportPage extends ConsumerWidget {
       body: reportAsync.when(
         loading: () => const SizedBox.shrink(),
         error: (err, _) => CommunityCentered(
-          child: CommunityMessageCard(
+          child: KeyedSubtree(
             key: const Key('lh_report_error'),
-            icon: Icons.cloud_off_outlined,
-            body: strings.lhReportLoadError,
-            actions: [
-              CommunityPrimaryButton(
-                key: const Key('lh_report_retry'),
-                label: strings.lhRetry,
-                onPressed: () => ref.invalidate(reportProvider),
-              ),
-            ],
+            child: DataProblemCard(
+              error: err,
+              onRetry: () => ref.invalidate(reportProvider),
+            ),
           ),
         ),
         data: (result) {

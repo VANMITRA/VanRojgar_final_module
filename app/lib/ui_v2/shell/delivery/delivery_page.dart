@@ -9,6 +9,7 @@ import '../../providers/catalog_providers.dart';
 import '../../providers/community_providers.dart';
 import '../../providers/profile_providers.dart';
 import '../../widgets/community/community_widgets.dart';
+import '../../widgets/data_states.dart';
 import '../../widgets/delivery/delivery_job_card.dart';
 
 /// `/delivery`: what a visitor sees depends on who they are (guest, not a CFR holder, CFR holder who has
@@ -53,19 +54,10 @@ class _DeliveryPageState extends ConsumerState<DeliveryPage> {
     final profile = ref.watch(deliveryProfileProvider);
     return profile.when(
       loading: () => const SizedBox.shrink(),
-      error: (_, __) => CommunityCentered(
-        child: CommunityMessageCard(
-          icon: Icons.cloud_off_outlined,
-          body: strings.dlLoadError,
-          actions: [
-            KeyedSubtree(
-              key: const Key('delivery_retry'),
-              child: CommunityPrimaryButton(
-                label: strings.dlRetry,
-                onPressed: () => ref.invalidate(deliveryProfileProvider),
-              ),
-            ),
-          ],
+      error: (err, __) => CommunityCentered(
+        child: DataProblemCard(
+          error: err,
+          onRetry: () => ref.invalidate(deliveryProfileProvider),
         ),
       ),
       data: (p) {
@@ -169,21 +161,12 @@ class _DeliveryPageState extends ConsumerState<DeliveryPage> {
 
     final Widget jobs = jobsAsync.when(
       loading: () => const SizedBox.shrink(),
-      error: (_, __) => CommunityMessageCard(
-        icon: Icons.cloud_off_outlined,
-        body: strings.dlLoadError,
-        actions: [
-          KeyedSubtree(
-            key: const Key('delivery_jobs_retry'),
-            child: CommunityPrimaryButton(
-              label: strings.dlRetry,
-              onPressed: () {
-                ref.invalidate(deliveryOpenJobsProvider);
-                ref.invalidate(deliveryMyJobsProvider);
-              },
-            ),
-          ),
-        ],
+      error: (err, __) => DataProblemCard(
+        error: err,
+        onRetry: () {
+          ref.invalidate(deliveryOpenJobsProvider);
+          ref.invalidate(deliveryMyJobsProvider);
+        },
       ),
       data: (list) {
         if (list.isEmpty) {
@@ -207,70 +190,78 @@ class _DeliveryPageState extends ConsumerState<DeliveryPage> {
       },
     );
 
-    return CommunityScroll(
-      scrollKey: const Key('delivery_hub_scroll'),
-      children: [
-        CommunityCard(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      strings.dlAvailableLabel,
-                      style: TextStyle(fontSize: 15.0 * s, fontWeight: FontWeight.w800, color: tokens.heading),
-                    ),
-                  ),
-                  Semantics(
-                    label: strings.dlAvailableLabel,
-                    toggled: p.available,
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(minWidth: 48.0, minHeight: 48.0),
-                      child: Switch(
-                        key: const Key('delivery_available_switch'),
-                        value: p.available,
-                        onChanged: setAvailable,
+    return RefreshIndicator(
+      key: const Key('pull_refresh'),
+      onRefresh: () async {
+        ref.invalidate(deliveryProfileProvider);
+        ref.invalidate(deliveryOpenJobsProvider);
+        ref.invalidate(deliveryMyJobsProvider);
+      },
+      child: CommunityScroll(
+        scrollKey: const Key('delivery_hub_scroll'),
+        children: [
+          CommunityCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        strings.dlAvailableLabel,
+                        style: TextStyle(fontSize: 15.0 * s, fontWeight: FontWeight.w800, color: tokens.heading),
                       ),
                     ),
-                  ),
-                ],
-              ),
-              Divider(height: 20.0 * s, color: tokens.borders),
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    child: _Stat(
-                      label: strings.dlEarnings,
-                      value: formatRupees(p.earningsPaise),
-                      color: tokens.orange,
-                      valueKey: const Key('delivery_earnings'),
+                    Semantics(
+                      label: strings.dlAvailableLabel,
+                      toggled: p.available,
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(minWidth: 48.0, minHeight: 48.0),
+                        child: Switch(
+                          key: const Key('delivery_available_switch'),
+                          value: p.available,
+                          onChanged: setAvailable,
+                        ),
+                      ),
                     ),
-                  ),
-                  Expanded(
-                    child: _Stat(
-                      label: strings.dlJobsDone,
-                      value: '${p.jobsCompleted}',
-                      color: tokens.heading,
-                      valueKey: const Key('delivery_jobs_done'),
+                  ],
+                ),
+                Divider(height: 20.0 * s, color: tokens.borders),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: _Stat(
+                        label: strings.dlEarnings,
+                        value: formatRupees(p.earningsPaise),
+                        color: tokens.orange,
+                        valueKey: const Key('delivery_earnings'),
+                      ),
                     ),
-                  ),
-                ],
-              ),
-            ],
+                    Expanded(
+                      child: _Stat(
+                        label: strings.dlJobsDone,
+                        value: '${p.jobsCompleted}',
+                        color: tokens.heading,
+                        valueKey: const Key('delivery_jobs_done'),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
           ),
-        ),
-        SizedBox(height: 14.0 * s),
-        CommunitySegments(
-          labels: [strings.dlSegOpen, strings.dlSegMine],
-          keys: const [Key('delivery_seg_open'), Key('delivery_seg_mine')],
-          selected: _segment,
-          onSelect: (i) => setState(() => _segment = i),
-        ),
-        SizedBox(height: 12.0 * s),
-        jobs,
-      ],
+          SizedBox(height: 14.0 * s),
+          CommunitySegments(
+            labels: [strings.dlSegOpen, strings.dlSegMine],
+            keys: const [Key('delivery_seg_open'), Key('delivery_seg_mine')],
+            selected: _segment,
+            onSelect: (i) => setState(() => _segment = i),
+          ),
+          SizedBox(height: 12.0 * s),
+          jobs,
+        ],
+      ),
     );
   }
 }
