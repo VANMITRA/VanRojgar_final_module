@@ -1,0 +1,52 @@
+id,group,group_key,raah_name,english_name,what_it_gives,status,notes,original_png,app_jpg
+bamboo,Bamboo,bamboo,Bamboo,Bamboo,"Bamboo poles for building, fencing and crafts",ready,,original_png/bamboo.png,app_jpg_1024/bamboo.jpg
+fruit_mango,Fruit,fruit,Amba,Mango,Mango fruit. This one picture is used for both Amba and Amba (grafted).,ready,,original_png/fruit_mango.png,app_jpg_1024/fruit_mango.jpg
+fruit_awla,Fruit,fruit,Awla,Amla (Indian gooseberry),"Sour fruit, eaten fresh or dried",ready,,original_png/fruit_awla.png,app_jpg_1024/fruit_awla.jpg
+fruit_sitaphal,Fruit,fruit,Sitaphal,Custard apple,"Sweet, creamy seasonal fruit",ready,,original_png/fruit_sitaphal.png,app_jpg_1024/fruit_sitaphal.jpg
+fruit_jambhul,Fruit,fruit,Jambhul,Jamun,"Dark purple fruit, eaten fresh or made into juice",ready,,original_png/fruit_jambhul.png,app_jpg_1024/fruit_jambhul.jpg
+fruit_bel,Fruit,fruit,Bel,Bael,Hard-shelled fruit used for drinks and in Ayurveda,ready,,original_png/fruit_bel.png,app_jpg_1024/fruit_bel.jpg
+fruit_bor,Fruit,fruit,Bor,Ber (Indian jujube),"Small sweet and sour fruit, eaten fresh or dried","ready, check later",The fruits look a little large. Check against a real ber photo.,original_png/fruit_bor.png,app_jpg_1024/fruit_bor.jpg
+fruit_chinch,Fruit,fruit,Chinch,Tamarind,"Sour pods used in cooking, chutneys and sauces",ready,,original_png/fruit_chinch.png,app_jpg_1024/fruit_chinch.jpg
+fruit_karvand,Fruit,fruit,Karvand,Karonda,Small fruit used in pickles,"ready, check later","Looks very close to Jambhul (dark purple fruit). A smaller, rounder fruit mixed with a few pink-white ones, and a thorny twig, would set it apart.",original_png/fruit_karvand.png,app_jpg_1024/fruit_karvand.jpg
+fruit_kawath,Fruit,fruit,Kawath,Wood apple,"Hard-shelled fruit with brown, sour-sweet pulp",ready,,original_png/fruit_kawath.png,app_jpg_1024/fruit_kawath.jpg
+fruit_khirni,Fruit,fruit,Khirni,Khirni,Small yellow-orange fruit,"ready, check later",Can look like small mangoes. Check against a real Khirni photo.,original_png/fruit_khirni.png,app_jpg_1024/fruit_khirni.jpg
+nuts_kaju,Nuts and oil seeds,nuts,Kaju,Cashew,"Raw cashew nuts, sold before shelling and roasting",ready,,original_png/nuts_kaju.png,app_jpg_1024/nuts_kaju.jpg
+nuts_karanj,Nuts and oil seeds,nuts,Karanj,Pongamia (karanj),Seeds pressed for oil,"ready, check later","Plausible, but check the seed shape against a real karanj photo.",original_png/nuts_karanj.png,app_jpg_1024/nuts_karanj.jpg
+nuts_koshimb,Nuts and oil seeds,nuts,Koshimb,Kusum (to confirm),Oil seeds,"ready, check later",Looks like sunflower-style seeds. Check against a real Kusum seed photo.,original_png/nuts_koshimb.png,app_jpg_1024/nuts_koshimb.jpg
+nuts_bibba,Nuts and oil seeds,nuts,Bibba,Marking nut,Nut used in traditional medicine. NOT FOR EATING.,"ready, check later",Check against a real photo. Safety: the raw nut sap can irritate the skin and the nut is toxic if eaten. Show 'Not for eating' with this product.,original_png/nuts_bibba.png,app_jpg_1024/nuts_bibba.jpg
+flowers_moh,Flowers,flowers,Moh,Mahua,Flowers (dried for food and drink) and seeds (pressed for oil),ready,"The picture shows the flower branch, a dish of seeds and whole green fruits.",original_png/flowers_moh.png,app_jpg_1024/flowers_moh.jpg
+flowers_hadga,Flowers,flowers,Hadga,Agati (to confirm),Large edible flowers,ready,,original_png/flowers_hadga.png,app_jpg_1024/flowers_hadga.jpg
+flowers_bakul,Flowers,flowers,Bakul,Bakul,Fragrant cream flowers,ready,,original_png/flowers_bakul.png,app_jpg_1024/flowers_bakul.jpg
+herb_behda,Medicine and herbs,herb,Behda,Baheda,"Dry fruit used in Triphala, an Ayurvedic mix",ready,,original_png/herb_behda.png,app_jpg_1024/herb_behda.jpg
+herb_hirda,Medicine and herbs,herb,Hirda,Harad,"Dry fruit used in Triphala, an Ayurvedic mix","ready, check later",Looks darker and more elongated than typical harad.,original_png/herb_hirda.png,app_jpg_1024/herb_hirda.jpg
+herb_ritha,Medicine and herbs,herb,Ritha,Soapnut,Dried berries used as a natural cleaner,ready,,original_png/herb_ritha.png,app_jpg_1024/herb_ritha.jpg
+herb_bahava,Medicine and herbs,herb,Bahava,Amaltas (golden shower),"Long pods, used in traditional medicine",ready,Confirm with villagers what they collect from this plant.,original_png/herb_bahava.png,app_jpg_1024/herb_bahava.jpg
+herb_ashok,Medicine and herbs,herb,Ashok,Ashoka,"Bark, used in traditional medicine",ready,,original_png/herb_ashok.png,app_jpg_1024/herb_ashok.jpg
+herb_tetu,Medicine and herbs,herb,Tetu,Oroxylum (to confirm),Long flat pods and bark,"ready, check later",Confirm the plant and what villagers collect.,original_png/herb_tetu.png,app_jpg_1024/herb_tetu.jpg
+herb_gunj,Medicine and herbs,herb,Gunj Vel,Gunj (Abrus),"Red seeds with a black spot. POISONOUS, NOT FOR EATING.",ready,Safety: the seeds are poisonous. Show 'Not for eating' with this product.,original_png/herb_gunj.png,app_jpg_1024/herb_gunj.jpg
+forest_babhul,Forest produce,forest,Babhul,Babul,Gum from the tree bark,ready,,original_png/forest_babhul.png,app_jpg_1024/forest_babhul.jpg
+forest_kahandol,Forest produce,forest,Kahandol,Gum karaya tree (to confirm),Gum from the tree bark,ready,Matches the star-shaped red pods of the gum karaya tree. Confirm the name with villagers. The finish is slightly more photo-like than the rest.,original_png/forest_kahandol.png,app_jpg_1024/forest_kahandol.jpg
+forest_shendari,Forest produce,forest,Shendari,Annatto,Red-orange dye seeds,ready,,original_png/forest_shendari.png,app_jpg_1024/forest_shendari.jpg
+forest_shindi,Forest produce,forest,Shindi,Wild date palm (to confirm),Small dates and palm leaves,ready,Confirm the plant with villagers.,original_png/forest_shindi.png,app_jpg_1024/forest_shindi.jpg
+timber_pandhara_khair,Timber trees,timber,Pandhara Khair,White khair,Sold as saplings,ready,,original_png/timber_pandhara_khair.png,app_jpg_1024/timber_pandhara_khair.jpg
+timber_tambda_khair,Timber trees,timber,Tambda Khair,Red khair (catechu),Sold as saplings,ready,,original_png/timber_tambda_khair.png,app_jpg_1024/timber_tambda_khair.jpg
+timber_shisu,Timber trees,timber,Shisu,Sissoo,Sold as saplings,"ready, confirm name","Shisu and Shisam look alike. Confirm this picture is Shisu. If it is Shisam, then Shisu is the missing one.",original_png/timber_shisu.png,app_jpg_1024/timber_shisu.jpg
+timber_shivan,Timber trees,timber,Shivan,Gmelina,Sold as saplings,ready,,original_png/timber_shivan.png,app_jpg_1024/timber_shivan.jpg
+timber_ain,Timber trees,timber,Ain,Asan (Terminalia),Sold as saplings,ready,,original_png/timber_ain.png,app_jpg_1024/timber_ain.jpg
+timber_anjan,Timber trees,timber,Anjan,Anjan (Hardwickia),Sold as saplings,ready,,original_png/timber_anjan.png,app_jpg_1024/timber_anjan.jpg
+timber_maharukh,Timber trees,timber,Maharukh,Ailanthus,Sold as saplings,ready,,original_png/timber_maharukh.png,app_jpg_1024/timber_maharukh.jpg
+timber_mahogani,Timber trees,timber,Mahogani,Mahogany,Sold as saplings,ready,,original_png/timber_mahogani.png,app_jpg_1024/timber_mahogani.jpg
+timber_bhendi,Timber trees,timber,Bhendi,Portia tree,Sold as saplings,ready,,original_png/timber_bhendi.png,app_jpg_1024/timber_bhendi.jpg
+shade_banyan,Shade and sacred trees,shade,Banyan,Banyan,Sold as saplings,ready,,original_png/shade_banyan.png,app_jpg_1024/shade_banyan.jpg
+shade_peepal,Shade and sacred trees,shade,Peepal,Peepal,Sold as saplings,ready,,original_png/shade_peepal.png,app_jpg_1024/shade_peepal.jpg
+shade_shami,Shade and sacred trees,shade,Shami,Shami,Sold as saplings,"ready, check later","The picture has a pink-orange flower that was not asked for, and the leaves may not match a real Shami.",original_png/shade_shami.png,app_jpg_1024/shade_shami.jpg
+shade_shirish,Shade and sacred trees,shade,Shirish,Siris,Sold as saplings,ready,,original_png/shade_shirish.png,app_jpg_1024/shade_shirish.jpg
+shade_kate_pangara,Shade and sacred trees,shade,Kate Pangara,Coral tree,Sold as saplings,ready,,original_png/shade_kate_pangara.png,app_jpg_1024/shade_kate_pangara.jpg
+,Timber trees,timber,Shisam,Indian rosewood,,pending,"Missing, or it is the Shisu picture. Please confirm.",,
+,Not sure yet,unsure,Jambta,,,pending,Plant not identified yet,,
+,Not sure yet,unsure,Ratangunj (Vanjyot),,,pending,Plant not identified yet,,
+,Not sure yet,unsure,Papda / Waval,,,pending,Plant not identified yet,,
+,Not sure yet,unsure,Surangi,,,pending,Plant not identified yet,,
+,Not sure yet,unsure,Lal Bhendi,,,pending,Plant not identified yet,,
+,Not sure yet,unsure,Buch Pangara,,,pending,Plant not identified yet,,
+,Not sure yet,unsure,Paayar,,,pending,Plant not identified yet,,
