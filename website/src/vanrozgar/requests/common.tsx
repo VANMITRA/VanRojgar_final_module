@@ -4,9 +4,8 @@ import {byId,nf,unit} from '../helpers';
 import {Req,Status,STATUS_LABEL} from './mock';
 import './requests.css';
 
-/* The shown price is for `per` units, for example 5 poles */
-export const per=(id:string)=>parseInt(byId[id]?.u)||1;
-export const cost=(id:string,q:number)=>byId[id]?<>&#8377;{nf(Math.round(byId[id].p*q/per(id)))}</>:<>Price on request</>;
+/* Products are priced per piece, so the cost is the price times the number ordered. */
+export const cost=(slug:string,q:number)=>byId[slug]?<>&#8377;{nf(byId[slug].price*q)}</>:<>Price on request</>;
 export const fmtDate=(s:string)=>/^\d{4}-/.test(s)?new Date(s+'T00:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}):s;
 export const today=()=>new Date().toISOString().slice(0,10);
 export const StatusChip=({s}:{s:Status})=><span className={`rq-st ${s}`}>{STATUS_LABEL[s]}</span>;
@@ -22,10 +21,10 @@ export function useNeedLogin(){
 function Step({c,t,x}:{c:string,t:string,x?:string}){return <div className={c}><i></i><p><b>{t}</b>{x&&<span>{x}</span>}</p></div>}
 export function Timeline({r}:{r:Req}){
   const s=r.st;
-  const a=<Step c="done" t="Request sent" x={r.d}/>,b=<Step c={s==='pending'?'cur':'done'} t="Gram Sabha reviews it"/>;
+  const a=<Step c="done" t="Request sent" x={r.d}/>,b=<Step c={s==='pending'?'cur':'done'} t="The seller reviews it"/>;
   return <div className="rq-tl">{
     s==='pending'?<>{a}{b}<Step c="" t="Answer"/></>
-    :s==='accepted'?<>{a}{b}<Step c="done" t="Accepted"/><Step c="cur" t="Pick-up or delivery" x={r.how==='Pick up'?'The Gram Sabha will call you to fix a pick-up time.':'A delivery partner will be assigned.'}/></>
+    :s==='accepted'?<>{a}{b}<Step c="done" t="Accepted"/><Step c="cur" t="Pick-up or delivery" x={r.how==='Pick up'?'The seller will call you to fix a pick-up time.':'A delivery partner will be assigned.'}/></>
     :s==='countered'?<>{a}{b}<Step c="cur" t="Counter offer" x="Waiting for your answer"/></>
     :s==='rejected'?<>{a}{b}<Step c="bad" t="Rejected"/></>
     :<>{a}<Step c="bad" t="Cancelled"/></>}</div>;

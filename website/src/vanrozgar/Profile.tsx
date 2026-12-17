@@ -2,6 +2,7 @@ import {ReactNode,useState} from 'react';
 import {useApp} from './store';
 import {Foot,RN,prod} from './helpers';
 import {StatusChip,useNeedLogin} from './requests/common';
+import './sell/sell.css';
 import {LANGS} from './lang';
 import {phoneOk,emailOk,PHONE_MSG} from './auth/fields';
 import './profile.css';
@@ -11,13 +12,46 @@ const ABOUT:Record<string,string>={
   vil:'Sell your own forest produce',
   buy:'Buy forest produce from villages',
   drv:'Carry forest goods from villages to buyers and earn on every trip.',
+  sell:'Register your handmade products and reach buyers across India',
 };
 const ACT:Record<string,[string,string]>={
   gs:['Register a Gram Sabha','#/signup/gram-sabha'],
-  vil:['Sell with VanMitra','#/signup/villager/sell'],
-  buy:['Shop resources','#/resources'],
+  vil:['Sell with VanRozgar','#/signup/villager/sell'],
+  buy:['Shop products','#/resources'],
   drv:['Deliver with us','#/deliver'],
+  sell:['My products','#/sell/products'],
 };
+
+/* Before registering: the invitation. After: a summary of the seller's own products. */
+function SellCard(){
+  const a=useApp();
+  const {profile,products}=a.seller;
+  const count=(s:string)=>products.filter(p=>p.status===s).length;
+  const go=(h:string)=>()=>{location.hash=h};
+  if(!profile)return <div className="pf-card pf-wide pf-sell">
+    <div className="pf-sell-t">
+      <h3>{a.t('Sell your products on VanRozgar')}</h3>
+      <p>{a.t('Are you an artisan, SHG or Gram Sabha? Register your handmade products and reach buyers across India.')}</p>
+      <div className="pf-sell-s">{a.t('Free to register · Our team will verify and help you list')}</div>
+    </div>
+    <div className="pf-sell-a"><button type="button" className="b1" onClick={go('#/sell/register')}><i className="ti ti-plus"></i> {a.t('Register your product')}</button></div>
+  </div>;
+  return <div className="pf-card pf-wide pf-sell">
+    <div className="pf-sell-t">
+      <h3>{a.t('My products')}</h3>
+      <div className="pf-sell-n">
+        <div><b>{products.length}</b>{a.t('Registered')}</div>
+        <div><b>{count('pending')}</b>{a.t('Pending review')}</div>
+        <div><b>{count('live')}</b>{a.t('Live')}</div>
+      </div>
+      <div className="pf-sell-s">{a.t('Free to register · Our team will verify and help you list')}</div>
+    </div>
+    <div className="pf-sell-a">
+      <button type="button" className="b1" onClick={go('#/sell/register')}><i className="ti ti-plus"></i> {a.t('Add another product')}</button>
+      <a className="b2" style={{textDecoration:'none',display:'inline-flex',alignItems:'center',height:36,padding:'0 14px',borderRadius:8}} href="#/sell/products">{a.t('See all my products')}</a>
+    </div>
+  </div>;
+}
 
 const Row=({k,children}:{k:string,children:ReactNode})=><div className="pf-row"><span>{k}</span><b>{children}</b></div>;
 
@@ -38,7 +72,7 @@ export default function Profile(){
   };
   const In=(k:string,label:string,type='text',ph?:string)=><div key={k} className="pf-ed"><label htmlFor={'pf-'+k}>{label}</label><input id={'pf-'+k} type={type} placeholder={ph} value={(d as any)[k]} onChange={set(k)} aria-invalid={!!er[k]}/>{er[k]&&<div className="e" role="alert">{er[k]}</div>}</div>;
   const pending=a.reqs.filter(r=>r.st==='pending'||r.st==='countered').length;
-  const name=a.user.name||'VanMitra member',act=ACT[a.role]||ACT.buy;
+  const name=a.user.name||a.seller.profile?.fullName||'VanRozgar member',act=ACT[a.role]||ACT.buy;
   return <div className="pf">
     <div className="pf-top"><h1>My profile</h1>
       <div className="row" style={{gap:8}}>{!edit&&<button type="button" className="pf-out" onClick={start}><i className="ti ti-pencil"></i> Edit</button>}<button type="button" className="pf-out" onClick={()=>{a.setRole('out');a.setUser({});location.hash='#/'}}><i className="ti ti-logout"></i> Log out</button></div></div>
@@ -73,10 +107,11 @@ export default function Profile(){
         <a className="pf-tile" href="#/my-requests"><i className="ti ti-package"></i><span>My requests</span><b>{a.reqs.length}</b></a>
         <a className="pf-tile" href="#/cart"><i className="ti ti-shopping-cart"></i><span>Cart</span><b>{a.cart.reduce((s,x)=>s+x.n,0)}</b></a>
       </div>
+      <SellCard/>
       <div className="pf-card pf-wide">
         <div className="pf-head"><h3>Recent requests</h3>{pending>0&&<span className="lc">{pending} waiting for an answer</span>}<a href="#/my-requests">View all</a></div>
         {a.reqs.length?a.reqs.slice(0,3).map(r=><a key={r.id} className="pf-req" href={'#/my-requests/'+r.id}>
-          <div><small>{r.id}</small><b>{prod(r.p).n}</b></div><div><small>Gram Sabha</small><b>{r.v}</b></div><div><small>Date</small><b>{r.d}</b></div><StatusChip s={r.st}/>
+          <div><small>{r.id}</small><b>{prod(r.p).name}</b></div><div><small>From</small><b>{r.v}</b></div><div><small>Date</small><b>{r.d}</b></div><StatusChip s={r.st}/>
         </a>):<div className="lc">No requests here yet.</div>}
       </div>
     </div>

@@ -1,10 +1,10 @@
-# MASTER PROMPT — VanRozgar Website (a VanMitra Ecosystem Module)
+# MASTER PROMPT — VanRozgar Website (a VanRozgar Ecosystem Module)
 
 ## 1. ROLE AND DELIVERABLE
 
 Act as a senior product designer, creative frontend engineer, motion designer and UX architect.
 
-Build a complete, polished, highly interactive **website + working frontend demo** for **VanRozgar**, the community-resource marketplace and livelihood module of the **VanMitra** ecosystem (VanMitra-AI is the parent platform for forest-rights governance).
+Build a complete, polished, highly interactive **website + working frontend demo** for **VanRozgar**, the community-resource marketplace and livelihood module of the **VanRozgar** ecosystem (VanRozgar-AI is the parent platform for forest-rights governance).
 
 - Output a **runnable React + TypeScript + Vite + Tailwind CSS app** using **Motion (framer-motion)** for animation and **lucide-react** for icons. No backend: use typed mock data and local state only.
 - It must look like a premium product shown at a national hackathon or government innovation showcase. It must NOT look like a generic e-commerce template, a SaaS admin template, or an old government portal.
@@ -22,7 +22,7 @@ Three ideas the site must communicate within seconds:
 2. **Sustainable livelihoods** – transparent trading with trust/provenance and fair-price guidance.
 3. **Employment generation** – villagers with vehicles earn through delivery.
 
-Positioning line (refine wording if you wish): *"Trade resources. Create livelihoods."* Within the ecosystem: *VanMitra-AI protects forest rights; VanRozgar turns them into rural income.*
+Positioning line (refine wording if you wish): *"Trade resources. Create livelihoods."* Within the ecosystem: *VanRozgar-AI protects forest rights; VanRozgar turns them into rural income.*
 
 ### Resource categories (examples, not a fixed list — "Others" lets new ones be added)
 Medicinal plants (jadibuti, herbs, roots, bark, Ayurvedic raw material) · Forest produce (honey, mahua flowers, tendu leaves, lac, gum, tamarind, wild fruits, seeds) · Handicraft materials & products (bamboo, cane, grass, baskets, mats, tribal crafts) · Water & land resources (water resources, fish, other community-managed resources) · Others.
@@ -62,7 +62,7 @@ Payment handling (online / cash on delivery / settled by team), delivery pay mod
 
 ---
 
-## 3. BRAND & DESIGN SYSTEM (from the VanMitra-AI Theme & UI Style Guide)
+## 3. BRAND & DESIGN SYSTEM (from the VanRozgar-AI Theme & UI Style Guide)
 
 Use these tokens as CSS variables / Tailwind theme. Do not introduce another brand palette. You may use transparent tints for glows, gradients and overlays.
 
@@ -99,9 +99,9 @@ Use these tokens as CSS variables / Tailwind theme. Do not introduce another bra
 
 Single-page marketing site with smooth anchor navigation, plus a full-screen **Demo App** route (hash routing, e.g. `#/demo`). Sections in order:
 
-1. **Header** – VanMitra mark (build a simple original leaf/path wordmark; no external logo), nav (Ecosystem, How it works, Portals, Marketplace, Delivery, Impact), theme toggle, EN/हिं/मरा language switch, primary CTA "Try the demo" (orange). Transparent over hero → blurred solid on scroll; animated active-link indicator; accessible mobile menu.
+1. **Header** – VanRozgar mark (build a simple original leaf/path wordmark; no external logo), nav (Ecosystem, How it works, Portals, Marketplace, Delivery, Impact), theme toggle, EN/हिं/मरा language switch, primary CTA "Try the demo" (orange). Transparent over hero → blurred solid on scroll; animated active-link indicator; accessible mobile menu.
 2. **Hero** – headline with staggered reveal (e.g. "Where forest resources become rural livelihoods."), one-line supporting copy, CTAs ("Try the demo" → `#/demo`, "See how it works" → scroll). Right/background: parallax forest layers, topographic lines, firefly particles, and an animated **village-to-buyer network map** with orange pulses travelling between nodes, plus 2–3 floating listing cards (e.g. Honey, Ashwagandha, Bamboo). Three concept chips: Community Commerce · Sustainable Livelihoods · Employment Generation.
-3. **Ecosystem** – VanMitra-AI (forest-rights governance: Dashboard, Claims, Gram Sabha, Atlas Map, Profile/Settings — only features named in the style guide) connected by an animated path to VanRozgar (marketplace). Make clear VanRozgar is a module of VanMitra, not a separate company. Do not invent VanMitra-AI features beyond those five areas.
+3. **Ecosystem** – VanRozgar-AI (forest-rights governance: Dashboard, Claims, Gram Sabha, Atlas Map, Profile/Settings — only features named in the style guide) connected by an animated path to VanRozgar (marketplace). Make clear VanRozgar is a module of VanRozgar, not a separate company. Do not invent VanRozgar-AI features beyond those five areas.
 4. **Resource explorer** – category chips + live search over ~12 mock listings with sort/filter exactly as described above, trust-tag popover, mode badges, distance, rating. Clicking a card opens a listing detail drawer with "Request to buy" / "Offer barter" (barter only if listing allows).
 5. **How it works** – scroll-pinned, animated stepper of the order flow: *Gram Sabha lists → Buyer searches by distance & price → Request or barter offer → Gram Sabha approves → Approved driver assigned → Delivery completed (rating & earnings logged) → Impact dashboard updates.*
 6. **Three portals** – tabbed interactive showcase (Gram Sabha / Villager / General Buyer) rendered inside a phone frame **and** a desktop panel; show each portal's real tabs and a comparison table of differences (barter, delivery option, bulk-first home, reason for large orders).

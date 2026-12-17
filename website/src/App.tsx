@@ -147,7 +147,7 @@ export default function App() {
 
   return (
     <MarketplaceProvider>
-      {/* Cinematic VanMitra Preloader overlay */}
+      {/* Cinematic VanRozgar Preloader overlay */}
       {showPreloader && (
         <VanMitraPreloader
           key={replayKey}

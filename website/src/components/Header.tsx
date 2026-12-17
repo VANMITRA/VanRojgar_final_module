@@ -246,11 +246,11 @@ export const Header: React.FC = () => {
         <button
           onClick={() => handleSelectSection('overview')}
           className="flex items-center gap-2.5 sm:gap-3 group focus:outline-none focus:ring-2 focus:ring-[#FF8D20] rounded-xl p-1 text-left cursor-pointer transition-colors"
-          aria-label="VanMitra Home"
+          aria-label="VanRozgar Home"
         >
           <img
             src="/logo-192.png"
-            alt="VanMitra Tribal Mandala Logo"
+            alt="VanRozgar Tribal Mandala Logo"
             width={40}
             height={40}
             className="w-8 h-8 sm:w-10 sm:h-10 rounded-full object-cover shrink-0 group-hover:scale-105 transition-transform"
@@ -258,7 +258,7 @@ export const Header: React.FC = () => {
           <div>
             <div className="flex items-center gap-1.5 sm:gap-2">
               <span className="text-lg sm:text-xl font-bold tracking-tight text-white font-['Manrope']">
-                {language === 'hi' ? 'वनमित्र' : language === 'mr' ? 'वनमित्र' : 'VanMitra'}
+                {language === 'hi' ? 'वनरोजगार' : language === 'mr' ? 'वनरोजगार' : 'VanRozgar'}
               </span>
               <span className="hidden sm:inline-block px-1.5 py-0.5 text-[9px] sm:text-[10px] font-bold bg-[#2D765C] text-emerald-100 rounded-md tracking-wider border border-emerald-400/20">
                 {language === 'hi' ? 'सीएफआर बाज़ार' : language === 'mr' ? 'सीएफआर बाजार' : 'CFR MARKETPLACE'}
@@ -267,10 +267,10 @@ export const Header: React.FC = () => {
             <p className="text-[10px] sm:text-[11px] text-[#AAB8B2] hidden sm:flex items-center gap-1 font-medium">
               <span>
                 {language === 'hi'
-                  ? 'वनमित्र-AI का भाग'
+                  ? 'वनरोजगार-AI का भाग'
                   : language === 'mr'
-                  ? 'वनमित्र-AI चा भाग'
-                  : 'A module of VanMitra-AI'}
+                  ? 'वनरोजगार-AI चा भाग'
+                  : 'A module of VanRozgar-AI'}
               </span>
               <ShieldCheck className="w-3 h-3 text-[#5FAE3B]" />
             </p>

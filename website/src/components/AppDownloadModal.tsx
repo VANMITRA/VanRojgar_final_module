@@ -37,7 +37,7 @@ export const AppDownloadModal: React.FC = () => {
           <div className="flex items-center gap-3 pr-10">
             <img
               src="/logo-192.png"
-              alt="VanMitra"
+              alt="VanRozgar"
               width={40}
               height={40}
               className="w-8 h-8 sm:w-10 sm:h-10 rounded-full object-cover shrink-0"

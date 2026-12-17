@@ -1,40 +1,30 @@
 import {useApp} from './store';
-import {O} from './data';
-import {Pic,byId,IMK} from './helpers';
-import {CATS,DESC} from './catalog';
-import RAT from './ratings.json';
+import {Pic} from './helpers';
+import {CATEGORIES,Product,bySlug,inCategory,originOf} from './products';
 
-/* Rating from the ratings file; other items get a steady value worked out from the name */
-const hash=(s:string)=>{let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))>>>0;return h};
-export function rating(k:string){
-  const r=(RAT as any)[IMK[k]];
-  if(r)return {r:r.rating as number,n:r.reviews as number};
-  const h=hash(k);return {r:4+(h%8)/10,n:20+(Math.floor(h/8)%101)};
-}
-export const firstVillage=(k:string)=>(byId[k]?byId[k].v:(O as any[]).find(o=>o.n===k)?.v||[[ 'Ambaee' ]])[0][0] as string;
-export const priceOf=(k:string)=>byId[k]?<>&#8377;{byId[k].p} / {byId[k].u}</>:<>Price on request</>;
+export const priceOf=(slug:string)=>{const p=bySlug[slug];return p?<>&#8377;{p.price.toLocaleString('en-IN')}</>:<>Price on request</>};
+/* Cart lines and wishlist entries are keyed by product and place, so the key stays stable per product. */
+export const placeOf=(slug:string)=>bySlug[slug]?.location||'';
 
-export function Stars({r}:{r:number}){
-  const h=Math.round(r*2)/2;
-  return <span className="stars" aria-label={`${h} out of 5`}>{[0,1,2,3,4].map(i=><span key={i} className="s1">&#9733;<span style={{width:h>=i+1?'100%':h>=i+.5?'50%':'0'}}>&#9733;</span></span>)}</span>;
-}
-
-/* One card for every resource. k is a product id or a sapling name; v is the Gram Sabha. */
-export default function ResCard({k,v}:{k:string,v?:string}){
-  const a=useApp(),p=byId[k],o=(O as any[]).find(x=>x.n===k);
-  if(!p&&!o)return null;
-  const vn=v||firstVillage(k),rt=rating(k),wk=`${k}|${vn}`,saved=a.wish.includes(wk); /* saved per Gram Sabha */
-  return <div className="rc" onClick={()=>a.openP(k,v)}>
-    <div className="im"><Pic k={k} kind={p?p.k:'sap'} col={p?p.c:'#9CCB6B'}/>
-      <button type="button" className={`wb${saved?' on':''}`} aria-label={saved?'Remove from Wishlist':'Save to Wishlist'} aria-pressed={saved} onClick={e=>{e.stopPropagation();a.toggleWish(wk)}}>{saved?'★':'☆'}</button></div>
-    <div className="nm">{p?p.n:k}</div>
-    <div className="rd">{p?p.a:DESC[k]||'Sold as saplings'}</div>
-    <div className="rs"><Stars r={rt.r}/><span>({rt.n})</span></div>
-    <div className="rf"><div className="pc">{priceOf(k)}</div>
-      <button type="button" className="pl" aria-label={`Add ${p?p.n:k} to cart`} onClick={e=>{e.stopPropagation();a.addCart(k,vn)}}><i className="ti ti-plus"></i></button></div>
+/* One card per product: cover photo, category tag, name, price, origin, Add to cart and Wishlist. */
+export default function ProductCard({k,p:given}:{k?:string,p?:Product,v?:string}){
+  const a=useApp();
+  const p=given||(k?bySlug[k]:undefined);
+  if(!p)return null;
+  const wk=`${p.slug}|${p.location}`,saved=a.wish.includes(wk);
+  const open=()=>{location.hash='#/product/'+p.slug};
+  return <div className="rc" onClick={open} role="link" tabIndex={0} onKeyDown={e=>{if(e.key==='Enter')open()}}>
+    <div className="im"><Pic p={p}/>
+      <button type="button" className={`wb${saved?' on':''}`} aria-label={saved?`Remove ${p.name} from Wishlist`:`Save ${p.name} to Wishlist`} aria-pressed={saved} onClick={e=>{e.stopPropagation();a.toggleWish(wk)}}>{saved?'\u2665':'\u2661'}</button></div>
+    <span className="tag">{p.category}</span>
+    <div className="nm">{p.name}</div>
+    <div className="rd">{originOf(p)}</div>
+    <div className="rf"><div className="pc">{priceOf(p.slug)}</div>
+      <button type="button" className="pl" aria-label={`Add ${p.name} to cart`} title="Add to cart" onClick={e=>{e.stopPropagation();a.addCart(p.slug,p.location)}}><i className="ti ti-plus"></i></button></div>
   </div>;
 }
 
+/* Every category with the products in it, used on the shop page. */
 export function CategoryBoxes(){
-  return <div className="cats">{CATS.map(([t,ks])=><div key={t} className="cb"><h3>{t}</h3><div className="g2c">{ks.map(k=><ResCard key={k} k={k}/>)}</div></div>)}</div>;
+  return <div className="cats">{CATEGORIES.map(c=><div key={c.slug} className="cb"><h3>{c.name}</h3><div className="g2c">{inCategory(c.name).map(p=><ProductCard key={p.slug} p={p}/>)}</div></div>)}</div>;
 }

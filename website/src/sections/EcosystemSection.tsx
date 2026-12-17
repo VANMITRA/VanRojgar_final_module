@@ -47,7 +47,7 @@ export const EcosystemSection: React.FC = () => {
         {/* Dual Pillar Architecture Diagram */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
           
-          {/* Pillar 1: VanMitra-AI Governance Platform */}
+          {/* Pillar 1: VanRozgar-AI Governance Platform */}
           <div className="lg:col-span-5 p-6 rounded-3xl bg-white dark:bg-[#173425] border border-gray-200/80 dark:border-[#2B5A46] shadow-xl space-y-4">
             <div className="flex items-center justify-between pb-3 border-b border-gray-100 dark:border-[#2B5A46]">
               <div>

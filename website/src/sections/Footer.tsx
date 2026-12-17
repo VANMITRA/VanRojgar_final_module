@@ -29,7 +29,7 @@ export const Footer: React.FC<FooterProps> = ({ onReplayIntro }) => {
               >
                 <img
                   src="/logo-192.png"
-                  alt="VanMitra Tribal Mandala Logo"
+                  alt="VanRozgar Tribal Mandala Logo"
                   width={40}
                   height={40}
                   className="w-8 h-8 sm:w-10 sm:h-10 rounded-full object-cover"
@@ -41,7 +41,7 @@ export const Footer: React.FC<FooterProps> = ({ onReplayIntro }) => {
                   onClick={() => setActiveTab('overview')}
                   className="text-xl font-bold tracking-tight text-white font-['Manrope'] hover:text-[#FF8D20] transition-colors cursor-pointer text-left block"
                 >
-                  {language === 'hi' ? 'वनमित्र' : language === 'mr' ? 'वनमित्र' : 'VanMitra'}
+                  {language === 'hi' ? 'वनरोजगार' : language === 'mr' ? 'वनरोजगार' : 'VanRozgar'}
                 </button>
                 <p className="text-xs text-[#AAB8B2]">{t.footer.subtitle}</p>
               </div>

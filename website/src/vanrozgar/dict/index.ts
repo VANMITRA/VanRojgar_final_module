@@ -7,10 +7,11 @@ import forms from './forms';
 import requests from './requests';
 import modals from './modals';
 import details from './details';
+import sell from './sell';
 
 /* One row per string: [English, Hindi, Marathi]. Numbers are written as {n}; {w} is a slot that is translated on its own. */
 export type Row=[string,string,string];
-const ALL:Row[]=[...ui,...home,...places,...plants,...forms,...requests,...modals,...details];
+const ALL:Row[]=[...ui,...home,...places,...plants,...forms,...requests,...modals,...details,...sell];
 
 const NUM=/\d[\d,]*(?:\.\d+)?/g;
 const TOK=/(\{w\}|\{n\})/;

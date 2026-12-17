@@ -151,7 +151,7 @@ export const VanMitraPreloader: React.FC<VanMitraPreloaderProps> = ({ onComplete
     <div
       ref={containerRef}
       role="status"
-      aria-label="Loading VanMitra"
+      aria-label="Loading VanRozgar"
       onClick={handleSkip}
       className={`fixed inset-0 z-[9999] flex flex-col items-center justify-center select-none overflow-hidden cursor-pointer transition-opacity duration-500 ease-out ${
         phase === 'exit' ? 'opacity-0 pointer-events-none' : 'opacity-100'
@@ -374,10 +374,10 @@ export const VanMitraPreloader: React.FC<VanMitraPreloaderProps> = ({ onComplete
               backgroundColor: '#FFFFFF',
             }}
           >
-            {/* The Untouched Real VanMitra Tribal Logo */}
+            {/* The Untouched Real VanRozgar Tribal Logo */}
             <img
               src="/brand/vanmitra-logo-original.jpg"
-              alt="VanMitra Logo Emblem"
+              alt="VanRozgar Logo Emblem"
               decoding="async"
               className="w-full h-full object-contain pointer-events-none"
               style={{
@@ -420,12 +420,12 @@ export const VanMitraPreloader: React.FC<VanMitraPreloaderProps> = ({ onComplete
               textShadow: '0 2px 10px rgba(0,0,0,0.6), 0 0 20px rgba(45,118,92,0.4)',
             }}
           >
-            VanMitra
+            VanRozgar
           </h1>
 
           {/* Subtitle Ecosystem Line */}
           <p className="mt-1.5 text-xs sm:text-sm font-semibold text-[#AAB8B2] tracking-wider font-['Manrope']">
-            <span className="text-[#FF8D20] font-bold">VanMitra</span>
+            <span className="text-[#FF8D20] font-bold">VanRozgar</span>
             <span className="mx-2 text-white/30">•</span>
             <span>Trade resources. Create livelihoods.</span>
           </p>

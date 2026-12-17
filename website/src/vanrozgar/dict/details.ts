@@ -1,6 +1,6 @@
 import type {Row} from './index';
 
-/* Long plant articles (resourceDetails.json): about, key facts, uses and notes. Keys must match the JSON text exactly. */
+/* Long plant articles. Kept for the Gram Sabha plant text; the product catalogue in products.ts is not translated yet. */
 const rows:Row[]=[
   /* Labels */
   ['Species','प्रजाति','प्रजाती'],['Sold as','इस रूप में बिकता है','असे विकले जाते'],['Ready to cut','कटाई के लिए तैयार','तोडणीसाठी तयार'],['Season','मौसम','हंगाम'],

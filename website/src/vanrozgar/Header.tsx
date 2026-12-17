@@ -6,7 +6,7 @@ import LangSelect from './LangSelect';
 export default function Header(){
   const a=useApp();
   return <header><div className="wrap"><div className="top"><div className="logo" onClick={()=>{location.hash='#/'}}><Logo/></div>
-    <div className="search"><i className="ti ti-search"></i><input placeholder={a.t('Search bamboo, Moh, awla...')} onKeyDown={e=>{if(e.key==='Enter')a.toast('Search will work here once the backend is ready.')}}/></div>
+    <div className="search"><i className="ti ti-search"></i><input aria-label={a.t('Search products')} placeholder={a.t('Search products, crafts or places')} value={a.cur==='resources'?a.q:''} onChange={e=>{a.setQ(e.target.value);if(a.cur!=='resources')location.hash='#/resources'}} onKeyDown={e=>{if(e.key==='Enter')location.hash='#/resources'}}/></div>
     <LangSelect/>
     <button className="ib" aria-label="Switch theme" onClick={a.toggleTheme}><i className={`ti ti-${a.theme==='dark'?'sun':'moon'}`}></i></button>
     <button className="ib cartb" aria-label={`Cart, ${a.cart.reduce((s,x)=>s+x.n,0)} items`} onClick={()=>{location.hash='#/cart'}}><i className="ti ti-shopping-cart"></i>{a.cart.length>0&&<span className="cn">{a.cart.reduce((s,x)=>s+x.n,0)}</span>}</button>
