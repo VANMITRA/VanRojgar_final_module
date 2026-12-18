@@ -1,6 +1,6 @@
 # 🌿 VanRozgar (वनरोजगार)
 ### *Trade Resources. Create Livelihoods.*
-**A Community Forest Resource Marketplace & Rural Livelihood Module of the [VanMitra](https://github.com/Sinusoidal-Meow/VanRozgar) Ecosystem**
+**A Community Forest Resource Marketplace & Rural Livelihood Module of the [VanRozgar](https://github.com/Sinusoidal-Meow/VanRozgar) Ecosystem**
 
 ---
 
@@ -17,9 +17,9 @@
 
 **VanRozgar** is an Amazon-style decentralized buyer–seller marketplace and logistics platform designed for forest-dependent tribal communities and village councils (**Gram Sabhas**) operating under **Community Forest Rights (CFR)** (under India's Forest Rights Act, 2006).
 
-While **VanMitra-AI** acts as the parent governance platform securing and mapping tribal land and forest rights, **VanRozgar** transforms those recognized rights into tangible, sustainable rural economic opportunities:
+While **VanRozgar-AI** acts as the parent governance platform securing and mapping tribal land and forest rights, **VanRozgar** transforms those recognized rights into tangible, sustainable rural economic opportunities:
 
-> *"VanMitra protects forest rights; VanRozgar turns them into rural income."*
+> *"VanRozgar protects forest rights; VanRozgar turns them into rural income."*
 
 Different Gram Sabhas possess distinct natural endowments—one village produces wild honey and mahua, another has high-altitude medicinal herbs (jadibuti), while another crafts bamboo products. VanRozgar enables Gram Sabhas, forest-dwelling villagers, and ethical commercial buyers to discover, trade, barter, and transport these resources with end-to-end transparency.
 
@@ -29,7 +29,7 @@ Different Gram Sabhas possess distinct natural endowments—one village produces
 
 ```
                      ┌───────────────────────────────────────────────┐
-                     │          VanMitra-AI Forest Governance        │
+                     │          VanRozgar-AI Forest Governance        │
                      │ (Land Rights · Claims · Cadastral Atlas Map)  │
                      └───────────────────────┬───────────────────────┘
                                              │
@@ -63,7 +63,7 @@ VanRozgar operates with three distinct role-based interfaces sharing a unified m
 | **Listing Creation**| Full creation + Group pool management | Cannot create direct market listings | Cannot create listings |
 | **Delivery Role** | Coordinates pickup / handover | **Can enroll as Delivery Partner** (if owns vehicle) | Destination receiver |
 | **Order Guardrails**| Reviews requests & issues counter-offers | Can request barter swaps & counter-offers | **Mandatory harvest reason** required for large orders |
-| **Verification** | Verified by VanMitra Field Officers | Verified against Gram Sabha village roster | GST / Business identity verification |
+| **Verification** | Verified by VanRozgar Field Officers | Verified against Gram Sabha village roster | GST / Business identity verification |
 
 ---
 
@@ -83,7 +83,7 @@ VanRozgar operates with three distinct role-based interfaces sharing a unified m
 Every listing contains an immutable **Trust & Provenance Tag**:
 - **Gram Sabha Name & Compartment ID**: Pinpoints exact CFR forest ridge or compartment.
 - **Harvesting Method**: Certified sustainable collection (e.g., wild comb nucleus untouched).
-- **Verification Seal**: Verified by VanMitra team field validation.
+- **Verification Seal**: Verified by VanRozgar team field validation.
 
 ---
 
@@ -134,7 +134,7 @@ vanrozgar_website/
 │   │   ├── WindowTabBar.tsx # Sticky tab navigator across ecosystem windows
 │   │   ├── ListingDetailModal.tsx # Detailed resource drawer with buy/barter actions
 │   │   ├── ResourceIcon.tsx # Dynamic SVG icon representations
-│   │   └── preloader/       # Cinematic VanMitra ecosystem intro sequence
+│   │   └── preloader/       # Cinematic VanRozgar ecosystem intro sequence
 │   ├── context/
 │   │   └── MarketplaceContext.tsx # Central in-memory state for listings, orders, and roles
 │   ├── data/
@@ -146,7 +146,7 @@ vanrozgar_website/
 │   ├── sections/            # Marketing and showcase viewports
 │   │   ├── HeroSection.tsx  # Hero banner with live delivery network animation
 │   │   ├── OverviewHubSection.tsx # Strategic hub linking all modules
-│   │   ├── EcosystemSection.tsx   # VanMitra-AI parent integration architecture
+│   │   ├── EcosystemSection.tsx   # VanRozgar-AI parent integration architecture
 │   │   ├── ResourceExplorerSection.tsx # Real-time filtered search & sorting
 │   │   ├── HowItWorksSection.tsx  # 6-step lifecycle from CFR harvest to payment
 │   │   ├── PortalsComparisonSection.tsx # Interactive 3-way portal demonstration
@@ -218,7 +218,7 @@ In accordance with transparent public governance standards, the following aspect
 
 This project is licensed under the **Apache-2.0 License**.
 
-Developed as an integral rural livelihood module within the **VanMitra** (वनमित्र) digital forest governance ecosystem.
+Developed as an integral rural livelihood module within the **VanRozgar** (वनरोजगार) digital forest governance ecosystem.
 
 ---
 ## Integration note
