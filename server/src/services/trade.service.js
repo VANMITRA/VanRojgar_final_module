@@ -7,6 +7,7 @@ import { Delivery } from '../models/Delivery.js';
 import { AppError, ErrorCodes } from '../core/errors.js';
 import { config } from '../core/config.js';
 import { assertValidTransition } from './requestMachine.js';
+import { minimumOrderProblem } from '../core/pricing.js';
 
 export class TradeService {
   static getBulkThreshold(unit) {
@@ -37,6 +38,11 @@ export class TradeService {
       );
     }
 
+    const tooSmall = minimumOrderProblem(listing, data.quantity);
+    if (tooSmall) {
+      throw new AppError(ErrorCodes.VALIDATION_ERROR, tooSmall, 422, { quantity: tooSmall });
+    }
+
     const threshold = this.getBulkThreshold(listing.unit);
     if (data.quantity >= threshold && (!data.reason || data.reason.trim().length < 5)) {
       throw new AppError(
@@ -55,6 +61,10 @@ export class TradeService {
       );
     }
 
+    if (data.paymentMethod === 'upi' && !config.UPI_ID) {
+      throw new AppError(ErrorCodes.CONFLICT, 'UPI payment is not set up yet. Choose cash on delivery.', 409);
+    }
+
     const request = await Request.create({
       listingId: listing._id,
       requesterId: user._id,
@@ -65,6 +75,7 @@ export class TradeService {
       unit: listing.unit,
       deliveryPref: data.deliveryPref || 'pickup',
       dropVillage: data.dropVillage || user.village,
+      paymentMethod: data.paymentMethod || 'cod',
       reason: data.reason,
       status: 'pending',
       history: [{
@@ -226,7 +237,8 @@ export class TradeService {
           dropLocation: request.dropLocation
         },
         orderStatus: 'approved',
-        paymentStatus: 'demo_pending',
+        paymentMethod: request.paymentMethod || 'cod',
+        paymentStatus: request.paymentMethod === 'upi' ? 'awaiting_payment' : 'cod_pending',
         timeline: [{
           status: 'approved',
           at: new Date(),
@@ -262,6 +274,7 @@ export class TradeService {
           weightKg: Math.round(weightKg * 10) / 10,
           distanceKm: 10,
           feePaise,
+          collectCashPaise: request.paymentMethod === 'cod' ? totalPaise : 0,
           status: 'available',
           timeline: [{
             status: 'available',

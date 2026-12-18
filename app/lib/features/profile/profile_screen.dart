@@ -40,7 +40,7 @@ class ProfileScreen extends ConsumerWidget {
               PreferenceCard(
                 icon: Icons.language,
                 title: 'भाषा बदला (Change Language)',
-                subtitle: user.language == 'mr' ? 'मराठी' : 'English',
+                subtitle: const {'en': 'English', 'hi': 'हिंदी', 'mr': 'मराठी'}[ref.watch(activeLocaleProvider)] ?? 'English',
                 onTap: () => context.push('/settings/language'),
               ),
               PreferenceCard(
@@ -54,6 +54,12 @@ class ProfileScreen extends ConsumerWidget {
                 title: 'मदत व संपर्क (Help & Support)',
                 subtitle: 'हेल्पलाईन आणि मार्गदर्शन केंद्र',
                 onTap: () => context.push('/help/forgot-password'),
+              ),
+              PreferenceCard(
+                icon: Icons.info_outline,
+                title: 'माहिती व गोपनीयता (About & Privacy)',
+                subtitle: 'श्रेय, डेटा स्रोत व गोपनीयता (Credits, data, privacy)',
+                onTap: () => context.push('/about'),
               ),
               const SizedBox(height: 20),
               Padding(
