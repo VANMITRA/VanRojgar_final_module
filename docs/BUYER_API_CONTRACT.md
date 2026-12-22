@@ -218,3 +218,45 @@ Already in this contract. It must now return **only the tickets of the logged-in
 ### Customer care topics
 `topic` is one of: `order`, `payment`, `delivery`, `return`, `damaged`, `account`, `selling`, `seller_help`, `other`.
 Every ticket is acknowledged within 24 hours (`acknowledgeBy`) and settled within one month (`solveBy`).
+
+
+## Buyer accounts: email and password (replaces the phone OTP login)
+
+Buyers now sign up and log in with an email address and a password made on this site.
+`POST /buyer/otp/send` and `POST /buyer/otp/verify` are **no longer used by the website**.
+Seller registration still uses phone and OTP, and the admin login is unchanged.
+
+**The backend owns the password.** It must be hashed with bcrypt or argon2 on the server and never
+returned, logged or sent to the browser. The frontend sends it once over HTTPS and keeps nothing.
+The session must be a server-set cookie or a token the server issues, never the password.
+
+### POST /buyer/signup
+Request: `{"name":"Asha Patel","email":"asha@example.com","password":"a-good-password"}`
+Response `201`: the buyer profile — `{"id":"BUY-0001","email":"asha@example.com","name":"Asha Patel","phone":"","notifyEmail":true,"notifySite":true}`
+Signing up also logs them in.
+Errors:
+- `400 bad_name` — field `name`: "Please write your name."
+- `400 bad_email` — field `email`: "Write an email address like name@example.com."
+- `400 weak_password` — field `password`: at least 8 characters.
+- `409 email_taken` — field `email`: "This email is already signed up. Please log in instead."
+
+### POST /buyer/login
+Request: `{"email":"asha@example.com","password":"a-good-password"}`
+Response `200`: the same buyer profile.
+Errors:
+- `404 not_signed_up` — field `email`: "You have not signed up yet. Please sign up first, then log in."
+- `401 wrong_password` — field `password`: "That password is not right. Please try again."
+- `400 bad_email`, `400 no_password`.
+
+**Note on the two messages above.** The website tells the person plainly when an email has no account,
+because that is what they asked for and it is how they expect a shop to behave. It does leak whether an
+email is registered. If you would rather not, the backend may answer both cases with one message; the
+frontend shows whatever message the API sends.
+
+### GET /buyer/email-taken?email=...
+`{"taken":true}` — used only to show the right message on the forms. Rate-limit it.
+
+### Where login is asked for
+Adding to the cart or the wishlist, checkout, orders, returns, reviews, reporting a product and
+customer care all need a session, and the backend must check it. Browsing, searching, the product
+pages, communities and the policy pages need none.

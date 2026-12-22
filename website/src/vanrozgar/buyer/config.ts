@@ -1,3 +1,10 @@
+/* Buyer accounts: signing up and logging in with an email and a password made on this site.
+   Set this to false to take the login and sign-up pages off again; everything then works
+   without an account. Seller registration and the admin login are separate from it. */
+export const LOGIN_ENABLED=true;
+/* Who the shop treats as the buyer while login is off. Not used while it is on. */
+export const GUEST={id:'BYR-GUEST',phone:'',name:'Guest',notifyEmail:false,notifySite:true};
+
 /* Buyer-side numbers. The backend must apply the same ones. */
 export const CANCEL_HOURS=48;      /* from the exact second the order is placed */
 export const RETURN_DAYS=7;        /* from delivery, for wrong / not as described */

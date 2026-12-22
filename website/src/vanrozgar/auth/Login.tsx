@@ -1,63 +1,76 @@
-import {useEffect,useRef,useState} from 'react';
+import {useState} from 'react';
 import {useApp} from '../store';
 import Shell from './Shell';
-import {Done,PHONE_MSG,phoneOk,toHome} from './fields';
-import {roleForPhone,sendOtp,verifyOtp} from './auth';
+import {Done,toHome} from './fields';
 import {buyerApi} from '../buyer/api';
 import {runPending,takePending} from '../buyer/ui';
 
+/* #/login — logging in with the email and password made on this site.
+   The password is sent to the API and never kept in the page or in the browser. */
 export default function Login(){
   const a=useApp();
-  const [step,setStep]=useState<'phone'|'otp'|'done'>('phone');
-  const [phone,setPhone]=useState(''),[err,setErr]=useState(''),[busy,setBusy]=useState(false),[left,setLeft]=useState(0);
-  const [d,setD]=useState(['','','','','','']),box=useRef<(HTMLInputElement|null)[]>([]);
-  useEffect(()=>{if(left<=0)return;const t=setTimeout(()=>setLeft(left-1),1000);return()=>clearTimeout(t)},[left]);
+  const [email,setEmail]=useState(''),[password,setPassword]=useState('');
+  const [show,setShow]=useState(false);
+  const [err,setErr]=useState(''),[field,setField]=useState('');
+  const [newHere,setNewHere]=useState(false);
+  const [busy,setBusy]=useState(false),[done,setDone]=useState(false);
 
-  const send=async()=>{
-    if(!phoneOk(phone)){setErr(PHONE_MSG);document.getElementById('ph')?.focus();return}
-    setBusy(true);await sendOtp(phone);setBusy(false);
-    setErr('');setD(['','','','','','']);setLeft(30);setStep('otp');setTimeout(()=>box.current[0]?.focus(),0);
-  };
-  const verify=async()=>{
-    const c=d.join('');
-    if(c.length<6){setErr('Enter all 6 digits.');box.current[d.findIndex(x=>!x)]?.focus();return}
-    setBusy(true);const ok=await verifyOtp(phone,c);
-    if(!ok){setBusy(false);setErr('That code is not right. Check the SMS and try again.');box.current[0]?.focus();return}
-    a.setRole(await roleForPhone(phone));a.setUser({phone});a.setMenu(false);
-    /* The buyer account, and whatever they clicked before we asked them to log in. */
-    try{await buyerApi.verifyOtp(phone,c)}catch{}
-    const pend=takePending();await runPending(pend);
-    setBusy(false);
-    if(pend){a.toast(pend.kind==='cart'?'Added to your cart.':'Saved to your wishlist.');location.hash=pend.back;return}
-    setStep('done');
-  };
-  const digit=(i:number,x:string)=>{
-    const v=x.replace(/\D/g,'').slice(-1);setErr('');setD(p=>p.map((q,j)=>j===i?v:q));
-    if(v&&i<5)box.current[i+1]?.focus();
-  };
-  const paste=(e:React.ClipboardEvent)=>{
-    const t=e.clipboardData.getData('text').replace(/\D/g,'').slice(0,6);if(!t)return;
-    e.preventDefault();setD([0,1,2,3,4,5].map(i=>t[i]||''));
+  const submit=async()=>{
+    setErr('');setField('');setNewHere(false);setBusy(true);
+    try{
+      const who=await buyerApi.logIn(email,password);
+      a.setRole('buy');a.setUser({name:who.name,email:who.email});a.setMenu(false);
+      /* Whatever they clicked before we asked them to log in. */
+      const pend=takePending();await runPending(pend);
+      setBusy(false);
+      if(pend){a.toast(pend.kind==='cart'?'Added to your cart.':'Saved to your wishlist.');location.hash=pend.back;return}
+      setDone(true);
+    }catch(e:any){
+      setBusy(false);
+      setErr(e?.message||'We could not log you in. Please try again.');
+      setField(e?.field||'');
+      /* No account with that email: offer the sign-up page straight away. */
+      setNewHere(e?.code==='not_signed_up');
+      setTimeout(()=>document.getElementById(e?.field==='password'?'pw':'em')?.focus(),0);
+    }
   };
 
-  if(step==='done')return <Done title="Welcome to VanRozgar" text="You are logged in."><button type="button" className="btn" onClick={toHome}>Go to Home</button>
-    <button type="button" className="btn" style={{marginTop:8}} onClick={()=>{location.hash='#/resources'}}>Start shopping</button></Done>;
+  if(done)return <Done title="Welcome back" text="You are logged in.">
+    <button type="button" className="btn" onClick={toHome}>Go to the home page</button>
+    <button type="button" className="btn o" style={{marginTop:8}}
+      onClick={()=>{location.hash='#/resources'}}>Start shopping</button></Done>;
+
   return <Shell login>
-    {step==='phone'?<>
-      <h3>Login</h3>
-      <label htmlFor="ph">Phone number</label>
-      <div className="pill"><span className="pre">+91</span><input id="ph" type="tel" inputMode="numeric" maxLength={10} placeholder="Enter your phone number" value={phone} aria-invalid={!!err} aria-describedby={err?'ph-e':undefined} onChange={e=>{setPhone(e.target.value.replace(/\D/g,''));setErr('')}} onKeyDown={e=>{if(e.key==='Enter')send()}}/></div>
-      <div className="hint">We will send a 6-digit code by SMS.</div>
-      {err&&<div className="e" id="ph-e" role="alert">{err}</div>}
-      <button type="button" className="btn" disabled={busy} onClick={send}>{busy?'Sending...':'Send OTP'}</button>
-      <div className="center">Do not have an account?<br/><a className="lk" href="#/signup">Sign up</a></div></>
-    :<>
-      <h3>Enter the code</h3>
-      <div className="sub">Sent to +91 {phone} <button type="button" className="lk" onClick={()=>{setStep('phone');setErr('')}}>Change number</button></div>
-      <label htmlFor="otp0">6-digit code</label>
-      <div className="otp" onPaste={paste}>{d.map((x,i)=><input key={i} id={`otp${i}`} ref={el=>{box.current[i]=el}} inputMode="numeric" maxLength={1} autoComplete={i?'off':'one-time-code'} aria-label={`Digit ${i+1}`} placeholder={String(i+1)} value={x} onChange={e=>digit(i,e.target.value)} onKeyDown={e=>{if(e.key==='Backspace'&&!x&&i>0)box.current[i-1]?.focus();if(e.key==='Enter')verify()}}/>)}</div>
-      {err&&<div className="e" role="alert">{err}</div>}
-      <button type="button" className="btn" disabled={busy} onClick={verify}>{busy?'Checking...':'Verify and login'}</button>
-      <div className="center">{left>0?`Resend OTP in ${left} s`:<button type="button" className="lk" onClick={send}>Resend OTP</button>}</div></>}
+    <h3>Log in</h3>
+    <div className="sub">With the email and password you made on VanRozgar.</div>
+
+    <label htmlFor="em">Email address</label>
+    <div className="pill"><input id="em" type="email" inputMode="email" autoComplete="email"
+      placeholder="name@example.com" value={email} aria-invalid={field==='email'}
+      aria-describedby={err?'lg-e':undefined}
+      onChange={e=>{setEmail(e.target.value);setErr('');setNewHere(false)}}
+      onKeyDown={e=>{if(e.key==='Enter')document.getElementById('pw')?.focus()}}/></div>
+
+    <label htmlFor="pw">Password</label>
+    <div className="pill"><input id="pw" type={show?'text':'password'} autoComplete="current-password"
+      placeholder="Your password" value={password} aria-invalid={field==='password'}
+      aria-describedby={err?'lg-e':undefined}
+      onChange={e=>{setPassword(e.target.value);setErr('')}}
+      onKeyDown={e=>{if(e.key==='Enter')submit()}}/>
+      <button type="button" className="lk" aria-pressed={show}
+        onClick={()=>setShow(!show)}>{show?'Hide':'Show'}</button></div>
+
+    {err&&<div className="e" id="lg-e" role="alert">{err}</div>}
+    {newHere&&<div className="note">
+      <b>You are new here.</b> Sign up once with your email and a password, and then you can log in.
+      <button type="button" className="btn" style={{marginTop:8}}
+        onClick={()=>{location.hash='#/signup'}}>Sign up</button></div>}
+
+    <button type="button" className="btn" disabled={busy} onClick={submit}>
+      {busy?'Checking...':'Log in'}</button>
+
+    <div className="center">Do not have an account?<br/><a className="lk" href="#/signup">Sign up</a></div>
+    <div className="hint">You need an account only to use the cart, the wishlist and to order.
+      Looking around the shop needs no account.</div>
   </Shell>;
 }

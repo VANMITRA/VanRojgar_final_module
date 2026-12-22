@@ -10,7 +10,8 @@
     "clean": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\"",
     "lint": "tsc --noEmit",
     "test": "tsx --test src/utils/*.test.ts src/data/*.test.ts",
-    "test:journey": "node scripts/run-journey.mjs"
+    "test:journey": "node scripts/run-journey.mjs",
+    "test:accounts": "node scripts/run-journey.mjs scripts/accounts.ts"
   },
   "dependencies": {
     "@hugeicons/core-free-icons": "^4.3.5",

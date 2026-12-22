@@ -98,8 +98,7 @@ ok('the 60 catalogue products are untouched',shop.length===61,shop.length+' in a
 ok('the buyer never sees the seller phone',!JSON.stringify(mine).includes('9876500001'));
 
 head('7. A buyer orders it');
-await buyerApi.sendOtp('9123400002');
-await buyerApi.verifyOtp('9123400002','123456');
+await buyerApi.signUp({name:'Rohit Sharma',email:'rohit@example.com',password:'a-good-password'});
 await buyerApi.addToCart(mine!.slug,'vA',2);
 const addr=(await buyerApi.saveAddress({name:'Rohit Sharma',phone:'9123400002',line:'12 Shivaji Nagar',
   city:'Pune',state:'Maharashtra',pincode:'411005',isDefault:true}))[0];
@@ -250,7 +249,7 @@ ok('cancelled orders are left out of the money',
 ok('released money is counted',rep.money.released===1000,'Rs '+rep.money.released);
 
 head('17b. A complaint from start to end');
-await buyerApi.verifyOtp('9123400002','123456');
+await buyerApi.logIn('rohit@example.com','a-good-password');
 const tk=await buyerApi.createTicket({topic:'damaged',subject:'The lamp came broken',
   message:'One side is cracked.',photos:[]});
 ok('the buyer gets a number to follow',/^VR-/.test(tk.number),tk.number);

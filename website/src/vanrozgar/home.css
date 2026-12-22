@@ -5,7 +5,7 @@
 /* ---------- 1. the thin strip above everything ---------- */
 .vr .strip{background:var(--green);color:var(--on-green);font-size:var(--t-xs);letter-spacing:.02em}
 .vr .strip-in{max-width:var(--page);margin:0 auto;padding:9px var(--gut);
-  display:flex;align-items:center;justify-content:center;gap:var(--s6);flex-wrap:wrap}
+  display:flex;align-items:center;justify-content:flex-start;gap:var(--s6);flex-wrap:wrap}
 .vr .strip span{display:inline-flex;align-items:center;gap:var(--s2);white-space:nowrap}
 .vr .strip i{font-size:15px;color:var(--gold)}
 @media(max-width:760px){
@@ -34,8 +34,9 @@
 .vr .by-cam:hover{background:var(--gold);color:var(--on-green)}
 
 .vr .navwrap{border-top:1px solid var(--line)}
+/* The menu starts at the same left edge as the logo and every section below. */
 .vr nav{max-width:var(--page);margin:0 auto;padding:0 var(--gut);gap:var(--s6);
-  justify-content:center;scrollbar-width:none}
+  justify-content:flex-start;scrollbar-width:none}
 .vr nav::-webkit-scrollbar{display:none}
 .vr nav a{font-size:var(--t-sm);font-weight:500;letter-spacing:.01em;color:var(--ink-2);
   padding:var(--s3) 0;border-bottom:2px solid transparent}
@@ -47,54 +48,99 @@
   .vr .search{order:3;flex:1 0 100%;max-width:none;height:46px}
 }
 
+/* Log in and Sign up, shown together while nobody is logged in. */
+.vr .hd-auth{display:flex;align-items:center;gap:var(--s2);flex:none}
+.vr .hd-auth .b1,.vr .hd-auth .b2{padding:0 var(--s4);white-space:nowrap}
+@media(max-width:760px){.vr .hd-auth .b2{display:none}}
+
 /* ---------- 3. the hero ---------- */
-.vr .hero2{max-width:var(--page);margin:0 auto;padding:var(--sec) var(--gut);
-  display:grid;grid-template-columns:1.02fr .98fr;gap:clamp(24px,5vw,72px);align-items:center}
-.vr .hero2-t h1{margin:0 0 var(--s4);max-width:14ch}
-.vr .hero2-t p{color:var(--ink-2);font-size:var(--t-lg);max-width:46ch;margin:0 0 var(--s5)}
+/* The hero is deliberately short: the categories below it should already be in sight
+   on a laptop screen, so the padding and the gap stay small. */
+.vr .hero2{max-width:var(--page);margin:0 auto;
+  padding:clamp(22px,2.2vw,32px) var(--gut) clamp(18px,2vw,30px);
+  display:grid;grid-template-columns:1.06fr .94fr;gap:clamp(16px,2.4vw,36px);align-items:center}
+.vr .hero2-t h1{margin:0 0 var(--s2);max-width:14ch}
+.vr .hero2-t p{color:var(--ink-2);font-size:var(--t-lg);max-width:46ch;margin:0 0 var(--s3)}
 .vr .hero2-acts{display:flex;align-items:center;gap:var(--s5);flex-wrap:wrap}
 .vr .hero2-link{display:inline-flex;align-items:center;gap:var(--s2);font-size:var(--t-sm);
   font-weight:500;color:var(--ink);text-decoration:none;border-bottom:1px solid var(--gold);
   padding-bottom:2px;cursor:pointer}
 .vr .hero2-link:hover{color:var(--green)}
 
-/* The picture, with the soft beige circle behind it. */
-.vr .hero2-art{position:relative;display:flex;align-items:center;justify-content:center;
-  min-height:clamp(300px,34vw,470px)}
-.vr .hero2-circle{position:absolute;z-index:0;width:min(100%,520px);aspect-ratio:1;
-  border-radius:50%;background:var(--beige)}
-.vr .hero2-photo{position:relative;z-index:1;width:min(88%,460px);aspect-ratio:1;
-  border-radius:50%;overflow:hidden;box-shadow:var(--sh-2)}
-.vr .hero2-photo img{width:100%;height:100%;object-fit:cover;display:block}
+/* The quiet line under the hero buttons, shown while nobody is logged in. */
+.vr .hero2-login{margin:var(--s3) 0 0;font-size:var(--t-sm);color:var(--ink-2)}
+.vr .hero2-login a{color:var(--ink);text-decoration:underline;text-underline-offset:3px;
+  text-decoration-color:var(--gold)}
+.vr .hero2-login a:hover{color:var(--green)}
 
-/* The floating card. It sits outside the picture's middle, so it never covers the craft. */
-.vr .hero2-float{position:absolute;z-index:2;left:0;bottom:var(--s5);width:min(252px,62%);
+/* The pictures: one large round photo with the soft beige circle behind it, and a
+   small white card in front on the left. The card is a photo only, nothing written. */
+.vr .hero2-art{position:relative;display:flex;align-items:center;justify-content:center}
+.vr .hero2-circle{position:absolute;z-index:0;width:min(100%,450px);aspect-ratio:1;
+  border-radius:50%;background:var(--beige)}
+.vr .hero2-photo{position:relative;z-index:1;display:block;width:min(90%,400px);
+  aspect-ratio:1;border-radius:50%;overflow:hidden;background:var(--beige);
+  box-shadow:var(--sh-2);transition:transform .25s var(--ease),box-shadow .25s var(--ease)}
+.vr .hero2-photo:hover{transform:translateY(-3px);box-shadow:var(--sh-3)}
+.vr .hero2-photo:focus-visible{outline:2px solid var(--gold);outline-offset:4px}
+/* The photo is placed by its crop, so the size and the offset come from the markup. */
+.vr .hero2-photo img,.vr .hero2-mini .ph img{position:absolute;max-width:none;display:block}
+
+/* The card in front. It covers only a small corner of the round photo. */
+.vr .hero2-mini{position:absolute;z-index:2;left:0;bottom:8%;width:min(172px,40%);
   background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);
   padding:var(--s3);box-shadow:var(--sh-3)}
-.vr .hero2-float .ph{position:relative;aspect-ratio:1;border-radius:var(--r-md);overflow:hidden;
-  background:var(--beige);margin-bottom:var(--s2)}
-.vr .hero2-float .ph img{width:100%;height:100%;object-fit:cover;display:block}
-.vr .hero2-float .nm{font-size:var(--t-sm);font-weight:500;color:var(--ink);line-height:1.35;
-  display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
-.vr .hero2-float .pl{font-size:var(--t-xs);color:var(--ink-2);margin-top:1px}
-.vr .hero2-float .ln{display:flex;align-items:center;justify-content:space-between;
-  gap:var(--s2);margin-top:var(--s2)}
-.vr .hero2-float .pr{font-size:var(--t-md);font-weight:600;color:var(--ink)}
+.vr .hero2-mini .ph{position:relative;display:block;aspect-ratio:1;overflow:hidden;
+  border-radius:var(--r-md);background:var(--beige)}
+.vr .hero2-mini .ph:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+@keyframes vr-shot-in{from{opacity:0}to{opacity:1}}
+.vr .hero2-mini .ph img{animation:vr-shot-in .5s var(--ease)}
 .vr .hero2-dots{display:flex;gap:6px;justify-content:center;margin-top:var(--s3)}
-.vr .hero2-dots button{width:7px;height:7px;min-width:0;padding:0;height:7px;border-radius:50%;
+.vr .hero2-dots button{width:7px;height:7px;min-width:0;padding:0;border-radius:50%;
   background:var(--line-2)}
 .vr .hero2-dots button.on{background:var(--green);width:18px;border-radius:4px}
 @media(max-width:900px){
-  .vr .hero2{grid-template-columns:1fr;gap:var(--s6);padding-top:var(--s6)}
+  .vr .hero2{grid-template-columns:1fr;gap:var(--s5);padding-top:var(--s5)}
   .vr .hero2-t h1{max-width:none}
-  .vr .hero2-art{min-height:0;margin-top:var(--s2)}
-  .vr .hero2-photo{width:min(78%,360px)}
-  .vr .hero2-float{position:static;width:100%;max-width:300px;margin:var(--s4) auto 0}
+  .vr .hero2-circle{width:min(100%,360px)}
+  .vr .hero2-photo{width:min(86%,320px)}
+  .vr .hero2-mini{width:min(140px,38%);bottom:4%}
+}
+@media(max-width:420px){
+  .vr .hero2-mini{width:min(120px,36%);padding:var(--s2);border-radius:var(--r-md)}
+  .vr .hero2-dots{margin-top:var(--s2)}
+}
+/* Still pictures for anyone who asks for less movement. */
+@media(prefers-reduced-motion:reduce){
+  .vr .hero2-photo{transition:none}
+  .vr .hero2-mini .ph img{animation:none}
+}
+
+/* ---------- the village line drawing ---------- */
+/* One drawing, public/art/village-line.svg, used as a mask so the page can colour it.
+   It has a strip of its own under the hero, so it is never behind any words. It is a
+   decoration: no pointer, no text, hidden from screen readers in the markup. */
+.vr .village{height:clamp(40px,4.4vw,60px);pointer-events:none}
+.vr .banner-green .banner-in{position:relative;overflow:hidden;
+  padding-bottom:calc(clamp(32px,5vw,64px) + clamp(44px,5vw,72px))}
+.vr .banner-green .banner-in::after{content:"";position:absolute;left:0;right:0;bottom:0;
+  height:clamp(44px,5vw,72px);pointer-events:none}
+/* A browser without masks simply shows no drawing, never a solid bar. */
+@supports ((mask-image:url(/art/village-line.svg)) or (-webkit-mask-image:url(/art/village-line.svg))){
+  .vr .village,.vr .banner-green .banner-in::after{
+    -webkit-mask:url(/art/village-line.svg) bottom center/auto 100% repeat-x;
+    mask:url(/art/village-line.svg) bottom center/auto 100% repeat-x}
+  .vr .village{background-color:var(--brown);opacity:.12}
+  .vr[data-theme=dark] .village{opacity:.16}
+  /* white on the dark green banner */
+  .vr .banner-green .banner-in::after{background-color:#fff;opacity:.2}
+  /* in dark mode that banner is the light beige surface, so the line turns dark again */
+  .vr[data-theme=dark] .banner-green .banner-in::after{background-color:var(--ink);opacity:.12}
 }
 
 /* ---------- 4. the four points ---------- */
 .vr .points{border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
-.vr .points-in{max-width:var(--page);margin:0 auto;padding:var(--s6) var(--gut);
+.vr .points-in{max-width:var(--page);margin:0 auto;padding:var(--s5) var(--gut);
   display:grid;grid-template-columns:repeat(4,1fr);gap:var(--s5)}
 .vr .point{display:flex;gap:var(--s3);align-items:flex-start}
 .vr .point i{font-size:21px;color:var(--gold);flex:none;margin-top:1px}
@@ -105,6 +151,9 @@
 
 /* ---------- sections ---------- */
 .vr .sx{max-width:var(--page);margin:0 auto;padding:var(--sec) var(--gut)}
+/* The first section after the hero sits closer, so the categories are already in
+   sight when the home page opens on a laptop. */
+.vr .points+.sx{padding-top:clamp(26px,3vw,40px)}
 .vr .sx-h{display:flex;align-items:flex-end;justify-content:space-between;gap:var(--s4);
   margin-bottom:var(--s6);flex-wrap:wrap}
 .vr .sx-h h2{margin:0}

@@ -10,6 +10,7 @@ import {applyLang} from './translate';
 import {useAutoGrid} from './autoGrid';
 import SiteFooter from './SiteFooter';
 import {AllCommunities,ArtisanStories,Notifications,ReportProduct} from './Discover';
+import {LOGIN_ENABLED} from './buyer/config';
 import {Contact,Denied,ErrorPage,FaqPage,Grievance,HowItWorks,NotFound,Offline,OfflineBar} from './Common';
 import {SellerBlocked,SellerGuide,SellerNotifications,ShippingLabel} from './seller/More';
 import {AdminCalls,AdminNotices,AdminStories} from './admin/More';
@@ -87,7 +88,7 @@ import RequestSent from './requests/RequestSent';
 import MyRequests from './requests/MyRequests';
 import RequestDetail from './requests/RequestDetail';
 import Login from './auth/Login';
-import Signup from './auth/Signup';
+import Signup from './auth/SignupBuyer';
 import BuyerForm from './auth/BuyerForm';
 import VillagerForm from './auth/VillagerForm';
 import SellForm from './auth/SellForm';
@@ -118,6 +119,8 @@ export default function VanRozgarApp(){
   const cur=curOf(hash);
   useAutoGrid();
   useEffect(()=>{if(cur==='barter'&&!SHOW_BARTER)location.hash='#/'},[cur]);
+  /* The login and sign-up pages are off for now, so their addresses go to the home page. */
+  useEffect(()=>{if(!LOGIN_ENABLED&&(cur==='login'||cur==='signup'))location.hash='#/'},[cur]);
 
   /* Leaving the shop clears its filters; arriving at it keeps the category or search just chosen. */
   useEffect(()=>{const f=()=>{const c=curOf(location.hash);setHash(location.hash);if(c!=='resources'){setSel('');setCat('All');setQ('')}setAllP(false);scrollTo(0,0)};
@@ -127,12 +130,12 @@ export default function VanRozgarApp(){
   const swapStart=(v?:string,id?:string)=>{if(role==='gs')setModal({t:'swap',v,id});else toast(role==='out'?'Log in as a Gram Sabha to start a swap.':'Barter is for Gram Sabha accounts.')};
 
   const [a,b,c]=hash.replace(/^#\/?/,'').split('/');
-  const page=a==='admin'?adminPage(b||'',c||''):a==='resources'?<Shop/>:a==='product'?<ProductPage slug={decodeURIComponent(b||'')}/>:a==='sell'?(b==='register'?<SellerRegister/>:b==='status'?<SellerStatus/>:b==='dashboard'?<SellerDashboard/>:b==='products'?(c==='new'?<AddProduct/>:<SellerProducts/>):b==='product'?<AddProduct id={c||''}/>:b==='orders'?(c?<SellerOrderDetail id={c}/>:<SellerOrders/>):b==='returns'?<SellerReturns/>:b==='earnings'?<SellerEarnings/>:b==='profile'?<SellerProfile/>:b==='support'?<SellerSupport/>:b==='notifications'?<SellerNotifications/>:b==='guide'?<SellerGuide/>:b==='blocked'?<SellerBlocked/>:b==='label'?<ShippingLabel id={c||''}/>:<SellLanding/>):a==='barter'&&SHOW_BARTER?<Barter/>:a==='request'?(b==='sent'?<RequestSent id={c||''}/>:<RequestForm pid={b||''} village={decodeURIComponent(c||'')}/>):a==='my-requests'?(b?<RequestDetail id={b}/>:<MyRequests/>):a==='cart'?<Cart/>:a==='wishlist'?<Wishlist/>:a==='photo-search'?<PhotoSearch/>:a==='community'?<CommunityPage name={decodeURIComponent(b||'')}/>:a==='seller'?<SellerPublic id={b||''}/>:a==='checkout'?<Checkout/>:a==='order-success'?<OrderSuccess ids={b||''}/>:a==='payment-failed'?<PaymentFailed/>:a==='orders'?(b?<OrderDetail id={b}/>:<MyOrders/>):a==='support'?<BuyerSupport orderId={b}/>:a==='account'?<Account/>:(a==='about'||a==='returns-policy'||a==='shipping-policy')?<Policies kind={a}/>:(a==='terms'||a==='privacy')?<Policies kind={a}/>:a==='communities'?<AllCommunities/>:a==='stories'?<ArtisanStories/>:a==='notifications'?<Notifications/>:a==='report'?<ReportProduct slug={decodeURIComponent(b||'')}/>:a==='care'?<BuyerSupport orderId={b}/>:a==='faq'?<FaqPage/>:a==='contact'?<Contact/>:a==='grievance'?<Grievance/>:a==='how-it-works'?<HowItWorks/>:a==='seller-terms'?<Policies kind="seller-terms"/>:a==='error'?<ErrorPage/>:a==='offline'?<Offline/>:a==='denied'?<Denied/>:a==='profile'?<Profile/>:a==='login'?<Login/>:a==='signup'?(b==='buyer'?<BuyerForm/>:b==='villager'?(c==='sell'?<SellForm/>:<VillagerForm/>):b==='gram-sabha'?<GramSabhaForm/>:<Signup/>):a===''?<Home/>:<NotFound/>;
+  const page=a==='admin'?adminPage(b||'',c||''):a==='resources'?<Shop/>:a==='product'?<ProductPage slug={decodeURIComponent(b||'')}/>:a==='sell'?(b==='register'?<SellerRegister/>:b==='status'?<SellerStatus/>:b==='dashboard'?<SellerDashboard/>:b==='products'?(c==='new'?<AddProduct/>:<SellerProducts/>):b==='product'?<AddProduct id={c||''}/>:b==='orders'?(c?<SellerOrderDetail id={c}/>:<SellerOrders/>):b==='returns'?<SellerReturns/>:b==='earnings'?<SellerEarnings/>:b==='profile'?<SellerProfile/>:b==='support'?<SellerSupport/>:b==='notifications'?<SellerNotifications/>:b==='guide'?<SellerGuide/>:b==='blocked'?<SellerBlocked/>:b==='label'?<ShippingLabel id={c||''}/>:<SellLanding/>):a==='barter'&&SHOW_BARTER?<Barter/>:a==='request'?(b==='sent'?<RequestSent id={c||''}/>:<RequestForm pid={b||''} village={decodeURIComponent(c||'')}/>):a==='my-requests'?(b?<RequestDetail id={b}/>:<MyRequests/>):a==='cart'?<Cart/>:a==='wishlist'?<Wishlist/>:a==='photo-search'?<PhotoSearch/>:a==='community'?<CommunityPage name={decodeURIComponent(b||'')}/>:a==='seller'?<SellerPublic id={b||''}/>:a==='checkout'?<Checkout/>:a==='order-success'?<OrderSuccess ids={b||''}/>:a==='payment-failed'?<PaymentFailed/>:a==='orders'?(b?<OrderDetail id={b}/>:<MyOrders/>):a==='support'?<BuyerSupport orderId={b}/>:a==='account'?<Account/>:(a==='about'||a==='returns-policy'||a==='shipping-policy')?<Policies kind={a}/>:(a==='terms'||a==='privacy')?<Policies kind={a}/>:a==='communities'?<AllCommunities/>:a==='stories'?<ArtisanStories/>:a==='notifications'?<Notifications/>:a==='report'?<ReportProduct slug={decodeURIComponent(b||'')}/>:a==='care'?<BuyerSupport orderId={b}/>:a==='faq'?<FaqPage/>:a==='contact'?<Contact/>:a==='grievance'?<Grievance/>:a==='how-it-works'?<HowItWorks/>:a==='seller-terms'?<Policies kind="seller-terms"/>:a==='error'?<ErrorPage/>:a==='offline'?<Offline/>:a==='denied'?<Denied/>:a==='profile'?<Profile/>:(a==='login'||a==='signup')&&!LOGIN_ENABLED?<Home/>:a==='login'?<Login/>:a==='signup'?(b==='villager'?(c==='sell'?<SellForm/>:<VillagerForm/>):b==='gram-sabha'?<GramSabhaForm/>:<Signup/>):a===''?<Home/>:<NotFound/>;
 
   /* The admin pages carry their own side menu, so the shop header and footer stay off them.
      The login page is its own full-screen card. */
   const admin=a==='admin';
-  const bare=a==='login'||a==='signup'||(admin&&b==='login');
+  const bare=LOGIN_ENABLED&&(a==='login'||a==='signup')||(admin&&b==='login');
   /* The home page lays out its own full-width bands, so it is not put inside .wrap. */
   const home=a==='';
   const ctx={role,setRole,menu,setMenu,cat,setCat,allP,setAllP,blk,setBlk,srt,setSrt,q,setQ,metric,setMetric,faq,setFaq,jt,setJt,sel,setSel,toast,modal,setModal,

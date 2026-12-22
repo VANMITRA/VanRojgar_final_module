@@ -1,19 +1,72 @@
-import {useState} from 'react';
-import ProductCard,{rupees} from './Card';
+import {useEffect,useState} from 'react';
+import ProductCard from './Card';
 import {Categories,Communities,Faq,KnowBanner,Sec,SellBanner,Stories} from './HomeSections';
-import {Pic} from './helpers';
-import {FEATURED,bySlug,placeOf} from './products';
+import {FEATURED,bySlug} from './products';
 import {useCatalogue} from './catalogue';
-import {buyerApi,variantsOf} from './buyer/api';
-import {NeedHelp,askLogin,useBuyer,useWish} from './buyer/ui';
+import {NeedHelp,useBuyer} from './buyer/ui';
+import {LOGIN_ENABLED} from './buyer/config';
 import type {ShopProduct} from './buyer/types';
 
 const go=(h:string)=>{location.hash=h};
 
-/* The hero picture. One photo, one line: change this to swap it. The text sits in its own
-   column on the left, so it never lies over a face or a product. */
-const HERO_PHOTO='/products/odisha-pattachitra-painting-1.webp';
-const HERO_ALT='A hand-painted Odisha Pattachitra painting';
+/* ---- the hero pictures ----------------------------------------------------------
+   `crop` is the square of the photo to keep, written in the photo's own pixels, so a
+   photo can be cut close to the craft and leave out hands, tables and people. To swap
+   a photo: change the file, its real width and height, and the crop. */
+type Shot={slug:string;src:string;alt:string;w:number;h:number;crop:{x:number;y:number;s:number}};
+
+/* The big round photo. One photo, one line. */
+const BIG:Shot={slug:'odisha-pattachitra-painting',
+  src:'/products/odisha-pattachitra-painting-1.webp',
+  alt:'A hand-painted Odisha Pattachitra painting',
+  w:960,h:1280,crop:{x:90,y:250,s:660}};
+
+/* The photos in the small card in front. They take turns by themselves. */
+const MINI:Shot[]=[
+  {slug:'jaipur-blue-pottery',src:'/products/jaipur-blue-pottery-1.webp',
+   alt:'Blue-and-white Jaipur pottery plates',w:960,h:1280,crop:{x:80,y:400,s:480}},
+  {slug:'banjara-oxidised-earrings',src:'/products/banjara-oxidised-earrings-1.webp',
+   alt:'Oxidised Banjara earrings',w:960,h:1280,crop:{x:20,y:380,s:660}},
+  {slug:'dhokra-brass-statue',src:'/products/dhokra-brass-statue-1.webp',
+   alt:'Dhokra brass figures',w:960,h:1280,crop:{x:60,y:380,s:660}},
+  {slug:'handwoven-carpet',src:'/products/handwoven-carpet-1.webp',
+   alt:'A handwoven carpet with a medallion pattern',w:1280,h:964,crop:{x:660,y:60,s:600}},
+];
+
+/* The crop, turned into the size and the offset the photo needs inside its square frame. */
+const cropStyle=(p:Shot)=>({width:`${p.w/p.crop.s*100}%`,height:`${p.h/p.crop.s*100}%`,
+  left:`${-p.crop.x/p.crop.s*100}%`,top:`${-p.crop.y/p.crop.s*100}%`});
+
+/* How long one photo stays in the small card. */
+const MINI_WAIT=5000;
+
+/* The small card in front of the round photo. A photo and the dots, nothing written on
+   it. The photos change slowly on their own, and stand still for anyone whose device
+   asks for less movement. */
+function MiniCard(){
+  const [i,setI]=useState(0);
+  useEffect(()=>{
+    if(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)return;
+    const t=setInterval(()=>setI(n=>(n+1)%MINI.length),MINI_WAIT);
+    return ()=>clearInterval(t);
+  },[]);
+  const p=MINI[i];
+  return <div className="hero2-mini">
+    <a className="ph" href={'#/product/'+p.slug} aria-label={p.alt}>
+      <img key={p.slug} src={p.src} alt={p.alt} style={cropStyle(p)}
+        loading="eager" decoding="async"/></a>
+    <div className="hero2-dots">{MINI.map((x,n)=>
+      <button key={x.slug} type="button" className={n===i?'on':''} aria-current={n===i}
+        aria-label={`Show photo ${n+1} of ${MINI.length}`} onClick={()=>setI(n)}/>)}</div>
+  </div>;
+}
+
+/* The line drawing along the foot of the hero. It lives in one file,
+   public/art/village-line.svg, and is used as a mask so the page can colour it. It is
+   a picture only: it sits in its own strip under the hero, never behind any words. */
+function VillageBand(){
+  return <div className="village" aria-hidden="true"/>;
+}
 
 /* 4. The four points under the hero. */
 const POINTS:[string,string,string][]=[
@@ -23,38 +76,10 @@ const POINTS:[string,string,string][]=[
   ['messages','Support in Hindi and English','Ask us anything from any page and we answer in your language.'],
 ];
 
-/* The small card floating over the hero picture. Real products, with the dots to change them. */
-function FloatCard({list}:{list:ShopProduct[]}){
-  const [i,setI]=useState(0);
-  const {me}=useBuyer();const wish=useWish();
-  const p=list[i%list.length];
-  if(!p)return null;
-  const saved=wish.has(p.slug);
-  const add=()=>{
-    const v=variantsOf(p)[0];
-    if(!me){askLogin({kind:'cart',slug:p.slug,variantId:v.id,back:location.hash});return}
-    buyerApi.addToCart(p.slug,v.id,1).catch(()=>{});
-  };
-  return <div className="hero2-float">
-    <div className="ph" onClick={()=>go('#/product/'+p.slug)} role="link" tabIndex={0}
-      onKeyDown={e=>{if(e.key==='Enter')go('#/product/'+p.slug)}}><Pic p={p}/>
-      <button type="button" className={`pcard-wish${saved?' on':''}`} aria-pressed={saved}
-        aria-label={saved?`Remove ${p.name} from Wishlist`:`Save ${p.name} to Wishlist`}
-        onClick={e=>{e.stopPropagation();wish.toggle(p.slug,!!me)}}>
-        <i className={`ti ti-heart${saved?'-filled':''}`} aria-hidden="true"></i></button></div>
-    <div className="nm">{p.name}</div>
-    <div className="pl">{placeOf(p)}</div>
-    <div className="ln"><span className="pr">{rupees(p.price)}</span>
-      <button type="button" className="pcard-add" aria-label={`Add ${p.name} to cart`}
-        title="Add to cart" onClick={add}><i className="ti ti-plus" aria-hidden="true"></i></button></div>
-    <div className="hero2-dots">{list.map((x,n)=>
-      <button key={x.slug} type="button" className={n===i?'on':''} aria-current={n===i}
-        aria-label={`Show ${x.name}`} onClick={()=>setI(n)}/>)}</div>
-  </div>;
-}
-
 export default function Home(){
   const {map}=useCatalogue();
+  /* Logged out: the hero carries the same invitation as the header. */
+  const {me,ready}=useBuyer();
   /* The catalogue entry is used where there is one, so a real rating can show. */
   const feat=FEATURED.map(s=>(map[s]||bySlug[s]) as ShopProduct).filter(Boolean);
   return <>
@@ -70,14 +95,18 @@ export default function Home(){
             onKeyDown={e=>{if(e.key==='Enter')go('#/communities')}}>
             Meet the communities <i className="ti ti-arrow-right" aria-hidden="true"></i></a>
         </div>
+        {LOGIN_ENABLED&&ready&&!me&&<p className="hero2-login">
+          <a href="#/login">Log in</a> or <a href="#/signup">sign up</a> to use your cart and wishlist.</p>}
       </div>
       <div className="hero2-art">
         <div className="hero2-circle" aria-hidden="true"></div>
-        <div className="hero2-photo"><img src={HERO_PHOTO} alt={HERO_ALT} width={460} height={460}
-          loading="eager" decoding="async" fetchPriority="high"/></div>
-        <FloatCard list={feat.slice(0,5)}/>
+        <a className="hero2-photo" href={'#/product/'+BIG.slug} aria-label={BIG.alt}>
+          <img src={BIG.src} alt={BIG.alt} style={cropStyle(BIG)}
+            loading="eager" decoding="async" fetchPriority="high"/></a>
+        <MiniCard/>
       </div>
     </section>
+    <VillageBand/>
 
     {/* 4. Four points */}
     <div className="points"><div className="points-in">{POINTS.map(([i,t,s])=>

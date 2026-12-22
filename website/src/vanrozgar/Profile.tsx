@@ -1,6 +1,7 @@
 import {ReactNode,useEffect,useState} from 'react';
 import {sellerApi} from './seller/api';
 import type {Seller as SellerRec} from './seller/types';
+import {LOGIN_ENABLED} from './buyer/config';
 import {useApp} from './store';
 import {Foot,RN,prod} from './helpers';
 import {StatusChip,useNeedLogin} from './requests/common';
@@ -78,7 +79,7 @@ export default function Profile(){
   const name=a.user.name||a.seller.profile?.fullName||'VanRozgar member',act=ACT[a.role]||ACT.buy;
   return <div className="pf">
     <div className="pf-top"><h1>My profile</h1>
-      <div className="row" style={{gap:8}}>{!edit&&<button type="button" className="pf-out" onClick={start}><i className="ti ti-pencil"></i> Edit</button>}<button type="button" className="pf-out" onClick={()=>{a.setRole('out');a.setUser({});location.hash='#/'}}><i className="ti ti-logout"></i> Log out</button></div></div>
+      <div className="row" style={{gap:8}}>{!edit&&<button type="button" className="pf-out" onClick={start}><i className="ti ti-pencil"></i> Edit</button>}{LOGIN_ENABLED&&<button type="button" className="pf-out" onClick={()=>{a.setRole('out');a.setUser({});location.hash='#/'}}><i className="ti ti-logout"></i> Log out</button>}</div></div>
     <div className="pf-grid">
       <div className="pf-card pf-me">
         <div className="pf-av"><i className="ti ti-user"></i></div>

@@ -10,6 +10,7 @@
   --green-soft:#2C4B39;  /* the same green, lifted, for hover */
   --gold:#B79A63;        /* small accents only, never a large area */
   --gold-soft:#E7DCC4;   /* gold at low strength, for thin lines */
+  --brown:#8A6A45;       /* the line drawing, used only at low opacity */
   --ink:#1E2420;         /* main text */
   --ink-2:#5F645F;       /* secondary text */
   --line:#E3DACA;        /* ordinary borders */
@@ -62,6 +63,7 @@
   --green-soft:#EDF3EE;
   --gold:#C9AE7B;
   --gold-soft:#3A4038;
+  --brown:#C9AE7B;
   --ink:#ECEFEA;
   --ink-2:#A7AFA8;
   --line:#2E3832;

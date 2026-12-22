@@ -7,9 +7,9 @@ import {API_BASE,USE_REAL_API} from '../seller/config';
 import {SellerApiError} from '../seller/types';
 import type {Order,ReturnRequest,Ticket,Variant} from '../seller/types';
 import {nowIso,nowMs,plusIso,DAY,H} from '../clock';
-import {CANCEL_HOURS,DAMAGE_HOURS,RETURN_DAYS,deliveryFor,FOOD_CATEGORY} from './config';
+import {CANCEL_HOURS,DAMAGE_HOURS,GUEST,LOGIN_ENABLED,RETURN_DAYS,deliveryFor,FOOD_CATEGORY} from './config';
 import {searchProducts} from './search';
-import type {Address,BuyerProfile,ProductReport,CartItem,CartLineView,CartTotals,DeliveryQuote,PaymentMethod,PaymentResult,PhotoSearchResponse,Review,ReturnInput,ShopProduct,TrackStep} from './types';
+import type {Address,BuyerAccount,BuyerProfile,ProductReport,CartItem,CartLineView,CartTotals,DeliveryQuote,PaymentMethod,PaymentResult,PhotoSearchResponse,Review,ReturnInput,ShopProduct,TrackStep} from './types';
 
 const wait=(ms=260)=>new Promise(r=>setTimeout(r,ms));
 const fail=(code:string,message:string,field?:string):never=>{throw new SellerApiError({code,message,field})};
@@ -23,8 +23,17 @@ const put=(d:M.DB)=>{try{M.save(d)}catch{fail('no_room','This browser has no roo
 /* The cart and the wishlist belong to the signed-in buyer. Logged out, both read as empty,
    so the header never shows a number for something the visitor cannot open. What was saved
    is kept, and comes back when they log in again. */
-export const cartCount=()=>{try{const d=M.load();return d.buyer?d.cart.reduce((s,x)=>s+x.qty,0):0}catch{return 0}};
-export const wishSlugs=()=>{try{const d=M.load();return d.buyer?d.wish:[]}catch{return []}};
+export const cartCount=()=>{try{const d=M.load();return d.buyer||!LOGIN_ENABLED?d.cart.reduce((s,x)=>s+x.qty,0):0}catch{return 0}};
+export const wishSlugs=()=>{try{const d=M.load();return d.buyer||!LOGIN_ENABLED?d.wish:[]}catch{return []}};
+
+/* Who the buyer is. While login is off there is always one: a guest is made on first use,
+   so the cart, the wishlist and orders work without anybody signing in. */
+function ensureBuyer(d:M.DB){
+  if(d.buyer)return d.buyer;
+  if(LOGIN_ENABLED)return null;
+  d.buyer={...GUEST};put(d);
+  return d.buyer;
+}
 
 async function http<T>(method:string,path:string,body?:any):Promise<T>{
   const r=await fetch(API_BASE+path,{method,credentials:'include',
@@ -93,26 +102,68 @@ export function quoteDelivery(lines:CartLineView[],toState:string):DeliveryQuote
   return {perSeller,total:perSeller.reduce((s,x)=>s+x.charge,0)};
 }
 
+/* ---------- passwords ---------- */
+/* A one-way digest of the email and the password together, so the same password on two
+   accounts does not look the same. The password itself is never stored or logged.
+   This is only how the mock remembers an account in this browser: the real backend must
+   hash with bcrypt or argon2 and check it on the server, never in the page. */
+async function digest(email:string,password:string){
+  const bytes=new TextEncoder().encode(`vanrozgar:${email.trim().toLowerCase()}:${password}`);
+  const out=await crypto.subtle.digest('SHA-256',bytes);
+  return [...new Uint8Array(out)].map(b=>b.toString(16).padStart(2,'0')).join('');
+}
+const emailOk=(e:string)=>/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(e.trim());
+const accountFor=(d:M.DB,email:string)=>
+  d.buyerAccounts.find(a=>a.email===email.trim().toLowerCase());
+/* What the rest of the site sees once somebody is signed in. */
+const profileOf=(a:BuyerAccount):BuyerProfile=>
+  ({id:a.id,phone:'',name:a.name,email:a.email,notifyEmail:true,notifySite:true});
+
 export const buyerApi={
-  /* ---------- login ---------- */
-  async sendOtp(phone:string){
-    if(!/^[6-9][0-9]{9}$/.test(phone))fail('bad_phone','Enter a 10-digit number that starts with 6, 7, 8 or 9.','phone');
-    if(USE_REAL_API)return http<{sent:true}>('POST','/buyer/otp/send',{phone});
-    await wait();return {sent:true as const};
+  /* ---------- sign up and log in ---------- */
+  /* Sign up with an email and a password made here. Nothing else is asked for. */
+  async signUp(input:{name:string,email:string,password:string}){
+    const name=input.name.trim(),email=input.email.trim().toLowerCase(),password=input.password;
+    if(name.length<2)fail('bad_name','Please write your name.','name');
+    if(!emailOk(email))fail('bad_email','Write an email address like name@example.com.','email');
+    if(password.length<8)fail('weak_password','Use at least 8 characters, so your account stays safe.','password');
+    if(USE_REAL_API)return http<BuyerProfile>('POST','/buyer/signup',{name,email,password});
+    await wait(420);const d=db();
+    if(accountFor(d,email))
+      fail('email_taken','This email is already signed up. Please log in instead.','email');
+    const account:BuyerAccount={id:M.nextId(d,'BUY'),email,pass:await digest(email,password),
+      name,createdAt:nowIso()};
+    d.buyerAccounts.push(account);
+    d.buyer=profileOf(account);put(d);
+    return d.buyer;
   },
-  async verifyOtp(phone:string,code:string):Promise<BuyerProfile>{
-    if(USE_REAL_API)return http('POST','/buyer/otp/verify',{phone,code});
-    await wait();
-    if(code!=='123456')fail('bad_otp','That code is not right. Ask for a new one and try again.','code');
-    const d=db();
-    const b=d.buyer&&d.buyer.phone===phone?d.buyer:{id:M.nextId(d,'BUY'),phone,notifyEmail:true,notifySite:true};
-    d.buyer=b;put(d);return b;
+  /* Log in with the email and password made on this site. */
+  async logIn(emailIn:string,password:string){
+    const email=emailIn.trim().toLowerCase();
+    if(!emailOk(email))fail('bad_email','Write the email address you signed up with.','email');
+    if(!password)fail('no_password','Please write your password.','password');
+    if(USE_REAL_API)return http<BuyerProfile>('POST','/buyer/login',{email,password});
+    await wait(420);const d=db();
+    const account=accountFor(d,email);
+    /* No account with that email: say so plainly and send them to sign up. */
+    if(!account)fail('not_signed_up',
+      'You have not signed up yet. Please sign up first, then log in.','email');
+    if(account.pass!==await digest(email,password))
+      fail('wrong_password','That password is not right. Please try again.','password');
+    d.buyer=profileOf(account);put(d);
+    return d.buyer;
   },
-  async me(){if(USE_REAL_API)return http<BuyerProfile|null>('GET','/buyer/me');await wait(120);return db().buyer},
+  /* Does this email already have an account? Used to show the right message on the forms. */
+  async emailTaken(emailIn:string){
+    const email=emailIn.trim().toLowerCase();
+    if(USE_REAL_API)return http<{taken:boolean}>('GET',`/buyer/email-taken?email=${encodeURIComponent(email)}`);
+    await wait(180);return {taken:!!accountFor(db(),email)};
+  },
+  async me(){if(USE_REAL_API)return http<BuyerProfile|null>('GET','/buyer/me');await wait(120);return ensureBuyer(db())},
   async logout(){const d=db();d.buyer=null;put(d);},
   async updateProfile(patch:Partial<BuyerProfile>){
     if(USE_REAL_API)return http<BuyerProfile>('PATCH','/buyer/me',patch);
-    await wait();const d=db();if(!d.buyer)fail('not_logged_in','Please log in first.');
+    await wait();const d=db();if(!ensureBuyer(d))fail('not_logged_in','Please log in first.');
     d.buyer={...d.buyer,...patch};put(d);return d.buyer;
   },
 
@@ -153,13 +204,13 @@ export const buyerApi={
   async wishlist(){await wait(120);return db().wish},
   async toggleWish(slug:string){
     if(USE_REAL_API)return http<string[]>('POST','/buyer/wishlist',{slug});
-    const d=db();if(!d.buyer)fail('not_logged_in','Please log in to use your wishlist.');
+    const d=db();if(!ensureBuyer(d))fail('not_logged_in','Please log in to use your wishlist.');
     d.wish=d.wish.includes(slug)?d.wish.filter(x=>x!==slug):[...d.wish,slug];put(d);return d.wish;
   },
-  async cart(){await wait(120);const d=db();return d.buyer?d.cart:[]},
+  async cart(){await wait(120);const d=db();return ensureBuyer(d)?d.cart:[]},
   async addToCart(slug:string,variantId:string,qty=1){
     if(USE_REAL_API)return http<CartItem[]>('POST','/buyer/cart',{slug,variantId,qty});
-    const d=db();if(!d.buyer)fail('not_logged_in','Please log in to add things to your cart.');
+    const d=db();if(!ensureBuyer(d))fail('not_logged_in','Please log in to add things to your cart.');
     const i=d.cart.findIndex(x=>x.slug===slug&&x.variantId===variantId);
     if(i>=0)d.cart[i]={...d.cart[i],qty:d.cart[i].qty+qty};else d.cart.push({slug,variantId,qty});
     put(d);return d.cart;
@@ -203,7 +254,7 @@ export const buyerApi={
     if(USE_REAL_API)return http('POST','/buyer/checkout',{method,addressId:address.id});
     await wait(1200);
     const d=db();
-    if(!d.buyer)fail('not_logged_in','Please log in to pay.');
+    if(!ensureBuyer(d))fail('not_logged_in','Please log in to pay.');
     if(!d.cart.length)fail('empty_cart','Your cart is empty.');
     if(force==='fail')return {ok:false,orderIds:[],message:'The payment did not go through. No money was taken. Please try again.'};
     const lines=this.cartLines(d.cart);
@@ -285,7 +336,7 @@ export const buyerApi={
   async addReview(r:Omit<Review,'id'|'createdAt'|'buyerId'|'buyerName'>){
     if(USE_REAL_API)return http<Review>('POST','/buyer/reviews',r);
     await wait(450);const d=db();
-    if(!d.buyer)fail('not_logged_in','Please log in first.');
+    if(!ensureBuyer(d))fail('not_logged_in','Please log in first.');
     const o=d.orders.find(x=>x.id===r.orderId);
     if(!o||!this.canReview(o))fail('not_delivered','You can write a review once the product has reached you.');
     if(!r.photos.length)fail('photo_required','A photo is needed with every review at the moment.');
@@ -299,12 +350,12 @@ export const buyerApi={
   async notifications(){
     if(USE_REAL_API)return http<any[]>('GET','/buyer/notifications');
     await wait(150);const d=db();
-    if(!d.buyer)return [];
+    if(!ensureBuyer(d))return [];
     return d.notices.filter(n=>n.to==='buyer'&&(!n.toId||n.toId===d.buyer!.id));
   },
   async markNotificationsRead(){
     if(USE_REAL_API)return http<{ok:true}>('POST','/buyer/notifications/read');
-    const d=db();if(!d.buyer)return {ok:true as const};
+    const d=db();if(!ensureBuyer(d))return {ok:true as const};
     d.notices=d.notices.map(n=>n.to==='buyer'&&(!n.toId||n.toId===d.buyer!.id)?{...n,read:true}:n);
     put(d);return {ok:true as const};
   },
@@ -314,7 +365,7 @@ export const buyerApi={
   async reportProduct(input:{slug:string,reason:string,note?:string}){
     if(USE_REAL_API)return http<ProductReport>('POST','/buyer/product-reports',input);
     await wait(380);const d=db();
-    if(!d.buyer)fail('not_logged_in','Please log in so we can come back to you.');
+    if(!ensureBuyer(d))fail('not_logged_in','Please log in so we can come back to you.');
     const rep:ProductReport={id:M.nextId(d,'REP'),productSlug:input.slug,byBuyerId:d.buyer.id,
       reason:input.reason,note:input.note,createdAt:nowIso(),status:'open'};
     d.productReports.unshift(rep);
@@ -324,11 +375,11 @@ export const buyerApi={
   },
 
   /* ---------- support ---------- */
-  async tickets(){await wait(160);const d=db();return d.buyer?d.buyerTickets.filter(t=>t.sellerId===d.buyer!.id):[]},
+  async tickets(){await wait(160);const d=db();const me=ensureBuyer(d);return me?d.buyerTickets.filter(t=>t.sellerId===me.id):[]},
   async replyTicket(id:string,text:string){
     if(USE_REAL_API)return http<Ticket>('POST',`/buyer/tickets/${id}/replies`,{text});
     await wait(320);const d=db();
-    if(!d.buyer)fail('not_logged_in','Please log in first.');
+    if(!ensureBuyer(d))fail('not_logged_in','Please log in first.');
     if(!text.trim())fail('empty','Write your message first.','text');
     const i=d.buyerTickets.findIndex(t=>t.id===id);
     if(i<0)fail('not_found','We could not find this message.');
@@ -340,7 +391,7 @@ export const buyerApi={
   async createTicket(t:{topic:Ticket['topic'],subject:string,message:string,photos?:string[],orderId?:string}){
     if(USE_REAL_API)return http<Ticket>('POST','/buyer/tickets',t);
     await wait(420);const d=db();
-    if(!d.buyer)fail('not_logged_in','Please log in so we can answer you.');
+    if(!ensureBuyer(d))fail('not_logged_in','Please log in so we can answer you.');
     const tk:Ticket={id:M.nextId(d,'TKT'),number:'VR-'+String(2000+d.buyerTickets.length+1),
       sellerId:d.buyer.id,topic:t.topic,subject:t.subject+(t.orderId?` (${t.orderId})`:''),
       message:t.message,photos:t.photos||[],status:'open',createdAt:nowIso(),

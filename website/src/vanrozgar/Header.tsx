@@ -2,7 +2,8 @@ import {useApp} from './store';
 import Logo from './Logo';
 import {NAV,goSection} from './helpers';
 import LangSelect from './LangSelect';
-import {useCartCount,useWish} from './buyer/ui';
+import {useBuyer,useCartCount,useWish} from './buyer/ui';
+import {LOGIN_ENABLED} from './buyer/config';
 
 /* The thin strip above the header. Three plain promises, nothing more. */
 const STRIP:[string,string][]=[
@@ -19,6 +20,8 @@ export function TopStrip(){
 
 export default function Header(){
   const a=useApp();const cart=useCartCount();const saved=useWish().slugs.length;
+  /* Who is logged in. Nobody: the Log in and Sign up buttons stay on every page. */
+  const {me,ready}=useBuyer();
   const go=(h:string)=>{location.hash=h};
   return <>
     <TopStrip/>
@@ -43,10 +46,12 @@ export default function Header(){
         <button className="ib cartb" aria-label={`${a.t('Cart')} (${cart})`} title={a.t('Cart')}
           onClick={()=>go('#/cart')}><i className="ti ti-shopping-cart"></i>
           {cart>0&&<span className="cn">{cart}</span>}</button>
-        {a.role==='out'
-          ?<button className="b1" onClick={()=>go('#/login')}>{a.t('Login')}</button>
-          :<button className={`ib pfb${a.cur==='profile'?' on':''}`} aria-label={a.t('My profile')}
-            title={a.t('My profile')} onClick={()=>go('#/profile')}><i className="ti ti-user"></i></button>}
+        {!LOGIN_ENABLED||me
+          ?<button className={`ib pfb${a.cur==='profile'?' on':''}`} aria-label={a.t('My profile')}
+            title={a.t('My profile')} onClick={()=>go('#/profile')}><i className="ti ti-user"></i></button>
+          :ready&&<div className="hd-auth">
+            <button className="b2" onClick={()=>go('#/login')}>{a.t('Log in')}</button>
+            <button className="b1" onClick={()=>go('#/signup')}>{a.t('Sign up')}</button></div>}
       </div>
       <div className="navwrap"><nav>{NAV.map(n=>n[2]
         ?<a key={n[1]} onClick={()=>goSection(n[2])} role="link" tabIndex={0}

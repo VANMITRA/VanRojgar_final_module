@@ -30,6 +30,18 @@ export type Address={
   isDefault?:boolean,
 };
 
+/* A buyer account made on this site: email and password, nothing from anywhere else.
+   `pass` is a one-way digest of the email and password together. The password itself is
+   never kept, never sent anywhere else, and never written to the browser. The real backend
+   must store a bcrypt or argon2 hash instead and check it on the server. */
+export type BuyerAccount={
+  id:string,
+  email:string,
+  pass:string,
+  name:string,
+  createdAt:string,
+};
+
 export type BuyerProfile={
   id:string,
   phone:string,

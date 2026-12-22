@@ -1,6 +1,7 @@
 import {useState} from 'react';
 import {Foot} from './helpers';
 import {STATES} from './sell/states';
+import {LOGIN_ENABLED} from './buyer/config';
 import {buyerApi} from './buyer/api';
 import {Empty,ErrBox,Loading,NeedHelp,useAction,useAsync,useBuyer} from './buyer/ui';
 import type {Address} from './buyer/types';
@@ -75,7 +76,7 @@ export default function Account(){
       <div className="sl-help">SMS and WhatsApp come later, once those accounts are approved.</div></div>
 
     <div className="by-box"><h3>Leaving</h3>
-      <button className="b2" onClick={()=>{buyerApi.logout().then(()=>{location.hash='#/'});location.reload()}}>Log out</button></div>
+      {LOGIN_ENABLED&&<button className="b2" onClick={()=>{buyerApi.logout().then(()=>{location.hash='#/'});location.reload()}}>Log out</button>}</div>
     <NeedHelp/><Foot/>
   </div>;
 }

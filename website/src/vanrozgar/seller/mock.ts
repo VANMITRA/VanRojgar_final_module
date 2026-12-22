@@ -2,7 +2,7 @@
    may import this file. When the real backend is ready set VITE_SELLER_API and nothing here is used. */
 import type {Seller,Product,Order,ReturnRequest,Ticket,Variant} from './types';
 import {PACK_DAYS,ANSWER_HOURS,BUYER_CANCEL_HOURS,COMMISSION_PERCENT} from './config';
-import type {Address,BuyerProfile,CartItem,ProductReport,Review} from '../buyer/types';
+import type {Address,BuyerAccount,BuyerProfile,CartItem,ProductReport,Review} from '../buyer/types';
 import type {AdminUser,Activity,PrivateView,CommunityPage,Settings,PayoutRecord,CourierClaim,Notice,Warning} from '../admin/types';
 import {nowIso,plusIso} from '../clock';
 
@@ -20,6 +20,8 @@ export type DB={
   sellerId:string|null,
   products:Product[],orders:Order[],returns:ReturnRequest[],tickets:Ticket[],seq:number,
   /* buyer */
+  /* every buyer account made on this site, and the one signed in on this browser */
+  buyerAccounts:BuyerAccount[],
   buyer:BuyerProfile|null,addresses:Address[],cart:CartItem[],wish:string[],reviews:Review[],buyerTickets:Ticket[],productReports:ProductReport[],
   /* admin */
   admins:AdminUser[],adminId:string|null,
@@ -36,7 +38,7 @@ export const DEFAULT_SETTINGS:Settings={
 
 const EMPTY:DB={
   sellers:[],sellerId:null,products:[],orders:[],returns:[],tickets:[],seq:1,
-  buyer:null,addresses:[],cart:[],wish:[],reviews:[],buyerTickets:[],productReports:[],
+  buyerAccounts:[],buyer:null,addresses:[],cart:[],wish:[],reviews:[],buyerTickets:[],productReports:[],
   admins:[],adminId:null,activity:[],views:[],warnings:[],
   communities:[],payouts:[],claims:[],notices:[],settings:DEFAULT_SETTINGS,
 };

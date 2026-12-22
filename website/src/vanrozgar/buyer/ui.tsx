@@ -1,6 +1,7 @@
 import {useCallback,useEffect,useRef,useState} from 'react';
 import {useApp} from '../store';
 import {buyerApi,cartCount,wishSlugs} from './api';
+import {LOGIN_ENABLED} from './config';
 import type {BuyerProfile} from './types';
 import './buyer.css';
 export {Loading,ErrBox,Empty,Chip,useAsync,useAction,rs,when,timeLeft,go,LiveCamera} from '../seller/ui';
@@ -55,8 +56,12 @@ export async function runPending(p:Pending|null){
     else await buyerApi.toggleWish(p.slug);
   }catch{}
 }
-/* Send the buyer to login, keeping what they wanted to do. */
-export function askLogin(p:Pending){setPending(p);location.hash='#/login'}
+/* Send the buyer to login, keeping what they wanted to do.
+   While login is off there is nowhere to send them, so we simply do it. */
+export function askLogin(p:Pending){
+  if(!LOGIN_ENABLED){void runPending(p);return}
+  setPending(p);location.hash='#/login';
+}
 
 export const Stars=({n,size=14}:{n:number,size?:number})=>
   <span aria-label={`${n} out of 5`} style={{color:'var(--or)',fontSize:size,letterSpacing:1}}>
