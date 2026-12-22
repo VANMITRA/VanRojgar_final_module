@@ -17,11 +17,7 @@ import Header from './Header';
 import Home from './Home';
 import Shop from './Resources';
 import ProductPage from './Product';
-import GramSabhas from './GramSabhas';
-import Village from './Village';
 import Barter from './Barter';
-import Deliver from './Deliver';
-import Impact from './Impact';
 import Modals from './Modals';
 import {MOCK_REQUESTS,Req} from './requests/mock';
 import RequestForm from './requests/RequestForm';
@@ -72,7 +68,7 @@ export default function VanRozgarApp(){
   const swapStart=(v?:string,id?:string)=>{if(role==='gs')setModal({t:'swap',v,id});else toast(role==='out'?'Log in as a Gram Sabha to start a swap.':'Barter is for Gram Sabha accounts.')};
 
   const [a,b,c]=hash.replace(/^#\/?/,'').split('/');
-  const page=a==='resources'?<Shop/>:a==='product'?<ProductPage slug={decodeURIComponent(b||'')}/>:a==='sell'?(b==='products'?<MyProducts/>:<SellerRegister/>):a==='gram-sabhas'?<GramSabhas/>:a==='gram-sabha'?<Village v={decodeURIComponent(b||'')}/>:a==='barter'&&SHOW_BARTER?<Barter/>:a==='deliver'?<Deliver/>:a==='impact'?<Impact/>:a==='request'?(b==='sent'?<RequestSent id={c||''}/>:<RequestForm pid={b||''} village={decodeURIComponent(c||'')}/>):a==='my-requests'?(b?<RequestDetail id={b}/>:<MyRequests/>):a==='cart'?<Cart/>:a==='wishlist'?<Wishlist/>:(a==='terms'||a==='privacy')?<Legal kind={a}/>:a==='profile'?<Profile/>:a==='login'?<Login/>:a==='signup'?(b==='buyer'?<BuyerForm/>:b==='villager'?(c==='sell'?<SellForm/>:<VillagerForm/>):b==='gram-sabha'?<GramSabhaForm/>:<Signup/>):<Home/>;
+  const page=a==='resources'?<Shop/>:a==='product'?<ProductPage slug={decodeURIComponent(b||'')}/>:a==='sell'?(b==='products'?<MyProducts/>:<SellerRegister/>):a==='barter'&&SHOW_BARTER?<Barter/>:a==='request'?(b==='sent'?<RequestSent id={c||''}/>:<RequestForm pid={b||''} village={decodeURIComponent(c||'')}/>):a==='my-requests'?(b?<RequestDetail id={b}/>:<MyRequests/>):a==='cart'?<Cart/>:a==='wishlist'?<Wishlist/>:(a==='terms'||a==='privacy')?<Legal kind={a}/>:a==='profile'?<Profile/>:a==='login'?<Login/>:a==='signup'?(b==='buyer'?<BuyerForm/>:b==='villager'?(c==='sell'?<SellForm/>:<VillagerForm/>):b==='gram-sabha'?<GramSabhaForm/>:<Signup/>):<Home/>;
 
   const bare=a==='login'||a==='signup'||(a==='sell'&&b!=='products');
   const ctx={role,setRole,menu,setMenu,cat,setCat,allP,setAllP,blk,setBlk,srt,setSrt,q,setQ,metric,setMetric,faq,setFaq,jt,setJt,sel,setSel,toast,modal,setModal,

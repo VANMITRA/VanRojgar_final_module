@@ -110,7 +110,6 @@ const rows:Row[]=[
   ['Sign up as a Gram Sabha or CFR villager, then list the products you have. The Sell with VanRozgar steps above show how.','ग्राम सभा या CFR ग्रामीण के रूप में साइन अप करें, फिर अपने उत्पाद सूचीबद्ध करें। ऊपर "वनरोजगार के साथ बेचें" के चरण बताते हैं कैसे।','ग्रामसभा किंवा CFR गावकरी म्हणून साइन अप करा, मग तुमची उत्पादने नोंदवा. वरील "वनरोजगारसोबत विका" टप्पे कसे ते दाखवतात.'],
   ['Get the VanRozgar app','वनरोजगार ऐप पाएँ','वनरोजगार अ‍ॅप मिळवा'],
   ['Shop and follow your requests from your phone.','अपने फ़ोन से खरीदें और अपने अनुरोध देखें।','तुमच्या फोनवरून खरेदी करा आणि विनंत्या पाहा.'],
-  ['Download the app','ऐप डाउनलोड करें','अ‍ॅप डाउनलोड करा'],
 
   /* Impact page */
   ['What the villages have already done','गाँव अब तक क्या कर चुके हैं','गावांनी आतापर्यंत काय केले आहे'],
@@ -147,7 +146,6 @@ rows.push(
   ['Authentic forest goods, direct from India’s Gram Sabhas.','भारत की ग्राम सभाओं से सीधे, प्रामाणिक वन उत्पाद।','भारतातील ग्रामसभांकडून थेट, अस्सल वनउत्पादने.'],
   ['Discover resources near you, see real-time distance and transparent pricing, and purchase direct. Every sale empowers a village community.','अपने पास के संसाधन खोजें, रियल-टाइम दूरी और पारदर्शी कीमत देखें, और सीधे खरीदें। हर बिक्री एक गाँव के समुदाय को सशक्त बनाती है।','तुमच्या जवळची संसाधने शोधा, रिअल-टाइम अंतर आणि पारदर्शक किंमत पाहा, आणि थेट खरेदी करा. प्रत्येक विक्री गावातील समुदायाला सक्षम करते.'],
   ['Shop forest resources','वन संसाधन खरीदें','वन संसाधने खरेदी करा'],
-  ['Get the mobile app','मोबाइल ऐप पाएँ','मोबाइल अ‍ॅप मिळवा'],
   ['Distance-shown','दूरी दिखाई जाती है','अंतर दाखवले जाते'],
   ['Fair pricing','उचित मूल्य','योग्य किंमत'],
 );

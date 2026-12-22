@@ -18,7 +18,6 @@ const ACT:Record<string,[string,string]>={
   gs:['Register a Gram Sabha','#/signup/gram-sabha'],
   vil:['Sell with VanRozgar','#/signup/villager/sell'],
   buy:['Shop products','#/resources'],
-  drv:['Deliver with us','#/deliver'],
   sell:['My products','#/sell/products'],
 };
 
