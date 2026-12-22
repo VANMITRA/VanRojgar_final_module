@@ -1,5 +1,6 @@
 import {useState} from 'react';
 import {Foot} from './helpers';
+import {useApp} from './store';
 import {STATES} from './sell/states';
 import {LOGIN_ENABLED} from './buyer/config';
 import {buyerApi} from './buyer/api';
@@ -10,6 +11,7 @@ const blank=():Omit<Address,'id'>=>({name:'',phone:'',line:'',city:'',state:'',p
 
 /* #/account — name, addresses and how we tell them things. */
 export default function Account(){
+  const a=useApp();
   const {me,ready,setMe}=useBuyer();
   const addr=useAsync(()=>buyerApi.addresses(),[]);
   const [name,setName]=useState(''),[email,setEmail]=useState('');
@@ -76,7 +78,7 @@ export default function Account(){
       <div className="sl-help">SMS and WhatsApp come later, once those accounts are approved.</div></div>
 
     <div className="by-box"><h3>Leaving</h3>
-      {LOGIN_ENABLED&&<button className="b2" onClick={()=>{buyerApi.logout().then(()=>{location.hash='#/'});location.reload()}}>Log out</button>}</div>
+      {LOGIN_ENABLED&&<button className="b2" onClick={()=>{a.setRole('out');a.setUser({});location.hash='#/'}}>Log out</button>}</div>
     <NeedHelp/><Foot/>
   </div>;
 }

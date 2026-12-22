@@ -7,7 +7,7 @@
 export const REGISTER_ROLES = ['gramsabha', 'cfrholder', 'buyer'];
 
 /** What the API still accepts at sign-up: the old `villager` value from older app builds becomes `cfrholder`. */
-export const ACCEPTED_REGISTER_ROLES = [...REGISTER_ROLES, 'villager'];
+export const ACCEPTED_REGISTER_ROLES = [...REGISTER_ROLES, 'villager', 'seller'];
 
 /** The role to use for a stored or sent role value. */
 export const normaliseRole = (role) => (role === 'villager' ? 'cfrholder' : role);

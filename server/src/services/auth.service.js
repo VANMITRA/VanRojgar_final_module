@@ -20,12 +20,21 @@ export function findDatasetVillage(village, taluka) {
 
 export const isDatasetVillage = (village, taluka) => Boolean(findDatasetVillage(village, taluka));
 
+/** An email can be used to log in, so it must belong to one account only. */
+async function assertEmailFree(email, ownId) {
+  if (email && await User.exists({ email: email.toLowerCase(), _id: { $ne: ownId } })) {
+    throw new AppError(ErrorCodes.CONFLICT, 'This email is already registered', 409);
+  }
+}
+
 export class AuthService {
   static async register(data) {
     const existing = await User.findOne({ phone: data.phone });
     if (existing) {
       throw new AppError(ErrorCodes.CONFLICT, 'User with this phone number is already registered', 409);
     }
+
+    await assertEmailFree(data.email);
 
     const salt = await bcrypt.genSalt(config.BCRYPT_COST);
     const passwordHash = await bcrypt.hash(data.password, salt);
@@ -99,7 +108,12 @@ export class AuthService {
       gramSabhaId,
       village: data.village,
       taluka: data.taluka,
-      district: data.district || 'Nashik'
+      // Only the Nashik pilot villages can sell for now, so a village account defaults to Nashik; a buyer keeps what they typed
+      district: data.district || (VILLAGE_ROLES.includes(data.role) ? 'Nashik' : undefined),
+      state: data.state || undefined,
+      pincode: data.pincode || undefined,
+      address: data.address || undefined,
+      buyerType: data.buyerType
     });
 
     const token = jwt.sign(
@@ -115,10 +129,10 @@ export class AuthService {
   }
 
   static async login({ phone, password }) {
-    const user = await User.findOne({ phone }).select('+passwordHash');
+    const user = await User.findOne(phone.includes('@') ? { email: phone } : { phone }).select('+passwordHash');
     if (!user) {
       // Avoid account enumeration: generic message
-      throw new AppError(ErrorCodes.UNAUTHENTICATED, 'Invalid phone number or password', 401);
+      throw new AppError(ErrorCodes.UNAUTHENTICATED, 'Incorrect credentials', 401);
     }
 
     if (user.status === 'suspended') {
@@ -127,7 +141,7 @@ export class AuthService {
 
     const match = await bcrypt.compare(password, user.passwordHash);
     if (!match) {
-      throw new AppError(ErrorCodes.UNAUTHENTICATED, 'Invalid phone number or password', 401);
+      throw new AppError(ErrorCodes.UNAUTHENTICATED, 'Incorrect credentials', 401);
     }
 
     user.role = normaliseRole(user.role); // an old `villager` account signs in as a CFR holder
@@ -144,6 +158,7 @@ export class AuthService {
   }
 
   static async updateProfile(userId, updateData) {
+    await assertEmailFree(updateData.email, userId);
     const user = await User.findByIdAndUpdate(
       userId,
       { $set: updateData },

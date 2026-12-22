@@ -1,13 +1,13 @@
 import {useState} from 'react';
 import {useApp} from '../store';
 import Shell from './Shell';
-import {Chk,Done,Errs,FileF,Head,PhoneBlock,Sel,Submit,Txt,contactErrs,fileErr,pinOk,req,useForm} from './fields';
+import {Chk,Done,Errs,FileF,Head,PhoneBlock,PwBlock,Sel,Submit,Txt,contactErrs,fileErr,pinOk,req,useForm} from './fields';
 
 export const VILLAGES=['Ambaee','Bhatode','Chakore','Devgaon','Dongargaon','Kanchane','Kochargaon','Kumbharde','Met Chandrachi','Pahine','Take Harsh','Talvaade','Varshi','Waghera','My village is not listed'];
 
 export default function VillagerForm(){
   const a=useApp();const [done,setDone]=useState(false),[help,setHelp]=useState(false);
-  const f=useForm({name:'',phone:'',verified:false,email:'',hamlet:'',village:'',taluka:'',district:'',state:'',pin:'',gs:'',letter:null,terms:false});
+  const f=useForm({name:'',phone:'',email:'',pw:'',hamlet:'',village:'',taluka:'',district:'',state:'',pin:'',gs:'',letter:null,terms:false});
   const go=()=>{
     const v=f.v,e:Errs={};
     contactErrs(v,e);
@@ -16,7 +16,7 @@ export default function VillagerForm(){
     req(e,'gs',v.gs);
     const m=fileErr(v.letter,true);if(m)e.letter=m;
     if(!v.terms)e.terms='Please agree to continue.';
-    f.submit('villager',e,()=>{a.setRole('vil');a.setUser({name:f.v.name,phone:f.v.phone});setDone(true)});
+    f.submit('villager',e,()=>{a.setRole('vil');a.setUser({name:f.v.name,phone:f.v.phone,email:f.v.email});setDone(true)});
   };
   if(done)return <Done title="Account created" chip="Waiting for your Gram Sabha to confirm" text="Our team checks every document.">
     <div className="hl"><b>Want to sell something? Register more</b>Tell us what you grow and which land it comes from.<button type="button" className="btn" style={{marginTop:10}} onClick={()=>{location.hash='#/signup/villager/sell'}}>Register more</button></div></Done>;
@@ -26,6 +26,7 @@ export default function VillagerForm(){
       <Txt f={f} id="name" label="Full name" span/>
       <PhoneBlock f={f}/>
       <Txt f={f} id="email" label="Email" type="email" span/>
+      <PwBlock f={f}/>
       <Txt f={f} id="hamlet" label="Hamlet or ward"/><Txt f={f} id="village" label="Village"/><Txt f={f} id="taluka" label="Taluka"/>
       <Txt f={f} id="district" label="District"/><Txt f={f} id="state" label="State"/><Txt f={f} id="pin" label="PIN code" im max={6}/>
       <Sel f={f} id="gs" label="Your Gram Sabha" options={VILLAGES} span/>

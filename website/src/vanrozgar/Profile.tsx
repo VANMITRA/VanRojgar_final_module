@@ -15,11 +15,12 @@ const ABOUT:Record<string,string>={
   gs:'Manage the village stock and approve requests',
   vil:'Sell your own forest produce',
   buy:'Buy forest produce from villages',
+  admin:'Look after the VanRozgar marketplace',
   drv:'Carry forest goods from villages to buyers and earn on every trip.',
   sell:'Register your handmade products and reach buyers across India',
 };
 const ACT:Record<string,[string,string]>={
-  gs:['Register a Gram Sabha','#/signup/gram-sabha'],
+  gs:['My products','#/sell/products'],
   vil:['Sell with VanRozgar','#/signup/villager/sell'],
   buy:['Shop products','#/resources'],
   sell:['My products','#/sell/products'],

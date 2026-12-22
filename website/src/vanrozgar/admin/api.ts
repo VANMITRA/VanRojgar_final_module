@@ -125,6 +125,14 @@ export const adminApi={
     u.lastLoginAt=now();d.adminId=u.id;put(d);
     return u;
   },
+  /* The server has already checked the email and password (auth/auth.ts). This opens the admin pages. */
+  async signIn(loginId:string,name:string){
+    if(USE_REAL_API)return;
+    const d=db();
+    let u=d.admins.find(a=>a.loginId===loginId);
+    if(!u){u={id:M.nextId(d,'ADM'),loginId,name,role:'admin',phone:'',active:true,createdAt:now()};d.admins.push(u)}
+    u.lastLoginAt=now();d.adminId=u.id;put(d);
+  },
   async me():Promise<AdminUser|null>{
     if(USE_REAL_API)return http('GET','/admin/me');
     await wait(140);const d=db();

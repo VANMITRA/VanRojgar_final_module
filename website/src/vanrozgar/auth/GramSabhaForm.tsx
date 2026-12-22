@@ -2,7 +2,7 @@ import {useState} from 'react';
 import {useApp} from '../store';
 import {R} from '../data';
 import Shell from './Shell';
-import {Chk,Done,Errs,FileF,Fw,Head,PHONE_MSG,PhoneBlock,Sel,Submit,Txt,fileErr,phoneOk,req,toHome,useForm} from './fields';
+import {Chk,Done,Errs,FileF,Fw,Head,PHONE_MSG,PhoneBlock,PwBlock,Sel,Submit,Txt,fileErr,phoneOk,pinOk,req,toHome,useForm} from './fields';
 import {VILLAGES} from './VillagerForm';
 
 const POS=['Adhyaksha (committee chairperson)','Sachiv (committee secretary)','Committee member','Gram Panchayat Secretary (Gram Sevak)','Other'];
@@ -13,7 +13,7 @@ const Bar=({n}:{n:number})=><div className="sbar">{STEPS.map((t,i)=><div key={t}
 export default function GramSabhaForm(){
   const a=useApp();
   const [step,setStep]=useState(1),[done,setDone]=useState(false),[people,setPeople]=useState<Person[]>([]);
-  const f=useForm({village:'',taluka:'',district:'',gp:'',cfrNo:'',cfrDate:'',cfrFile:null,meetDate:'',resFile:null,commFile:null,name:'',phone:'',verified:false,position:'',posOther:'',voter:null,terms:false});
+  const f=useForm({village:'',taluka:'',district:'',gp:'',cfrNo:'',cfrDate:'',cfrFile:null,meetDate:'',resFile:null,commFile:null,name:'',phone:'',pw:'',position:'',posOther:'',voter:null,terms:false});
   const move=(n:number)=>{setStep(n);scrollTo(0,0)};
   const pickVillage=(x:string)=>{f.set('village')(x);if(R[x]){f.set('taluka')(R[x][0]);f.set('district')('Nashik')}};
   const edit=(i:number,k:keyof Person,x:string)=>{setPeople(p=>p.map((q,j)=>j===i?{...q,[k]:k==='phone'?x.replace(/\D/g,''):x}:q));f.clear(`${({name:"pn",phone:"pp",pos:"pr"})[k]}${i}`)};
@@ -28,7 +28,8 @@ export default function GramSabhaForm(){
       const m=fileErr(v.commFile,false);if(m)e.commFile=m;
     }else{
       req(e,'name',v.name);
-      if(!phoneOk(v.phone))e.phone=PHONE_MSG;else if(!v.verified)e.phone='Verify your phone with OTP.';
+      if(!phoneOk(v.phone))e.phone=PHONE_MSG;
+      if(!pinOk(v.pw))e.pw='Choose a 6-digit password (you will log in with it).';
       req(e,'position',v.position);
       if(v.position==='Other')req(e,'posOther',v.posOther);
       const vo=fileErr(v.voter,false);if(vo)e.voter=vo;
@@ -62,6 +63,7 @@ export default function GramSabhaForm(){
       <div className="f2">
         <Txt f={f} id="name" label="Full name" span/>
         <PhoneBlock f={f}/>
+        <PwBlock f={f}/>
         <Sel f={f} id="position" label="Position" options={POS} span/>
         {f.v.position==='Other'&&<Txt f={f} id="posOther" label="Your position" span/>}
         <FileF f={f} id="voter" label="Photo of your voter ID" opt/>

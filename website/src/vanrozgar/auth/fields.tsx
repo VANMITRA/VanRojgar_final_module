@@ -1,7 +1,7 @@
 import {ReactNode,useState} from 'react';
 import Shell from './Shell';
 import {useApp} from '../store';
-import {sendOtp,verifyOtp,submitForm} from './auth';
+import {submitForm} from './auth';
 
 export type Errs=Record<string,string>;
 export const phoneOk=(s:string)=>/^[6-9][0-9]{9}$/.test(s);
@@ -26,7 +26,7 @@ export function useForm(init:Record<string,any>){
   const focusFirst=(e:Errs)=>{const ids=Object.keys(e);setErrs(e);if(ids.length)setTimeout(()=>document.getElementById(ids[0])?.focus(),0);return ids.length>0};
   const submit=async(kind:string,e:Errs,done:()=>void)=>{
     if(focusFirst(e))return;
-    setBusy(true);await submitForm(kind,v);setBusy(false);done();
+    setBusy(true);const m=await submitForm(kind,v);setBusy(false);if(m){alert(m);return}done();
   };
   return {v,set,errs,busy,submit,focusFirst,clear,setErrs};
 }
@@ -64,30 +64,18 @@ export function Chk({f,id}:{f:F,id:string}){
   return <><label className="chk"><input type="checkbox" id={id} checked={!!f.v[id]} onChange={e=>f.set(id)(e.target.checked)} {...aria(id,err)}/> {a.t('I agree to the')} <a href="#/terms" target="_blank" rel="noopener" style={{color:'inherit',textDecoration:'underline'}}>{a.t('Terms of use')}</a> / <a href="#/privacy" target="_blank" rel="noopener" style={{color:'inherit',textDecoration:'underline'}}>{a.t('Privacy policy')}</a></label>{err&&<div className="e" id={id+'-e'} role="alert">{err}</div>}</>;
 }
 
-/* Phone number with OTP check. DEV code: 123456 (see auth.ts) */
 export function PhoneBlock({f,id='phone',span=true}:{f:F,id?:string,span?:boolean}){
-  const [sent,setSent]=useState(false),[code,setCode]=useState(''),[ce,setCe]=useState(''),[busy,setBusy]=useState(false);
-  const ok=!!f.v.verified,err=f.errs[id];
-  const send=async()=>{
-    if(!phoneOk(f.v[id])){f.setErrs(p=>({...p,[id]:PHONE_MSG}));document.getElementById(id)?.focus();return}
-    setBusy(true);await sendOtp(f.v[id]);setBusy(false);setSent(true);f.clear(id);
-  };
-  const verify=async()=>{
-    setBusy(true);const good=await verifyOtp(f.v[id],code);setBusy(false);
-    if(good){f.set('verified')(true);setCe('')}else{setCe('That code is not right. Check the SMS and try again.');document.getElementById(id+'-code')?.focus()}
-  };
-  return <div className="fw" style={span?{gridColumn:'1/-1'}:undefined}><label htmlFor={id}>Phone number</label>
-    <div className="pill"><span className="pre">+91</span><input id={id} type="tel" inputMode="numeric" maxLength={10} placeholder="10-digit number" readOnly={ok} value={f.v[id]} onChange={e=>{f.set(id)(e.target.value.replace(/\D/g,''));f.set('verified')(false);setSent(false)}} aria-invalid={!!err} aria-describedby={err?id+'-e':undefined}/>
-      {ok?<span className="vf"><i className="ti ti-circle-check"></i> Verified</span>:<button type="button" className="lk" disabled={busy} onClick={send}>Send OTP</button>}</div>
-    {err&&<div className="e" id={id+'-e'} role="alert">{err}</div>}
-    {sent&&!ok&&<><div className="pill" style={{marginTop:8}}><input id={id+'-code'} inputMode="numeric" maxLength={6} placeholder="6-digit code" aria-label="6-digit code" value={code} onChange={e=>{setCode(e.target.value.replace(/\D/g,''));setCe('')}}/><button type="button" className="lk" disabled={busy} onClick={verify}>Verify</button></div>{ce&&<div className="e" role="alert">{ce}</div>}</>}
-  </div>;
+  return <Txt f={f} id={id} label="Phone number" pre="+91" type="tel" im max={10} span={span} ph="10-digit number"/>;
+}
+export function PwBlock({f}:{f:F}){
+  return <Txt f={f} id="pw" label="Create a 6-digit password" type="password" im max={6} span/>;
 }
 
 export function contactErrs(v:any,e:Errs){
   req(e,'name',v.name);
-  if(!phoneOk(v.phone))e.phone=PHONE_MSG;else if(!v.verified)e.phone='Verify your phone with OTP.';
+  if(!phoneOk(v.phone))e.phone=PHONE_MSG;
   if(!emailOk(v.email))e.email='Enter a valid email.';
+  if(!pinOk(v.pw))e.pw='Choose a 6-digit password (you will log in with it).';
 }
 
 export const Head=({title,sub,back}:{title:string,sub?:string,back?:string|(()=>void)})=>

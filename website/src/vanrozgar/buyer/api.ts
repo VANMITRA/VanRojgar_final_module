@@ -159,6 +159,13 @@ export const buyerApi={
     if(USE_REAL_API)return http<{taken:boolean}>('GET',`/buyer/email-taken?email=${encodeURIComponent(email)}`);
     await wait(180);return {taken:!!accountFor(db(),email)};
   },
+  /* The server has already checked the password (auth/auth.ts). This only opens the buyer's own pages.
+     The id comes from the phone number, so orders and messages are still theirs at the next login. */
+  async signIn(u:{phone:string,name?:string,email?:string}){
+    if(USE_REAL_API)return;
+    const d=db();
+    d.buyer={notifyEmail:true,notifySite:true,...(d.buyer?.phone===u.phone?d.buyer:{}),id:'BUY-'+u.phone,phone:u.phone,name:u.name,email:u.email};put(d);
+  },
   async me(){if(USE_REAL_API)return http<BuyerProfile|null>('GET','/buyer/me');await wait(120);return ensureBuyer(db())},
   async logout(){const d=db();d.buyer=null;put(d);},
   async updateProfile(patch:Partial<BuyerProfile>){

@@ -10,7 +10,7 @@ export const byId:Record<string,Product>=bySlug;
 export const VIL:string[]=Object.keys(R);
 /* Plants recorded as growing in each Gram Sabha. This is village forest data, not the shop catalogue. */
 export const S:Record<string,[string,number][]>=Object.fromEntries(VIL.map(v=>[v,(PG[v]||[]) as [string,number][]]));
-export const RN:Record<string,string>={gs:'Gram Sabha member',vil:'CFR villager',buy:'General buyer',drv:'Delivery partner',sell:'Seller'};
+export const RN:Record<string,string>={gs:'Gram Sabha member',vil:'CFR villager',buy:'General buyer',drv:'Delivery partner',sell:'Seller',admin:'Admin'};
 /* Barter is hidden on the main site. It returns only inside the Gram Sabha member login. */
 export const SHOW_BARTER=false;
 /* The menu under the header. The third item in a row is a section on the home page:
