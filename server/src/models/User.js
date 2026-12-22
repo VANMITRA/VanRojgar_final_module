@@ -8,7 +8,7 @@ const UserSchema = new mongoose.Schema({
   city: { type: String, trim: true },
   role: {
     type: String,
-    enum: ['gramsabha', 'villager', 'cfrholder', 'buyer', 'team'],
+    enum: ['gramsabha', 'villager', 'cfrholder', 'buyer', 'seller', 'team'],
     required: true
   },
   language: { type: String, enum: ['en', 'hi', 'mr'], default: 'en' },
@@ -16,7 +16,11 @@ const UserSchema = new mongoose.Schema({
   gramSabhaId: { type: mongoose.Schema.Types.ObjectId, ref: 'GramSabha' },
   village: { type: String, trim: true },
   taluka: { type: String, trim: true },
-  district: { type: String, default: 'Nashik', trim: true },
+  district: { type: String, trim: true },
+  state: { type: String, trim: true },
+  pincode: { type: String, trim: true },
+  address: { type: String, trim: true },
+  buyerType: { type: String, enum: ['Person', 'Business'] },
   isDeliveryApplicant: { type: Boolean, default: false },
   status: { type: String, enum: ['active', 'suspended'], default: 'active' }
 }, {

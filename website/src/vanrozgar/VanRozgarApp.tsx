@@ -88,17 +88,20 @@ import RequestSent from './requests/RequestSent';
 import MyRequests from './requests/MyRequests';
 import RequestDetail from './requests/RequestDetail';
 import Login from './auth/Login';
+import {buyerApi} from './buyer/api';
+import {adminApi} from './admin/api';
 import Signup from './auth/SignupBuyer';
-import BuyerForm from './auth/BuyerForm';
-import VillagerForm from './auth/VillagerForm';
+import SellerForm from './auth/SellerForm';
 import SellForm from './auth/SellForm';
-import GramSabhaForm from './auth/GramSabhaForm';
+
+/* The login stays after a page reload. The server checks the token itself; this is only what the page shows. */
+const saved=()=>{try{return JSON.parse(localStorage.getItem('vr-session')||'{}')}catch{return {}}};
 
 const curOf=(h:string)=>h.replace(/^#\/?/,'').split('/')[0]||'';
 
 export default function VanRozgarApp(){
   const [hash,setHash]=useState(location.hash);
-  const [role,setRole]=useState('out'),[menu,setMenu]=useState(false),[cat,setCat]=useState('All'),[allP,setAllP]=useState(false);
+  const [role,setRole]=useState<string>(()=>saved().role||'out'),[menu,setMenu]=useState(false),[cat,setCat]=useState('All'),[allP,setAllP]=useState(false);
   const [blk,setBlk]=useState('All'),[srt,setSrt]=useState('Featured'),[q,setQ]=useState(''),[metric,setMetric]=useState('Labour days');
   const [faq,setFaq]=useState(-1),[jt,setJt]=useState('Open jobs'),[sel,setSel]=useState(''),[modal,setModal]=useState<Modal>(null);
   const [theme,setTheme]=useState('light');
@@ -106,7 +109,8 @@ export default function VanRozgarApp(){
   const setLang=(l:Lang)=>{setLangS(l);try{localStorage.setItem('vr-lang',l)}catch{}};
   useEffect(()=>{document.documentElement.lang=lang},[lang]);
   useEffect(()=>{applyLang(lang,document.querySelector('.vr'))},[lang]);
-  const [user,setUser]=useState<User>({});
+  const [user,setUser]=useState<User>(()=>saved().user||{});
+  useEffect(()=>{try{localStorage.setItem('vr-session',JSON.stringify({role,user}));if(role==='out'){localStorage.removeItem('vr-token');buyerApi.logout().catch(()=>{});adminApi.logout().catch(()=>{})}}catch{}},[role,user]);
   const [reqs,setReqs]=useState<Req[]>(MOCK_REQUESTS);
   /* Seller details and products, kept in this browser. See sell/sellerStore.ts for where a server would plug in. */
   const [seller,setSellerS]=useState<SellerState>(()=>{try{return loadAll()}catch{return EMPTY}});
@@ -130,7 +134,7 @@ export default function VanRozgarApp(){
   const swapStart=(v?:string,id?:string)=>{if(role==='gs')setModal({t:'swap',v,id});else toast(role==='out'?'Log in as a Gram Sabha to start a swap.':'Barter is for Gram Sabha accounts.')};
 
   const [a,b,c]=hash.replace(/^#\/?/,'').split('/');
-  const page=a==='admin'?adminPage(b||'',c||''):a==='resources'?<Shop/>:a==='product'?<ProductPage slug={decodeURIComponent(b||'')}/>:a==='sell'?(b==='register'?<SellerRegister/>:b==='status'?<SellerStatus/>:b==='dashboard'?<SellerDashboard/>:b==='products'?(c==='new'?<AddProduct/>:<SellerProducts/>):b==='product'?<AddProduct id={c||''}/>:b==='orders'?(c?<SellerOrderDetail id={c}/>:<SellerOrders/>):b==='returns'?<SellerReturns/>:b==='earnings'?<SellerEarnings/>:b==='profile'?<SellerProfile/>:b==='support'?<SellerSupport/>:b==='notifications'?<SellerNotifications/>:b==='guide'?<SellerGuide/>:b==='blocked'?<SellerBlocked/>:b==='label'?<ShippingLabel id={c||''}/>:<SellLanding/>):a==='barter'&&SHOW_BARTER?<Barter/>:a==='request'?(b==='sent'?<RequestSent id={c||''}/>:<RequestForm pid={b||''} village={decodeURIComponent(c||'')}/>):a==='my-requests'?(b?<RequestDetail id={b}/>:<MyRequests/>):a==='cart'?<Cart/>:a==='wishlist'?<Wishlist/>:a==='photo-search'?<PhotoSearch/>:a==='community'?<CommunityPage name={decodeURIComponent(b||'')}/>:a==='seller'?<SellerPublic id={b||''}/>:a==='checkout'?<Checkout/>:a==='order-success'?<OrderSuccess ids={b||''}/>:a==='payment-failed'?<PaymentFailed/>:a==='orders'?(b?<OrderDetail id={b}/>:<MyOrders/>):a==='support'?<BuyerSupport orderId={b}/>:a==='account'?<Account/>:(a==='about'||a==='returns-policy'||a==='shipping-policy')?<Policies kind={a}/>:(a==='terms'||a==='privacy')?<Policies kind={a}/>:a==='communities'?<AllCommunities/>:a==='stories'?<ArtisanStories/>:a==='notifications'?<Notifications/>:a==='report'?<ReportProduct slug={decodeURIComponent(b||'')}/>:a==='care'?<BuyerSupport orderId={b}/>:a==='faq'?<FaqPage/>:a==='contact'?<Contact/>:a==='grievance'?<Grievance/>:a==='how-it-works'?<HowItWorks/>:a==='seller-terms'?<Policies kind="seller-terms"/>:a==='error'?<ErrorPage/>:a==='offline'?<Offline/>:a==='denied'?<Denied/>:a==='profile'?<Profile/>:(a==='login'||a==='signup')&&!LOGIN_ENABLED?<Home/>:a==='login'?<Login/>:a==='signup'?(b==='villager'?(c==='sell'?<SellForm/>:<VillagerForm/>):b==='gram-sabha'?<GramSabhaForm/>:<Signup/>):a===''?<Home/>:<NotFound/>;
+  const page=a==='admin'?adminPage(b||'',c||''):a==='resources'?<Shop/>:a==='product'?<ProductPage slug={decodeURIComponent(b||'')}/>:a==='sell'?(b==='register'?<SellerRegister/>:b==='status'?<SellerStatus/>:b==='dashboard'?<SellerDashboard/>:b==='products'?(c==='new'?<AddProduct/>:<SellerProducts/>):b==='product'?<AddProduct id={c||''}/>:b==='orders'?(c?<SellerOrderDetail id={c}/>:<SellerOrders/>):b==='returns'?<SellerReturns/>:b==='earnings'?<SellerEarnings/>:b==='profile'?<SellerProfile/>:b==='support'?<SellerSupport/>:b==='notifications'?<SellerNotifications/>:b==='guide'?<SellerGuide/>:b==='blocked'?<SellerBlocked/>:b==='label'?<ShippingLabel id={c||''}/>:<SellLanding/>):a==='barter'&&SHOW_BARTER?<Barter/>:a==='request'?(b==='sent'?<RequestSent id={c||''}/>:<RequestForm pid={b||''} village={decodeURIComponent(c||'')}/>):a==='my-requests'?(b?<RequestDetail id={b}/>:<MyRequests/>):a==='cart'?<Cart/>:a==='wishlist'?<Wishlist/>:a==='photo-search'?<PhotoSearch/>:a==='community'?<CommunityPage name={decodeURIComponent(b||'')}/>:a==='seller'?<SellerPublic id={b||''}/>:a==='checkout'?<Checkout/>:a==='order-success'?<OrderSuccess ids={b||''}/>:a==='payment-failed'?<PaymentFailed/>:a==='orders'?(b?<OrderDetail id={b}/>:<MyOrders/>):a==='support'?<BuyerSupport orderId={b}/>:a==='account'?<Account/>:(a==='about'||a==='returns-policy'||a==='shipping-policy')?<Policies kind={a}/>:(a==='terms'||a==='privacy')?<Policies kind={a}/>:a==='communities'?<AllCommunities/>:a==='stories'?<ArtisanStories/>:a==='notifications'?<Notifications/>:a==='report'?<ReportProduct slug={decodeURIComponent(b||'')}/>:a==='care'?<BuyerSupport orderId={b}/>:a==='faq'?<FaqPage/>:a==='contact'?<Contact/>:a==='grievance'?<Grievance/>:a==='how-it-works'?<HowItWorks/>:a==='seller-terms'?<Policies kind="seller-terms"/>:a==='error'?<ErrorPage/>:a==='offline'?<Offline/>:a==='denied'?<Denied/>:a==='profile'?<Profile/>:(a==='login'||a==='signup')&&!LOGIN_ENABLED?<Home/>:a==='login'?<Login/>:a==='signup'?(b==='seller'?<SellerForm/>:b==='villager'&&c==='sell'?<SellForm/>:<Signup/>):a===''?<Home/>:<NotFound/>;
 
   /* The admin pages carry their own side menu, so the shop header and footer stay off them.
      The login page is its own full-screen card. */

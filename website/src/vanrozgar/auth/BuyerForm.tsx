@@ -1,11 +1,11 @@
 import {useState} from 'react';
 import {useApp} from '../store';
 import Shell from './Shell';
-import {Chips,Chk,Done,Errs,Head,PhoneBlock,Submit,Txt,contactErrs,pinOk,req,toHome,useForm} from './fields';
+import {Chips,Chk,Done,Errs,Head,PhoneBlock,PwBlock,Submit,Txt,contactErrs,pinOk,req,toHome,useForm} from './fields';
 
 export default function BuyerForm(){
   const a=useApp();const [done,setDone]=useState(false);
-  const f=useForm({name:'',phone:'',verified:false,email:'',city:'',district:'',state:'',pin:'',address:'',as:'Person',biz:'',terms:false});
+  const f=useForm({name:'',phone:'',email:'',pw:'',city:'',district:'',state:'',pin:'',address:'',as:'Person',biz:'',terms:false});
   const go=()=>{
     const v=f.v,e:Errs={};
     contactErrs(v,e);
@@ -13,7 +13,7 @@ export default function BuyerForm(){
     if(!pinOk(v.pin))e.pin='Enter a 6-digit PIN code.';
     if(v.as==='Business')req(e,'biz',v.biz);
     if(!v.terms)e.terms='Please agree to continue.';
-    f.submit('buyer',e,()=>{a.setRole('buy');a.setUser({name:f.v.name,phone:f.v.phone});setDone(true)});
+    f.submit('buyer',e,()=>{a.setRole('buy');a.setUser({name:f.v.name,phone:f.v.phone,email:f.v.email});setDone(true)});
   };
   if(done)return <Done title="Your account is ready" text="You can browse and send requests now."><button type="button" className="btn" onClick={toHome}>Go to Home</button></Done>;
   return <Shell>
@@ -22,6 +22,7 @@ export default function BuyerForm(){
       <Txt f={f} id="name" label="Full name" span/>
       <PhoneBlock f={f}/>
       <Txt f={f} id="email" label="Email" type="email" span/>
+      <PwBlock f={f}/>
       <Txt f={f} id="city" label="City or village" span/>
       <Txt f={f} id="district" label="District"/><Txt f={f} id="state" label="State"/><Txt f={f} id="pin" label="PIN code" im max={6}/>
       <Txt f={f} id="address" label="Address" opt span ph="You can add this when you order"/>

@@ -41,6 +41,7 @@ export function useAdmin(){
    The guard is for the team's convenience only: the backend checks the admin role on every call. */
 export function AdminPage({tab,title,sub,actions,children}:
   {tab:string,title:string,sub?:string,actions?:ReactNode,children:ReactNode}){
+  const app=useApp();
   const {me,ready}=useAdmin();
   const {data:dash}=useAsync(()=>adminApi.dashboard(),[]);
   if(!ready)return <Loading what="Opening the admin pages"/>;
@@ -68,7 +69,7 @@ export function AdminPage({tab,title,sub,actions,children}:
       <div className="ad-head">
         <div><h2>{title}</h2>{sub&&<div className="sub">{sub}</div>}</div>
         <div className="row" style={{gap:8}}>{actions}
-          <button type="button" className="b2" onClick={async()=>{await adminApi.logout();go('#/admin/login')}}>Log out</button></div>
+          <button type="button" className="b2" onClick={async()=>{await adminApi.logout();app.setRole('out');app.setUser({});go('#/admin/login')}}>Log out</button></div>
       </div>
       {children}
     </div>

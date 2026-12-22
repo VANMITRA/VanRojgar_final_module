@@ -23,7 +23,6 @@ export default function Register(){
   const {v,set}=d;
   const [step,setStep]=useState(0);
   const [errs,setErrs]=useState<Record<string,string>>({});
-  const [otpSent,setOtpSent]=useState(false),[otp,setOtp]=useState('');
   const [bank,setBank]=useState<BankCheck|null>(null);
   const [done,setDone]=useState<Seller|null>(null);
   const act=useAction();
@@ -37,7 +36,7 @@ export default function Register(){
   /* ---- step checks ---- */
   const next=()=>{
     const e:Record<string,string>={};
-    if(step===0){if(!v.verified)e.phone='Verify your number with the OTP before going on.'}
+    if(step===0){if(!/^[6-9][0-9]{9}$/.test(v.phone))e.phone='Enter a 10-digit mobile number.'}
     if(step===2){
       if(!v.fullName.trim())e.fullName='Please type your full name.';
       if(!v.state)e.state='Choose your state.';
@@ -58,15 +57,13 @@ export default function Register(){
     setErrs({});setStep(s=>Math.min(6,s+1));scrollTo(0,0);
   };
 
-  const sendOtp=()=>act.run(()=>sellerApi.sendOtp(v.phone),()=>{setOtpSent(true);setErrs({})});
-  const verify=()=>act.run(()=>sellerApi.verifyOtp(v.phone,otp),()=>set('verified')(true));
   const check=()=>act.run(()=>sellerApi.bankCheck({accountNumber:v.accountNumber,ifsc:v.ifsc,name:v.fullName}),r=>{setBank(r);setErrs({})});
 
   const submit=()=>{
     if(!v.agree){E({agree:'Please tick the box to agree to the terms.'});return}
     const payload:any={
       kind:v.kind,fullName:v.fullName.trim(),businessName:v.businessName.trim()||undefined,
-      phone:v.phone,phoneVerified:true,email:v.email.trim()||undefined,
+      phone:v.phone,phoneVerified:false,email:v.email.trim()||undefined,
       state:v.state,district:v.district.trim(),pincode:v.pincode,craftType:v.craftType.trim(),
       pickupAddress:v.pickupAddress.trim(),panLast4:v.pan?v.pan.slice(-4):undefined,
       artisanCardNumber:v.kind==='individual'?v.artisanCardNumber.trim()||undefined:undefined,
@@ -102,19 +99,9 @@ export default function Register(){
 
     <div className="sl-card"><div className="sl-f">
       {step===0&&<>
-        <p className="sub">We send a 6-digit code to this number. One phone number is one seller account.</p>
-        <L id="phone" label="Mobile number" err={errs.phone}>
-          <input id="phone" type="tel" inputMode="numeric" maxLength={10} placeholder="10-digit number" readOnly={v.verified}
-            value={v.phone} onChange={e=>{set('phone')(e.target.value.replace(/\D/g,''));set('verified')(false);setOtpSent(false)}}/></L>
-        {v.verified?<div><Chip s="approved"/> <span className="sub">This number is verified.</span></div>
-        :<>{!otpSent
-            ?<button type="button" className="b2" disabled={act.busy} onClick={sendOtp}>{act.busy?'Sending...':'Send the code'}</button>
-            :<><L id="otp" label="The 6-digit code"><input id="otp" inputMode="numeric" maxLength={6} value={otp} onChange={e=>setOtp(e.target.value.replace(/\D/g,''))}/></L>
-              <div className="row" style={{gap:8}}>
-                <button type="button" className="b1" disabled={act.busy||otp.length<6} onClick={verify}>Check the code</button>
-                <button type="button" className="b2" disabled={act.busy} onClick={sendOtp}>Send it again</button></div>
-              <div className="sl-help">While SMS is being approved, the test code is 123456.</div></>}
-        </>}</>}
+        <p className="sub">One phone number is one seller account.</p>
+        {F({id:'phone',label:'Mobile number',type:'tel',im:true,max:10,ph:'10-digit number'})}
+      </>}
 
       {step===1&&<>
         <L id="kind" label="What are you?">
