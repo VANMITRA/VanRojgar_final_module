@@ -8,10 +8,11 @@ import requests from './requests';
 import modals from './modals';
 import details from './details';
 import sell from './sell';
+import seller from './seller';
 
 /* One row per string: [English, Hindi, Marathi]. Numbers are written as {n}; {w} is a slot that is translated on its own. */
 export type Row=[string,string,string];
-const ALL:Row[]=[...ui,...home,...places,...plants,...forms,...requests,...modals,...details,...sell];
+const ALL:Row[]=[...ui,...home,...places,...plants,...forms,...requests,...modals,...details,...sell,...seller];
 
 const NUM=/\d[\d,]*(?:\.\d+)?/g;
 const TOK=/(\{w\}|\{n\})/;

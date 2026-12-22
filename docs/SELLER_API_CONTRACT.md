@@ -1,0 +1,247 @@
+# VanRozgar — Seller API contract
+
+Frontend is built and working against a mock. This document is what the backend must return
+so the frontend keeps working unchanged.
+
+- Types: `website/src/vanrozgar/seller/types.ts` (the single source of truth for shapes)
+- The only file that calls the API: `website/src/vanrozgar/seller/api.ts`
+- To switch from mock to real: set `VITE_SELLER_API=https://api.example.com` in `website/.env`.
+  Nothing else changes.
+
+All paths below are relative to `VITE_SELLER_API`.
+All requests send cookies (`credentials: include`). Money is **whole rupees, integers**.
+Dates are **ISO 8601 strings in UTC**.
+
+## Errors
+
+Every failure returns a non-2xx status and this body:
+
+```json
+{ "code": "bad_otp", "message": "That code is not right. Ask for a new one and try again.", "field": "code" }
+```
+
+`message` is shown to the seller as written, so write it in plain words. `field` is optional and
+highlights one form field. Codes used by the frontend today: `bad_phone`, `bad_otp`, `bad_account`,
+`bad_ifsc`, `already_registered`, `not_registered`, `not_found`, `already_answered`,
+`photos_missing`, `no_room`.
+
+## Rules the BACKEND must enforce itself
+
+The frontend shows these but must never be trusted for them.
+
+| Rule | Where it matters |
+|---|---|
+| **Price**: `commission = round(sellerAmount * 10 / 100)`, `buyerPrice = sellerAmount + commission` | Recompute on every product write. Ignore any `commission`/`buyerPrice` sent by the client. |
+| **10% rate** lives in one config value | Frontend copy is `COMMISSION_PERCENT` in `seller/config.ts`. Keep both in step. |
+| **Stock** never goes below 0; each variant has its own stock | `PATCH /seller/products/:id/stock`, and at order time |
+| **Permissions**: a seller may only read/write their own sellers, products, orders, returns, tickets | every `/seller/*` route |
+| **Add product only when the seller is `approved`** | `POST /seller/products` |
+| **24-hour timer**: no answer → order cancelled, buyer refunded in full | `answerDueAt` |
+| **3 packing days** counted **from the moment the seller says Yes** (Section 9.2 Q6) | `packBy` set on accept |
+| **48-hour buyer cancel**: pickup must not start before `pickupNotBefore` | order flow |
+| **7-day return window** before payout release | earnings |
+| **Ticket acknowledged within 24 hours** | `acknowledgeBy` |
+| **Every product needs admin approval**; stock edits do not | product status |
+| Bank account number, IFSC and PAN are **never returned** — only `accountLast4` / `panLast4` | all seller reads |
+
+## Photo uploads
+
+Two ways, both supported by `api.ts`:
+
+1. **Data URL** (what the mock uses, and what the live-camera photo produces):
+   the string is sent as a normal JSON field.
+2. **multipart/form-data** for the real backend: `api.ts` sends `FormData` when `VITE_SELLER_API`
+   is set, so set `Content-Type` yourself — do not force JSON.
+
+The backend stores the file and returns a **public URL** in the object it sends back.
+Limits to enforce: jpg/png/webp, 5 MB each.
+
+Photo kinds on a product: `upload` (4, different angles) and `live` (exactly 1, camera-only).
+The backend must reject a submit that does not have 4 uploads + 1 live.
+
+---
+
+## 1. Registration and the seller record
+
+### `POST /seller/otp/send`
+Used by: **Seller registration**, step 1.
+```json
+{ "phone": "9876543210" }
+```
+→ `200 { "sent": true }`  (the mock also returns `devCode: "123456"`; the real one must not)
+Errors: `bad_phone`.
+
+### `POST /seller/otp/verify`
+Used by: **Seller registration**, step 1.
+```json
+{ "phone": "9876543210", "code": "123456" }
+```
+→ `200 { "verified": true }` · Errors: `bad_otp`.
+
+One phone number is one seller account. Same number from another phone is allowed (family member).
+
+### `POST /seller/bank-check`
+Used by: **Seller registration**, step 4.
+```json
+{ "accountNumber": "123456789012", "ifsc": "SBIN0001234", "name": "Sita Devi" }
+```
+→ `200` a `BankCheck`:
+```json
+{ "accountLast4": "9012", "ifsc": "SBIN0001234", "status": "matched",
+  "nameFromBank": "Sita Devi", "checkedAt": "2026-12-22T10:00:00Z",
+  "message": "The bank name matches your name." }
+```
+`status`: `pending | matched | mismatch | failed`. On `mismatch` the seller still continues; the
+admin decides. **Never return the full account number.** Errors: `bad_account`, `bad_ifsc`.
+
+### `POST /seller/register`
+Used by: **Seller registration**, step 7 (submit).
+Body: a `Seller` without `id`, `status`, `createdAt`, `badge`.
+→ `201` the full `Seller` with `status: "waiting"` and the badge
+(`Verified Seller` for `individual`, `Verified Business` for `business`).
+Errors: `already_registered`.
+
+### `GET /seller/me`
+Used by: **every seller page** (to know login and status).
+→ `200` `Seller` or `null`.
+
+### `PATCH /seller/me`
+Used by: **My profile**. Body: partial `Seller`. → `200` `Seller`.
+The backend must ignore `status`, `badge` and bank fields here.
+
+**Seller statuses:** `waiting` → `approved` | `rejected` (with `rejectReason`).
+
+---
+
+## 2. Products
+
+### `GET /seller/products`
+Used by: **My products**, **Dashboard** (low stock). → `200` `Product[]`.
+
+### `GET /seller/products/:id`
+Used by: **Edit product**. → `200` `Product`. Errors: `not_found`.
+
+### `POST /seller/products` · `PUT /seller/products/:id`
+Used by: **Add product** / **Edit product**.
+Body: a `Product` plus `status`, which is either `"draft"` or `"waiting"`.
+
+- `draft` — save with anything missing.
+- `waiting` — the backend must check: 4 upload photos + 1 live photo, name, description, category,
+  `sellerAmount > 0`, `weightGrams > 0`, at least one variant, and **every compulsory legal field
+  for that category** (below). If one is missing, reject with the field name.
+
+→ `200/201` the saved `Product`, with `commission` and `buyerPrice` recomputed by the backend.
+
+**Legal details by category** (`legal` object), from Section 2.3 Step 4:
+
+| Category | Compulsory |
+|---|---|
+| Food & Forest Produce | `fssaiNumber`, `ingredients`, `vegOrNonVeg`, `netWeight`, `packingDate`, `bestBefore`, `labelPhotoUrl` |
+| Toys, Dolls & Gifts | `isChildrensToy`; if true, one of `bisLicenceNumber`(+`isiMarkPhotoUrl`), `artisanCardNumber`, `giAuthorisedUserNumber` |
+| Jewellery & Accessories | `material`; for gold/silver also `hallmarkDetails` |
+| Textiles, Clothing & Footwear; Bags, Baskets & Natural Fibre | `material`; for leather also `leatherAnimal` |
+| Home Decor & Showpieces; Paintings & Wall Art | `material` |
+| Kitchen & Dining | `material`, `foodSafe` |
+| **All** | `noWildAnimalParts` must be `true` |
+
+### `PATCH /seller/products/:id/stock`
+Used by: **My products** (quick Edit stock) and **Edit product**.
+```json
+{ "variants": [ { "id": "v1", "size": "7", "colour": "Red", "stock": 3 } ] }
+```
+→ `200` `Product`. **Goes live at once, no approval.** When total stock hits 0 an `approved`
+product becomes `sold_out`, and back to `approved` when stock returns.
+
+**Product statuses:** `draft`, `waiting`, `approved`, `rejected` (+`rejectReason`), `sold_out`.
+Only `approved` products appear in the shop.
+
+---
+
+## 3. Orders
+
+### `GET /seller/orders`
+Used by: **Orders**, **Dashboard**. → `200` `Order[]`, newest first.
+
+### `GET /seller/orders/:id`
+Used by: **Order detail**. → `200` `Order`.
+
+### `POST /seller/orders/:id/answer`
+Used by: **Order detail** (the Yes / No buttons).
+```json
+{ "answer": "yes" }
+```
+→ `200` `Order`.
+- `yes` → `status: "accepted"`, `acceptedAt = now`, **`packBy = now + 3 days`**.
+- `no` → `status: "cancelled"`, buyer refunded in full at once, admin told.
+Errors: `already_answered`.
+
+### `POST /seller/orders/:id/packing-photo`
+Used by: **Order detail**, packing step. `which` is `beforeClosing` or `closedBox`.
+multipart: `which`, `photo`. → `200` `Order` with `packing.beforeClosingUrl` / `packing.closedBoxUrl`.
+
+### `POST /seller/orders/:id/ready`
+Used by: **Order detail**, "Ready for pickup".
+→ `200` `Order` with `status: "packed"`, `readyAt`.
+Errors: `photos_missing` when either packing photo is absent.
+
+**Order statuses:** `placed`, `accepted`, `packed`, `picked_up`, `on_the_way`, `delivered`,
+`completed`; also `cancelled`, `return_asked`, `refunded`.
+`isTest: true` until real payments are switched on.
+
+---
+
+## 4. Returns
+
+### `GET /seller/returns`
+Used by: **Returns**. → `200` `ReturnRequest[]`.
+The seller only **sees** these; the admin decides. `reason` is one of
+`wrong_item`, `not_as_described`, `damaged_packing`, `damaged_courier`, `food_spoiled`.
+`costBorneBy` (`seller` | `courier` | `vanrozgar`) is filled by the admin and shown to the seller.
+
+---
+
+## 5. Earnings
+
+### `GET /seller/earnings`
+Used by: **Earnings**, **Dashboard**.
+```json
+{ "waiting": 1800, "paid": 900,
+  "lines": [ { "orderId": "ORD-0001", "productName": "Warli painting",
+    "deliveredAt": "2026-12-20T10:00:00Z", "releaseAt": "2026-12-27T10:00:00Z",
+    "buyerPrice": 990, "commission": 90, "sellerAmount": 900,
+    "status": "on_hold" } ] }
+```
+`status`: `on_hold` (not delivered, or inside the 7 days) → `released` → `paid`.
+`waiting` and `paid` are sums of `sellerAmount`, computed by the backend.
+
+---
+
+## 6. Support
+
+### `GET /seller/tickets` → `200` `Ticket[]`
+### `POST /seller/tickets`
+Used by: **Seller support**.
+```json
+{ "topic": "order", "subject": "Order not picked up", "message": "...",
+  "photos": [], "callMe": true, "callMePhone": "9876543210" }
+```
+→ `201` `Ticket` with a `number` shown to the seller (for example `VR-1001`) and
+`acknowledgeBy = createdAt + 24 hours`.
+`status`: `open`, `in_progress`, `solved`. `topic`: `order`, `payment`, `return`, `damaged`,
+`seller_help`, `other`.
+
+---
+
+## Build this first
+
+1. `GET /seller/me`, `POST /seller/otp/send`, `POST /seller/otp/verify`, `POST /seller/register`
+   — nothing else works until a seller can exist and be recognised.
+2. `POST /seller/bank-check` — can return a simulated result at first, as the mock does.
+3. `GET/POST/PUT /seller/products` + `PATCH .../stock` — with the price and legal rules enforced.
+4. `GET /seller/orders`, `POST .../answer`, `.../packing-photo`, `.../ready` — with the 24-hour
+   and 3-day timers.
+5. `GET /seller/earnings`, `GET /seller/returns`, tickets.
+
+Admin endpoints are **not** in this document: no admin page exists in the website yet. Until one
+does, a development-only panel in the website moves the mock statuses so the whole seller journey
+can be walked end to end.

@@ -10,8 +10,19 @@ import {applyLang} from './translate';
 import {useAutoGrid} from './autoGrid';
 import SiteFooter from './SiteFooter';
 import Wishlist from './Wishlist';
-import SellerRegister from './sell/SellerRegister';
-import MyProducts from './sell/MyProducts';
+import SellLanding from './seller/Landing';
+import SellerRegister from './seller/Register';
+import SellerStatus from './seller/Status';
+import SellerDashboard from './seller/Dashboard';
+import SellerProducts from './seller/Products';
+import AddProduct from './seller/AddProduct';
+import SellerOrders from './seller/Orders';
+import SellerOrderDetail from './seller/OrderDetail';
+import SellerReturns from './seller/Returns';
+import SellerEarnings from './seller/Earnings';
+import SellerProfile from './seller/Profile';
+import SellerSupport from './seller/Support';
+import DevPanel from './seller/DevPanel';
 import {EMPTY,SellerState,loadAll,persist} from './sell/sellerStore';
 import Header from './Header';
 import Home from './Home';
@@ -68,10 +79,10 @@ export default function VanRozgarApp(){
   const swapStart=(v?:string,id?:string)=>{if(role==='gs')setModal({t:'swap',v,id});else toast(role==='out'?'Log in as a Gram Sabha to start a swap.':'Barter is for Gram Sabha accounts.')};
 
   const [a,b,c]=hash.replace(/^#\/?/,'').split('/');
-  const page=a==='resources'?<Shop/>:a==='product'?<ProductPage slug={decodeURIComponent(b||'')}/>:a==='sell'?(b==='products'?<MyProducts/>:<SellerRegister/>):a==='barter'&&SHOW_BARTER?<Barter/>:a==='request'?(b==='sent'?<RequestSent id={c||''}/>:<RequestForm pid={b||''} village={decodeURIComponent(c||'')}/>):a==='my-requests'?(b?<RequestDetail id={b}/>:<MyRequests/>):a==='cart'?<Cart/>:a==='wishlist'?<Wishlist/>:(a==='terms'||a==='privacy')?<Legal kind={a}/>:a==='profile'?<Profile/>:a==='login'?<Login/>:a==='signup'?(b==='buyer'?<BuyerForm/>:b==='villager'?(c==='sell'?<SellForm/>:<VillagerForm/>):b==='gram-sabha'?<GramSabhaForm/>:<Signup/>):<Home/>;
+  const page=a==='resources'?<Shop/>:a==='product'?<ProductPage slug={decodeURIComponent(b||'')}/>:a==='sell'?(b==='register'?<SellerRegister/>:b==='status'?<SellerStatus/>:b==='dashboard'?<SellerDashboard/>:b==='products'?(c==='new'?<AddProduct/>:<SellerProducts/>):b==='product'?<AddProduct id={c||''}/>:b==='orders'?(c?<SellerOrderDetail id={c}/>:<SellerOrders/>):b==='returns'?<SellerReturns/>:b==='earnings'?<SellerEarnings/>:b==='profile'?<SellerProfile/>:b==='support'?<SellerSupport/>:<SellLanding/>):a==='barter'&&SHOW_BARTER?<Barter/>:a==='request'?(b==='sent'?<RequestSent id={c||''}/>:<RequestForm pid={b||''} village={decodeURIComponent(c||'')}/>):a==='my-requests'?(b?<RequestDetail id={b}/>:<MyRequests/>):a==='cart'?<Cart/>:a==='wishlist'?<Wishlist/>:(a==='terms'||a==='privacy')?<Legal kind={a}/>:a==='profile'?<Profile/>:a==='login'?<Login/>:a==='signup'?(b==='buyer'?<BuyerForm/>:b==='villager'?(c==='sell'?<SellForm/>:<VillagerForm/>):b==='gram-sabha'?<GramSabhaForm/>:<Signup/>):<Home/>;
 
-  const bare=a==='login'||a==='signup'||(a==='sell'&&b!=='products');
+  const bare=a==='login'||a==='signup';
   const ctx={role,setRole,menu,setMenu,cat,setCat,allP,setAllP,blk,setBlk,srt,setSrt,q,setQ,metric,setMetric,faq,setFaq,jt,setJt,sel,setSel,toast,modal,setModal,
     openP:(k:string)=>{location.hash='#/product/'+k},swapStart,reqs,setReqs,wish,toggleWish,cart,addCart,setCart,seller,setSeller,theme,user,setUser,toggleTheme:()=>setTheme(theme==='dark'?'light':'dark'),lang,setLang,t:(s:string)=>tr(lang,s),hash,cur};
-  return <Ctx.Provider value={ctx}><div className="vr" data-theme={theme}>{bare?page:<><Header/><main className="wrap">{page}</main><SiteFooter/></>}<Modals/><div id="ts" style={{display:msg?'block':'none'}}>{msg}</div></div></Ctx.Provider>;
+  return <Ctx.Provider value={ctx}><div className="vr" data-theme={theme}>{bare?page:<><Header/><main className="wrap">{page}</main><SiteFooter/></>}<Modals/><DevPanel/><div id="ts" style={{display:msg?'block':'none'}}>{msg}</div></div></Ctx.Provider>;
 }

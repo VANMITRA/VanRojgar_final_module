@@ -1,4 +1,6 @@
-import {ReactNode,useState} from 'react';
+import {ReactNode,useEffect,useState} from 'react';
+import {sellerApi} from './seller/api';
+import type {Seller as SellerRec} from './seller/types';
 import {useApp} from './store';
 import {Foot,RN,prod} from './helpers';
 import {StatusChip,useNeedLogin} from './requests/common';
@@ -22,31 +24,32 @@ const ACT:Record<string,[string,string]>={
 };
 
 /* Before registering: the invitation. After: a summary of the seller's own products. */
+/* The seller invitation, or a short summary once the person has registered.
+   The seller's own details live behind seller/api.ts, not in this page. */
 function SellCard(){
   const a=useApp();
-  const {profile,products}=a.seller;
-  const count=(s:string)=>products.filter(p=>p.status===s).length;
+  const [seller,setSeller]=useState<SellerRec|null>(null);
+  const [ready,setReady]=useState(false);
+  useEffect(()=>{let on=true;sellerApi.me().then(s=>{if(on)setSeller(s)}).catch(()=>{}).finally(()=>{if(on)setReady(true)});return()=>{on=false}},[]);
   const go=(h:string)=>()=>{location.hash=h};
-  if(!profile)return <div className="pf-card pf-wide pf-sell">
+  if(!ready||!seller)return <div className="pf-card pf-wide pf-sell">
     <div className="pf-sell-t">
       <h3>{a.t('Sell your products on VanRozgar')}</h3>
       <p>{a.t('Are you an artisan, SHG or Gram Sabha? Register your handmade products and reach buyers across India.')}</p>
       <div className="pf-sell-s">{a.t('Free to register · Our team will verify and help you list')}</div>
     </div>
-    <div className="pf-sell-a"><button type="button" className="b1" onClick={go('#/sell/register')}><i className="ti ti-plus"></i> {a.t('Register your product')}</button></div>
+    <div className="pf-sell-a"><button type="button" className="b1" onClick={go('#/sell')}><i className="ti ti-plus"></i> {a.t('Register your product')}</button></div>
   </div>;
   return <div className="pf-card pf-wide pf-sell">
     <div className="pf-sell-t">
-      <h3>{a.t('My products')}</h3>
-      <div className="pf-sell-n">
-        <div><b>{products.length}</b>{a.t('Registered')}</div>
-        <div><b>{count('pending')}</b>{a.t('Pending review')}</div>
-        <div><b>{count('live')}</b>{a.t('Live')}</div>
-      </div>
+      <h3>{a.t('My seller pages')}</h3>
+      <p>{seller.status==='approved'?a.t('You are approved. Add a product or see your orders.')
+        :seller.status==='rejected'?a.t('Your registration was not approved. You can correct it and send it again.')
+        :a.t('The VanRozgar team is checking your details.')}</p>
       <div className="pf-sell-s">{a.t('Free to register · Our team will verify and help you list')}</div>
     </div>
     <div className="pf-sell-a">
-      <button type="button" className="b1" onClick={go('#/sell/register')}><i className="ti ti-plus"></i> {a.t('Add another product')}</button>
+      <button type="button" className="b1" onClick={go('#/sell/dashboard')}><i className="ti ti-layout-dashboard"></i> {a.t('My dashboard')}</button>
       <a className="b2" style={{textDecoration:'none',display:'inline-flex',alignItems:'center',height:36,padding:'0 14px',borderRadius:8}} href="#/sell/products">{a.t('See all my products')}</a>
     </div>
   </div>;
