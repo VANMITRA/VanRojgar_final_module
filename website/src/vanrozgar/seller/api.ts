@@ -8,7 +8,8 @@ import {API_BASE,USE_REAL_API,RETURN_DAYS} from './config';
 import * as M from './mock';
 
 const wait=(ms=320)=>new Promise(r=>setTimeout(r,ms));
-const now=()=>new Date().toISOString();
+import {nowIso} from '../clock';
+const now=nowIso;
 const fail=(code:string,message:string,field?:string):never=>{throw new SellerApiError({code,message,field} as ApiError)};
 
 /* ---- real backend ---- */
@@ -27,7 +28,13 @@ async function http<T>(method:string,path:string,body?:any):Promise<T>{
 /* ---- mock helpers ---- */
 const db=()=>M.load();
 const put=(d:M.DB)=>{try{M.save(d)}catch{fail('no_room','This browser has no room left. Remove a few photos and try again.')}};
-const mine=(d:M.DB)=>d.seller||fail('not_registered','Register as a seller first.');
+const mine=(d:M.DB)=>M.meSeller(d)||fail('not_registered','Register as a seller first.');
+/* A blocked seller cannot add or change anything. The backend must check this too. */
+const active=(d:M.DB)=>{const s=mine(d);
+  if(s.blocked)fail('blocked',s.blockReason
+    ?'Your seller account is blocked: '+s.blockReason
+    :'Your seller account is blocked. Please talk to the VanRozgar team.');
+  return s};
 
 export const sellerApi={
   /* ---------- registration ---------- */
@@ -59,25 +66,31 @@ export const sellerApi={
     if(USE_REAL_API)return http('POST','/seller/register',payload);
     await wait(500);
     const d=db();
-    if(d.seller)fail('already_registered','This phone number already has a seller account.');
+    if(d.sellers.some(x=>x.phone===payload.phone))fail('already_registered','This phone number already has a seller account.');
     const s:Seller={...payload,id:M.nextId(d,'SLR'),status:'waiting',createdAt:now(),
       badge:payload.kind==='business'?'Verified Business':'Verified Seller'};
-    d.seller=s;put(d);return s;
+    M.putSeller(d,s);d.sellerId=s.id;
+    /* The team is told there is a new seller to check (Section 5.2). */
+    d.notices.unshift({id:M.nextId(d,'NTC'),at:now(),to:'admin',event:'seller_waiting',
+      text:`${s.businessName||s.fullName} has registered and is waiting for approval.`,link:'#/admin/sellers/'+s.id});
+    put(d);return s;
   },
   async me():Promise<Seller|null>{
     if(USE_REAL_API)return http('GET','/seller/me');
-    await wait(180);return db().seller;
+    await wait(180);return M.meSeller(db());
   },
   async updateProfile(patch:Partial<Seller>):Promise<Seller>{
     if(USE_REAL_API)return http('PATCH','/seller/me',patch);
     await wait();const d=db();const s=mine(d);
-    d.seller={...s,...patch};put(d);return d.seller!;
+    /* The seller may never change their own status, block flag or phone here. */
+    const {status:_s,blocked:_b,blockReason:_br,phone:_p,...safe}=patch as any;
+    const next={...s,...safe};M.putSeller(d,next);put(d);return next;
   },
 
   /* ---------- products ---------- */
   async listProducts():Promise<Product[]>{
     if(USE_REAL_API)return http('GET','/seller/products');
-    await wait(200);return db().products;
+    await wait(200);const d=db();const s=M.meSeller(d);return d.products.filter(p=>!s||p.sellerId===s.id);
   },
   async getProduct(id:string):Promise<Product>{
     if(USE_REAL_API)return http('GET','/seller/products/'+id);
@@ -88,11 +101,26 @@ export const sellerApi={
   async saveProduct(p:Partial<Product>&{id?:string},status:'draft'|'waiting'):Promise<Product>{
     if(USE_REAL_API)return http(p.id?'PUT':'POST','/seller/products'+(p.id?'/'+p.id:''),{...p,status});
     await wait(420);
-    const d=db();const s=mine(d);
+    const d=db();const s=active(d);
     const i=p.id?d.products.findIndex(x=>x.id===p.id):-1;
     const base=i>=0?d.products[i]:M.emptyProduct(s.id,M.nextId(d,'PRD'));
-    const next=M.priceProduct({...base,...p,id:base.id,sellerId:s.id,status,updatedAt:now()}) as Product;
+    let next=M.priceProduct({...base,...p,id:base.id,sellerId:s.id,status,updatedAt:now()}) as Product;
+    /* Section 9.2 question 3: a photo, name or price change on an approved product goes back to
+       the team, with the old values kept so the admin can see both. Stock is handled by
+       updateStock and never comes here. */
+    const wasLive=base.status==='approved'||base.status==='sold_out';
+    const photosChanged=JSON.stringify(base.photos.map(x=>x.url))!==JSON.stringify(next.photos.map(x=>x.url));
+    const changed=wasLive&&(base.name!==next.name||base.sellerAmount!==next.sellerAmount||photosChanged);
+    if(changed)next={...next,status:'waiting',
+      previous:base.previous||{name:base.name,sellerAmount:base.sellerAmount,
+        buyerPrice:base.buyerPrice,photos:base.photos,approvedAt:base.approvedAt}};
     if(i>=0)d.products[i]=next;else d.products.push(next);
+    if(next.status==='waiting')
+      d.notices.unshift({id:M.nextId(d,'NTC'),at:now(),to:'admin',
+        event:changed?'product_changed':'product_waiting',
+        text:changed?`"${next.name}" was changed after approval and needs checking again.`
+          :`"${next.name}" is waiting for approval.`,
+        link:'#/admin/products/'+next.id});
     put(d);return next;
   },
   /* Stock changes go live at once and need no approval (PDF 2.4). */
@@ -110,7 +138,7 @@ export const sellerApi={
   /* ---------- orders ---------- */
   async listOrders():Promise<Order[]>{
     if(USE_REAL_API)return http('GET','/seller/orders');
-    await wait(220);return db().orders;
+    await wait(220);const d=db();const s=M.meSeller(d);return d.orders.filter(o=>!s||o.sellerId===s.id);
   },
   async getOrder(id:string):Promise<Order>{
     if(USE_REAL_API)return http('GET','/seller/orders/'+id);
@@ -121,7 +149,8 @@ export const sellerApi={
   async answerOrder(id:string,answer:'yes'|'no',reason?:string):Promise<Order>{
     if(USE_REAL_API)return http('POST',`/seller/orders/${id}/answer`,{answer,reason});
     await wait(380);
-    const d=db();const i=d.orders.findIndex(o=>o.id===id);
+    const d=db();active(d);
+    const i=d.orders.findIndex(o=>o.id===id);
     if(i<0)fail('not_found','That order is not there any more.');
     const o=d.orders[i];
     if(o.status!=='placed')fail('already_answered','You have already answered this order.');
@@ -151,7 +180,7 @@ export const sellerApi={
   /* ---------- returns ---------- */
   async listReturns():Promise<ReturnRequest[]>{
     if(USE_REAL_API)return http('GET','/seller/returns');
-    await wait(200);return db().returns;
+    await wait(200);const d=db();const s=M.meSeller(d);return d.returns.filter(r=>!s||r.sellerId===s.id);
   },
 
   /* ---------- earnings ---------- */
@@ -159,7 +188,9 @@ export const sellerApi={
     if(USE_REAL_API)return http('GET','/seller/earnings');
     await wait(240);
     const d=db();
-    const lines=d.orders.filter(o=>['delivered','completed'].includes(o.status)||o.status==='packed'||o.status==='picked_up'||o.status==='on_the_way')
+    const counts=['packed','picked_up','on_the_way','delivered','completed','return_asked'];
+    const me=M.meSeller(d);
+    const lines=d.orders.filter(o=>o.sellerId===me?.id&&counts.includes(o.status))
       .map(o=>{
         const paid=o.status==='completed';
         const releaseAt=o.deliveredAt?new Date(new Date(o.deliveredAt).getTime()+RETURN_DAYS*864e5).toISOString():undefined;
@@ -172,9 +203,36 @@ export const sellerApi={
   },
 
   /* ---------- support ---------- */
+  /* What the team has told this seller: approvals, orders, returns, payouts. */
+  async notifications(){
+    if(USE_REAL_API)return http<any[]>('GET','/seller/notifications');
+    await wait(150);const d=db();const s=mine(d);
+    if(!s)return [];
+    return d.notices.filter(n=>n.to==='seller'&&(!n.toId||n.toId===s.id));
+  },
+  async markNotificationsRead(){
+    if(USE_REAL_API)return http<{ok:true}>('POST','/seller/notifications/read');
+    const d=db();const s=mine(d);if(!s)return {ok:true as const};
+    d.notices=d.notices.map(n=>n.to==='seller'&&(!n.toId||n.toId===s.id)?{...n,read:true}:n);
+    put(d);return {ok:true as const};
+  },
+
+  async replyTicket(id:string,text:string):Promise<Ticket>{
+    if(USE_REAL_API)return http('POST',`/seller/tickets/${id}/replies`,{text});
+    await wait(320);const d=db();const s=mine(d);
+    if(!s)fail('not_logged_in','Please log in first.');
+    if(!text.trim())fail('empty','Write your message first.','text');
+    const i=d.tickets.findIndex(t=>t.id===id&&t.sellerId===s!.id);
+    if(i<0)fail('not_found','We could not find this message.');
+    d.tickets[i]={...d.tickets[i],replies:[...d.tickets[i].replies,{at:now(),from:'seller',text:text.trim()}]};
+    d.notices.unshift({id:M.nextId(d,'NTC'),at:now(),to:'admin',event:'ticket_reply',
+      text:`A seller replied on ${d.tickets[i].number}`,link:'#/admin/tickets'});
+    put(d);return d.tickets[i];
+  },
+
   async listTickets():Promise<Ticket[]>{
     if(USE_REAL_API)return http('GET','/seller/tickets');
-    await wait(200);return db().tickets;
+    await wait(200);const d=db();const s=M.meSeller(d);return d.tickets.filter(t=>!s||t.sellerId===s.id);
   },
   async createTicket(t:{topic:Ticket['topic'],subject:string,message:string,photos?:string[],callMe?:boolean,callMePhone?:string}):Promise<Ticket>{
     if(USE_REAL_API)return http('POST','/seller/tickets',t);
@@ -183,7 +241,9 @@ export const sellerApi={
     const n=d.tickets.length+1;
     const tk:Ticket={id:M.nextId(d,'TKT'),number:'VR-'+String(1000+n),sellerId:s.id,topic:t.topic,
       subject:t.subject,message:t.message,photos:t.photos||[],status:'open',createdAt:now(),
-      acknowledgeBy:new Date(Date.now()+24*3600e3).toISOString(),replies:[],
+      acknowledgeBy:new Date(new Date(now()).getTime()+24*3600e3).toISOString(),
+      solveBy:new Date(new Date(now()).getTime()+30*24*3600e3).toISOString(),
+      from:'seller',replies:[],notes:[],
       callMeRequested:t.callMe,callMePhone:t.callMePhone};
     d.tickets.push(tk);put(d);return tk;
   },
@@ -191,7 +251,8 @@ export const sellerApi={
   /* ---------- development only ---------- */
   dev:{
     setSellerStatus(status:SellerStatus,reason?:string){
-      const d=db();if(!d.seller)return;d.seller={...d.seller,status,rejectReason:reason,approvedAt:status==='approved'?now():undefined};put(d);
+      const d=db();const s=M.meSeller(d);if(!s)return;
+      M.putSeller(d,{...s,status,rejectReason:reason,approvedAt:status==='approved'?now():undefined});put(d);
     },
     setProductStatus(id:string,status:ProductStatus,reason?:string){
       const d=db();const i=d.products.findIndex(p=>p.id===id);if(i<0)return;

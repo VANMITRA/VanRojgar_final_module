@@ -1,22 +1,37 @@
 import {useApp} from './store';
+import Logo from './Logo';
 import {CATEGORIES} from './products';
 
+/* The footer: about, shop, help, policies and contact. Nothing here is invented:
+   every line goes to a page the site really has. */
 export default function SiteFooter(){
   const a=useApp();
-  const faq=()=>{if(location.hash.replace(/^#\/?/,'')!=='')location.hash='#/';setTimeout(()=>document.getElementById('faq')?.scrollIntoView({behavior:'smooth'}),60)};
-  const info=(t:string)=>()=>a.toast(t);
-  const L=(t:string,h:string)=><a key={t} href={h}>{t}</a>;
+  const L=(t:string,h:string)=><a key={t} href={h}>{a.t(t)}</a>;
   /* A shop link that also sets the category filter */
-  const C=(t:string,cat:string)=><button key={t} type="button" onClick={()=>{a.setCat(cat);a.setQ('');location.hash='#/resources'}}>{t}</button>;
-  const B=(t:string,f:()=>void)=><button key={t} type="button" onClick={f}>{t}</button>;
+  const C=(t:string,cat:string)=><button key={t} type="button"
+    onClick={()=>{a.setCat(cat);a.setQ('');location.hash='#/resources'}}>{a.t(t)}</button>;
   const cols:[string,any[]][]=[
-    ['01 // Shop',[C('All products','All'),...CATEGORIES.slice(0,4).map(c=>C(c.name,c.name)),L('Wishlist','#/wishlist'),L('Cart','#/cart')]],
-    ['02 // Join us',[L('Sign up','#/signup'),L('Sell with VanRozgar','#/signup/villager/sell'),L('Register a Gram Sabha','#/signup/gram-sabha'),L('Log in','#/login')]],
-    ['03 // Help and about',[B('Questions people ask',faq),L('My requests','#/my-requests'),B('About VanRozgar',info('About VanRozgar opens here.')),B('Contact',info('Contact details open here.'))]],
+    ['Shop',[C('All products','All'),...CATEGORIES.slice(0,4).map(c=>C(c.name,c.name)),
+      L('Wishlist','#/wishlist'),L('Cart','#/cart')]],
+    ['Help',[L('Customer care','#/care'),L('Questions people ask','#/faq'),
+      L('How it works','#/how-it-works'),L('My orders','#/orders'),
+      L('Notifications','#/notifications'),L('Grievance officer','#/grievance')]],
+    ['Policies',[L('Terms of use','#/terms'),L('Seller terms','#/seller-terms'),
+      L('Privacy policy','#/privacy'),L('Returns policy','#/returns-policy'),
+      L('Shipping policy','#/shipping-policy')]],
+    ['Contact',[L('About VanRozgar','#/about'),L('Contact us','#/contact'),
+      L('Communities','#/communities'),L('Artisan stories','#/stories'),
+      L('Sell on VanRozgar','#/sell'),L('Seller guide','#/sell/guide')]],
   ];
-  return <div className="sf" role="contentinfo"><div className="sf-in">
-    <div className="sf-cols">{cols.map(([t,ls])=><div key={t}><h4>{t}</h4>{ls}</div>)}</div>
-    <div className="sf-line"><span>&copy; {new Date().getFullYear()} VanRozgar</span><span><a href="#/terms">{a.t('Terms of use')}</a> · <a href="#/privacy">{a.t('Privacy policy')}</a></span></div>
-    <button type="button" className="sf-top" onClick={()=>scrollTo({top:0,behavior:'smooth'})}><i className="ti ti-arrow-up"></i> Back to top</button>
-  </div><div className="sf-mark" aria-hidden="true">VANROZGAR</div></div>;
+  return <footer className="ft" role="contentinfo"><div className="ft-in">
+    <div className="ft-cols">
+      <div className="ft-about"><div className="logo"><Logo/></div>
+        <p>{a.t('Handmade work from artisans across India, sold direct. Every order gives work to a village household.')}</p></div>
+      {cols.map(([t,ls])=><div key={t}><h4>{a.t(t)}</h4>{ls}</div>)}
+    </div>
+    <div className="ft-line">
+      <span>&copy; {new Date().getFullYear()} VanRozgar</span>
+      <span><a href="#/terms">{a.t('Terms of use')}</a> &middot; <a href="#/privacy">{a.t('Privacy policy')}</a></span>
+    </div>
+  </div></footer>;
 }

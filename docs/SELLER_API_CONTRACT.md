@@ -245,3 +245,23 @@ Used by: **Seller support**.
 Admin endpoints are **not** in this document: no admin page exists in the website yet. Until one
 does, a development-only panel in the website moves the mock statuses so the whole seller journey
 can be walked end to end.
+
+
+## Added for the remaining pages (notifications, replies)
+
+### GET /seller/notifications
+What the team has told this seller: approvals, orders, returns, payouts. Used by `#/sell/notifications`.
+Response: same shape as the buyer's notifications, with `"to":"seller"`.
+Errors: `401 not_logged_in`.
+
+### POST /seller/notifications/read
+Marks them all as read. Response `{"ok":true}`.
+
+### POST /seller/tickets/{id}/replies
+The seller writes back on their own ticket. Used by `#/sell/support`.
+Request: `{"text":"I have sent the photos."}` · Response: the whole ticket.
+Errors: `401 not_logged_in`, `400 empty`, `404 not_found`. A ticket of another seller must be refused.
+
+### Blocked sellers
+`GET /seller/me` must return `blocked`, `blockReason` and `blockedAt`. The frontend shows `#/sell/blocked`
+and stops every selling action. The backend must refuse those actions as well: hiding them is not security.

@@ -21,8 +21,9 @@ export const CATEGORIES=[
 ] as const;
 
 /* Switch to the real backend with VITE_SELLER_API=https://... in .env */
-export const API_BASE:string=String(import.meta.env.VITE_SELLER_API||'').replace(/\/+$/,'');
+const ENV:any=(import.meta as any).env||{};
+export const API_BASE:string=String(ENV.VITE_SELLER_API||'').replace(/\/+$/,'');
 export const USE_REAL_API=API_BASE.length>0;
 
-/* The dev-only panel must never reach production. */
-export const DEV_TOOLS=import.meta.env.DEV===true;
+/* The dev-only panel must never reach production. It reads `import.meta.env.DEV`
+   straight from DevPanel.tsx, so Vite can replace it with `false` and drop the panel. */

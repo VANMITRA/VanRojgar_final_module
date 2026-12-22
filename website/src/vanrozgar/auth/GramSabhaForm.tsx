@@ -68,7 +68,7 @@ export default function GramSabhaForm(){
       </div>
       <button type="button" className="btn" onClick={next}>Next</button></>}
     {step===3&&<><Head title="Add the other persons" sub="Up to 3 more people." back={()=>move(2)}/><Bar n={3}/>
-      <div style={{fontSize:13,color:'#C7D3B6'}}>{1+people.length} of 4 added</div>
+      <div style={{fontSize:13,color:'var(--on-2)'}}>{1+people.length} of 4 added</div>
       {people.map((p,i)=><div key={i} className="pc"><div className="f2">
         <Fw id={`pn${i}`} label="Full name" span err={f.errs[`pn${i}`]}><div className="pill"><input id={`pn${i}`} value={p.name} onChange={e=>edit(i,'name',e.target.value)} aria-invalid={!!f.errs[`pn${i}`]}/></div></Fw>
         <Fw id={`pp${i}`} label="Phone number" span err={f.errs[`pp${i}`]}><div className="pill"><span className="pre">+91</span><input id={`pp${i}`} type="tel" inputMode="numeric" maxLength={10} value={p.phone} onChange={e=>edit(i,'phone',e.target.value)} aria-invalid={!!f.errs[`pp${i}`]}/></div></Fw>

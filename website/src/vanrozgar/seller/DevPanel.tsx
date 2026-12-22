@@ -1,12 +1,15 @@
 import {useState} from 'react';
 import {sellerApi} from './api';
-import {DEV_TOOLS} from './config';
+import {setSkewMs,skewMs,DAY,H} from '../clock';
 
-/* Development only. There is no admin page in the website yet, so this moves the mock
-   statuses that the admin would normally change. It is removed from production builds
-   by the DEV_TOOLS check, which Vite turns into `false` when it builds for production. */
+/* Development only. It is removed from production builds by the `import.meta.env.DEV`
+   check below, which Vite turns into `false` when it builds for production.
+
+   Approving sellers, products and orders is no longer here: the admin pages at #/admin do all
+   of that now, and doing it there writes the activity log. What is left is moving the clock,
+   which no page can do, and clearing the test data. */
 export default function DevPanel(){
-  if(!DEV_TOOLS)return null;
+  if(import.meta.env.DEV!==true)return null;
   return <Panel/>;
 }
 
@@ -14,36 +17,38 @@ function Panel(){
   const [open,setOpen]=useState(false),[n,setN]=useState(0);
   const after=()=>{setN(x=>x+1);dispatchEvent(new HashChangeEvent('hashchange'))};
   const db=(()=>{try{return JSON.parse(localStorage.getItem('vr-seller-mock-v1')||'{}')}catch{return {}}})();
-  const products:any[]=db.products||[],orders:any[]=db.orders||[];
+  const products:any[]=db.products||[];
+  const hours=Math.round(skewMs()/H);
 
-  if(!open)return <div className="sl-dev"><button type="button" className="b2" onClick={()=>setOpen(true)}>Dev panel</button></div>;
+  if(!open)return <div className="sl-dev">
+    <button type="button" className="b2" onClick={()=>setOpen(true)}>Dev panel</button></div>;
+
   return <div className="sl-dev"><div className="p" key={n}>
     <div className="row" style={{justifyContent:'space-between'}}><span className="t">Dev panel</span>
       <button type="button" style={{width:'auto',padding:'0 10px'}} onClick={()=>setOpen(false)}>Close</button></div>
-    <div className="sl-help">Stands in for the admin, which does not exist yet. Development builds only.</div>
+    <div className="sl-help">Development builds only. Approvals are done on the admin pages.</div>
 
-    <label htmlFor="dv-s">Seller status</label>
-    <select id="dv-s" value={db.seller?.status||''} onChange={e=>{
-      sellerApi.dev.setSellerStatus(e.target.value as any,e.target.value==='rejected'?'The live photo did not match the other photos.':undefined);after()}}>
-      <option value="">No seller yet</option><option value="waiting">waiting</option>
-      <option value="approved">approved</option><option value="rejected">rejected</option></select>
+    <label htmlFor="dv-t">Move time forward ({hours===0?'real time':hours+' h so far'})</label>
+    <select id="dv-t" defaultValue="" onChange={e=>{if(!e.target.value)return;
+      setSkewMs(skewMs()+Number(e.target.value));after()}}>
+      <option value="">Choose</option>
+      <option value={1*H}>+1 hour</option>
+      <option value={13*H}>+13 hours (seller counts as silent)</option>
+      <option value={25*H}>+25 hours (past the 24-hour answer)</option>
+      <option value={49*H}>+49 hours (past the 48-hour cancel and damage window)</option>
+      <option value={4*DAY}>+4 days (past the 3 packing days)</option>
+      <option value={8*DAY}>+8 days (past the 7 return days, money can be released)</option></select>
+    <button type="button" onClick={()=>{setSkewMs(0);after()}}>Back to the real time</button>
 
-    {products.length>0&&<><label htmlFor="dv-p">Product status</label>
-      <select id="dv-p" defaultValue="" onChange={e=>{const [id,st]=e.target.value.split('|');
-        sellerApi.dev.setProductStatus(id,st as any,st==='rejected'?'The photos do not show the same product.':undefined);after()}}>
-        <option value="">Choose</option>
-        {products.map(p=>['waiting','approved','rejected','sold_out'].map(st=>
-          <option key={p.id+st} value={p.id+'|'+st}>{p.name||p.id} &rarr; {st}</option>))}</select></>}
+    {products.length>0&&<button type="button" onClick={()=>{sellerApi.dev.newOrder();after()}}>
+      Send a test order to the seller</button>}
 
-    {orders.length>0&&<><label htmlFor="dv-o">Order status</label>
-      <select id="dv-o" defaultValue="" onChange={e=>{const [id,st]=e.target.value.split('|');
-        sellerApi.dev.setOrderStatus(id,st as any);after()}}>
-        <option value="">Choose</option>
-        {orders.map(o=>['picked_up','on_the_way','delivered','completed'].map(st=>
-          <option key={o.id+st} value={o.id+'|'+st}>{o.id} &rarr; {st}</option>))}</select></>}
+    <a className="b2" href="#/admin" style={{display:'block',textAlign:'center',textDecoration:'none',
+      padding:'7px 0',borderRadius:8,marginTop:6}}>Open the admin pages</a>
 
-    <button type="button" onClick={()=>{sellerApi.dev.newOrder();after()}}>Send a test order</button>
-    <button type="button" onClick={()=>{sellerApi.dev.newReturn();after()}}>Send a test return</button>
-    <button type="button" onClick={()=>{if(confirm('Clear the mock seller, products and orders?')){sellerApi.dev.reset();location.hash='#/sell';location.reload()}}}>Clear all mock data</button>
+    <button type="button" onClick={()=>{
+      if(confirm('Clear the mock seller, buyer, admin, products and orders?')){
+        sellerApi.dev.reset();setSkewMs(0);location.hash='#/';location.reload()}
+    }}>Clear all mock data</button>
   </div></div>;
 }

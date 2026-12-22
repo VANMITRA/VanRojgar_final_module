@@ -1,27 +1,77 @@
-/* The mock layer. Only seller/api.ts may import this file.
-   When the real backend is ready set VITE_SELLER_API and nothing here is used. */
+/* The mock layer. Only the three service files (seller/api.ts, buyer/api.ts, admin/api.ts)
+   may import this file. When the real backend is ready set VITE_SELLER_API and nothing here is used. */
 import type {Seller,Product,Order,ReturnRequest,Ticket,Variant} from './types';
-import {buyerPriceOf,commissionOn,PACK_DAYS,ANSWER_HOURS,BUYER_CANCEL_HOURS} from './config';
+import {PACK_DAYS,ANSWER_HOURS,BUYER_CANCEL_HOURS,COMMISSION_PERCENT} from './config';
+import type {Address,BuyerProfile,CartItem,ProductReport,Review} from '../buyer/types';
+import type {AdminUser,Activity,PrivateView,CommunityPage,Settings,PayoutRecord,CourierClaim,Notice,Warning} from '../admin/types';
+import {nowIso,plusIso} from '../clock';
 
 const KEY='vr-seller-mock-v1';
-const now=()=>new Date().toISOString();
-const plus=(ms:number)=>new Date(Date.now()+ms).toISOString();
+const now=nowIso;
+const plus=plusIso;
 const H=3600e3,D=24*H;
 
-export type DB={seller:Seller|null,products:Product[],orders:Order[],returns:ReturnRequest[],tickets:Ticket[],seq:number};
-const EMPTY:DB={seller:null,products:[],orders:[],returns:[],tickets:[],seq:1};
+/* One store for all three sides: a product the admin approves shows in the shop at once, and a
+   buyer's order lands in that seller's Orders page and in the admin's order list. */
+export type DB={
+  /* sellers */
+  sellers:Seller[],
+  /* the seller signed in on this browser */
+  sellerId:string|null,
+  products:Product[],orders:Order[],returns:ReturnRequest[],tickets:Ticket[],seq:number,
+  /* buyer */
+  buyer:BuyerProfile|null,addresses:Address[],cart:CartItem[],wish:string[],reviews:Review[],buyerTickets:Ticket[],productReports:ProductReport[],
+  /* admin */
+  admins:AdminUser[],adminId:string|null,
+  activity:Activity[],views:PrivateView[],warnings:Warning[],
+  communities:CommunityPage[],payouts:PayoutRecord[],claims:CourierClaim[],notices:Notice[],
+  settings:Settings,
+};
+
+export const DEFAULT_SETTINGS:Settings={
+  commissionPercent:COMMISSION_PERCENT,
+  categories:[],
+  updatedAt:'',
+};
+
+const EMPTY:DB={
+  sellers:[],sellerId:null,products:[],orders:[],returns:[],tickets:[],seq:1,
+  buyer:null,addresses:[],cart:[],wish:[],reviews:[],buyerTickets:[],productReports:[],
+  admins:[],adminId:null,activity:[],views:[],warnings:[],
+  communities:[],payouts:[],claims:[],notices:[],settings:DEFAULT_SETTINGS,
+};
 
 /* Bank account numbers, IFSC and PAN are never written here: only the last 4 digits. */
 export function load():DB{
-  try{const r=localStorage.getItem(KEY);if(r)return {...EMPTY,...JSON.parse(r)}}catch{}
+  try{
+    const r=localStorage.getItem(KEY);
+    if(r){
+      const saved=JSON.parse(r);
+      /* An older browser kept one seller under `seller`. Move it into the list. */
+      if(saved.seller&&!saved.sellers){saved.sellers=[saved.seller];saved.sellerId=saved.seller.id}
+      delete saved.seller;
+      return {...EMPTY,...saved,settings:{...DEFAULT_SETTINGS,...(saved.settings||{})}};
+    }
+  }catch{}
   return {...EMPTY};
 }
 export function save(db:DB){
-  try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){throw new Error('no-room')}
+  try{localStorage.setItem(KEY,JSON.stringify(db))}catch{throw new Error('no-room')}
 }
 export function reset(){try{localStorage.removeItem(KEY)}catch{}}
 
 export const nextId=(db:DB,p:string)=>`${p}-${String(db.seq++).padStart(4,'0')}`;
+
+/* The seller signed in on this browser, and the one list every side reads. */
+export const meSeller=(d:DB):Seller|null=>d.sellers.find(s=>s.id===d.sellerId)||null;
+export const sellerById=(d:DB,id?:string):Seller|undefined=>d.sellers.find(s=>s.id===id);
+export function putSeller(d:DB,s:Seller):Seller{
+  const i=d.sellers.findIndex(x=>x.id===s.id);
+  if(i<0)d.sellers.push(s);else d.sellers[i]=s;
+  return s;
+}
+/* The name a buyer is allowed to see. Never the phone, address, bank or PAN. */
+export const publicSellerName=(s?:Seller)=>s?(s.businessName||s.fullName):'VanRozgar';
 
 export const COMMUNITY_LIST=['Gond','Bhil','Santhal','Warli','Madhubani','Pattachitra','Dhokra','Bastar','Toda','Kutchi','Banjara','Other'];
 
@@ -51,7 +101,15 @@ export function emptyProduct(sellerId:string,id:string):Product{
     stockType:'ready',variants:[{id:'v1',stock:1}],weightGrams:0,createdAt:now(),updatedAt:now()};
 }
 
+/* The rate lives in Settings, so the whole site reads it from one place.
+   Changing it touches new and re-approved prices only: an order keeps the totals it was placed with. */
+export const ratePercent=():number=>{
+  try{const r=Number(load().settings.commissionPercent);return r>=0&&r<=100?r:COMMISSION_PERCENT}catch{return COMMISSION_PERCENT}
+};
+export const commissionAt=(amount:number,rate=ratePercent())=>Math.round((Number(amount)||0)*rate/100);
+export const buyerPriceAt=(amount:number,rate=ratePercent())=>(Number(amount)||0)+commissionAt(amount,rate);
+
 export function priceProduct<T extends {sellerAmount:number}>(p:T){
   const a=Math.max(0,Math.round(Number(p.sellerAmount)||0));
-  return {...p,sellerAmount:a,commission:commissionOn(a),buyerPrice:buyerPriceOf(a)};
+  return {...p,sellerAmount:a,commission:commissionAt(a),buyerPrice:buyerPriceAt(a)};
 }

@@ -12,7 +12,7 @@ export default function Status(){
   return <div className="sl sl-wide"><div className="sl-main">
     <div className="sl-head"><h2>Your approval status</h2><Chip s={s.status}/></div>
     <div className="sl-card" style={{textAlign:'center'}}>
-      <i className={`ti ti-${OK?'circle-check':NO?'circle-x':'clock'}`} style={{fontSize:40,color:OK?'var(--g)':NO?'#B23A14':'var(--or)'}}></i>
+      <i className={`ti ti-${OK?'circle-check':NO?'circle-x':'clock'}`} style={{fontSize:40,color:OK?'var(--g)':NO?'var(--danger)':'var(--or)'}}></i>
       <h3 style={{margin:'8px 0'}}>{OK?'You are approved':NO?'Your registration was not approved':'We are checking your details'}</h3>
       <p className="sub">{OK?'You can add your products now.'
         :NO?(s.rejectReason||'The team could not approve your details.')

@@ -1,0 +1,107 @@
+/* The one place every colour, font, space, corner and shadow is decided.
+   Nothing anywhere else should carry a raw colour: change it here and the whole site follows. */
+
+.vr{
+  /* ---------- colour, light ---------- */
+  --bg:#F8F4EC;          /* the page */
+  --card:#FFFDF9;        /* cards and panels */
+  --beige:#EDE4D6;       /* soft beige: bands, circles, quiet fills */
+  --green:#20382B;       /* dark green: buttons and banners */
+  --green-soft:#2C4B39;  /* the same green, lifted, for hover */
+  --gold:#B79A63;        /* small accents only, never a large area */
+  --gold-soft:#E7DCC4;   /* gold at low strength, for thin lines */
+  --ink:#1E2420;         /* main text */
+  --ink-2:#5F645F;       /* secondary text */
+  --line:#E3DACA;        /* ordinary borders */
+  --line-2:#D6CAB4;      /* a stronger border, for inputs */
+  --on-green:#F8F4EC;    /* text on the dark green */
+  --danger:#8A2A12;
+  --danger-bg:#FAE7E0;
+  --ok:#2C5F3A;
+  --ok-bg:#E2EFE3;
+  --warn:#7A5A10;
+  --warn-bg:#F6EBD2;
+  --shadow-ink:28 36 32;  /* the shadow colour, as r g b */
+
+  /* ---------- type ---------- */
+  /* Playfair Display for English headings, Noto Serif Devanagari for Hindi and Marathi
+     headings, Poppins for everything else in every language. */
+  --f-head:"Playfair Display","Noto Serif Devanagari",Georgia,serif;
+  --f-body:"Poppins","Noto Serif Devanagari",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --t-xs:12px; --t-sm:13px; --t-md:15px; --t-lg:17px;
+  --t-h3:clamp(19px,1.5vw,23px);
+  --t-h2:clamp(23px,2.2vw,31px);
+  --t-h1:clamp(31px,4vw,52px);
+  --lh-head:1.18;
+  --lh-body:1.62;
+
+  /* ---------- space ---------- */
+  --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:24px; --s6:32px; --s7:48px; --s8:72px;
+  --gut:clamp(18px,4vw,64px);      /* the page's side margin */
+  --sec:clamp(44px,6vw,88px);      /* the air between sections */
+  --page:1440px;                   /* the widest the content goes */
+
+  /* ---------- corners ---------- */
+  --r-sm:10px; --r-md:16px; --r-lg:20px; --r-pill:999px;
+
+  /* ---------- shadows: very soft, never heavy ---------- */
+  --sh-1:0 1px 2px rgb(var(--shadow-ink)/.04), 0 1px 10px rgb(var(--shadow-ink)/.03);
+  --sh-2:0 2px 6px rgb(var(--shadow-ink)/.05), 0 10px 28px rgb(var(--shadow-ink)/.06);
+  --sh-3:0 6px 16px rgb(var(--shadow-ink)/.07), 0 20px 48px rgb(var(--shadow-ink)/.08);
+
+  --ease:cubic-bezier(.22,.61,.36,1);
+}
+
+/* Dark mode, built on its own, not an inverted copy: a warm near-black green with the
+   same cream for text, so the site still feels like paper rather than a switched-off screen. */
+.vr[data-theme=dark]{
+  --bg:#141916;
+  --card:#1C2520;
+  --beige:#27312B;
+  --green:#DCE8DF;        /* on a dark page the strong colour is the light one */
+  --green-soft:#EDF3EE;
+  --gold:#C9AE7B;
+  --gold-soft:#3A4038;
+  --ink:#ECEFEA;
+  --ink-2:#A7AFA8;
+  --line:#2E3832;
+  --line-2:#3B4740;
+  --on-green:#141916;     /* so a green button stays readable when green is light */
+  --danger:#F0A892;
+  --danger-bg:#3A221B;
+  --ok:#9BD9A4;
+  --ok-bg:#1E3324;
+  --warn:#EBC87E;
+  --warn-bg:#352C14;
+  --shadow-ink:0 0 0;
+  --sh-1:0 1px 2px rgb(var(--shadow-ink)/.3);
+  --sh-2:0 2px 6px rgb(var(--shadow-ink)/.35), 0 10px 28px rgb(var(--shadow-ink)/.3);
+  --sh-3:0 6px 16px rgb(var(--shadow-ink)/.4), 0 20px 48px rgb(var(--shadow-ink)/.35);
+}
+
+/* The old names the rest of the site still uses, pointed at the new ones.
+   They are kept so one change of palette reaches every page, old and new alike. */
+.vr{
+  --band:var(--beige);
+  --panel:var(--beige);
+  --chip:var(--beige);
+  --surf:var(--card);
+  --inp:var(--card);
+  --g:var(--green);
+  --gp:var(--green-soft);
+  --bt:var(--on-green);
+  --h:var(--ink);
+  --body:var(--ink);
+  --mut:var(--ink-2);
+  --bd:var(--line);
+  --ibd:var(--line-2);
+  --brn:var(--ink);
+  --brl:var(--line-2);
+  --or:var(--green);       /* links and prices: the green, not an orange */
+  --ac:var(--gold);
+  --tint:var(--beige);
+  --tag:var(--ink-2);
+  --err:var(--danger);
+  --rcb:var(--card);
+  --ov:rgb(var(--shadow-ink)/.42);
+}

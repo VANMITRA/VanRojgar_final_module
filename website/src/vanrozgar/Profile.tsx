@@ -4,6 +4,7 @@ import type {Seller as SellerRec} from './seller/types';
 import {useApp} from './store';
 import {Foot,RN,prod} from './helpers';
 import {StatusChip,useNeedLogin} from './requests/common';
+import {useCartCount,useWish} from './buyer/ui';
 import './sell/sell.css';
 import {LANGS} from './lang';
 import {phoneOk,emailOk,PHONE_MSG} from './auth/fields';
@@ -58,7 +59,7 @@ function SellCard(){
 const Row=({k,children}:{k:string,children:ReactNode})=><div className="pf-row"><span>{k}</span><b>{children}</b></div>;
 
 export default function Profile(){
-  const a=useApp(),out=useNeedLogin();
+  const a=useApp(),out=useNeedLogin();const wish=useWish(),cartN=useCartCount();
   const [edit,setEdit]=useState(false),[d,setD]=useState({name:'',phone:'',email:'',place:''}),[er,setEr]=useState<Record<string,string>>({});
   if(out)return null;
   const start=()=>{setD({name:a.user.name||'',phone:a.user.phone||'',email:a.user.email||'',place:a.user.place||''});setEr({});setEdit(true)};
@@ -105,9 +106,9 @@ export default function Profile(){
       </div>
       <div className="pf-card">
         <h3>Quick access</h3>
-        <a className="pf-tile" href="#/wishlist"><i className="ti ti-heart"></i><span>Wishlist</span><b>{a.wish.length}</b></a>
+        <a className="pf-tile" href="#/wishlist"><i className="ti ti-heart"></i><span>Wishlist</span><b>{wish.slugs.length}</b></a>
         <a className="pf-tile" href="#/my-requests"><i className="ti ti-package"></i><span>My requests</span><b>{a.reqs.length}</b></a>
-        <a className="pf-tile" href="#/cart"><i className="ti ti-shopping-cart"></i><span>Cart</span><b>{a.cart.reduce((s,x)=>s+x.n,0)}</b></a>
+        <a className="pf-tile" href="#/cart"><i className="ti ti-shopping-cart"></i><span>Cart</span><b>{cartN}</b></a>
       </div>
       <SellCard/>
       <div className="pf-card pf-wide">

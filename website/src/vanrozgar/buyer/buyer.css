@@ -1,0 +1,47 @@
+/* Buyer pages. Uses the site's own variables, so dark mode needs no extra work. */
+/* The round Need help? button is styled in home.css, with the rest of the shared pieces. */
+@media print{.by-help{display:none}}
+
+.by-filters{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+  border:1px solid var(--bd);border-radius:12px;background:var(--cd);padding:12px;margin-bottom:12px}
+.by-filters label{display:block;font-size:12.5px;font-weight:650;margin-bottom:4px;color:var(--mut)}
+.by-filters select,.by-filters input{width:100%;min-height:40px;padding:8px 10px;font:inherit;font-size:14px;
+  color:var(--tx);background:var(--bg);border:1px solid var(--bd);border-radius:8px}
+.by-chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+
+.by-two{display:grid;gap:18px;grid-template-columns:1fr 340px;align-items:start}
+@media(max-width:900px){.by-two{grid-template-columns:1fr}}
+.by-box{border:1px solid var(--bd);border-radius:12px;background:var(--cd);padding:14px;margin-bottom:12px}
+.by-box h3{font-size:16px;margin:0 0 8px}
+.by-sticky{position:sticky;top:12px}
+
+.by-track{display:grid;gap:0;margin:8px 0}
+.by-track div{display:flex;gap:10px;align-items:flex-start;padding:7px 0;font-size:14px}
+.by-track i{width:20px;text-align:center;color:var(--bd)}
+.by-track .on i{color:var(--g)}
+.by-track .on b{font-weight:650}
+.by-track span{color:var(--mut);font-size:12.5px}
+
+.by-opt{display:flex;gap:10px;align-items:center;border:1px solid var(--bd);border-radius:10px;
+  padding:11px 12px;cursor:pointer;margin-bottom:8px;background:var(--bg)}
+.by-opt.on{border-color:var(--or);background:var(--tint)}
+.by-opt input{width:18px;height:18px}
+
+.by-rev{border-top:1px solid var(--bd);padding:10px 0}
+.by-rev img{width:64px;height:64px;border-radius:8px;object-fit:cover;margin-right:6px}
+
+.by-group{margin:18px 0}
+.by-group h3{font-size:17px;margin:0 0 4px}
+.by-note{font-size:13px;color:var(--mut);margin-bottom:8px}
+
+.by-cam{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;
+  border:0;background:transparent;color:var(--mut);cursor:pointer;font-size:18px}
+.by-cam:hover{background:var(--tint);color:var(--or)}
+
+.by-draft{border:1px dashed var(--or);border-radius:10px;padding:10px 12px;font-size:13px;
+  color:var(--mut);background:var(--tint);margin-bottom:14px}
+
+/* The strip that shows by itself when the connection drops. */
+.vr .by-offline{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--warn-bg);
+  color:var(--warn);border-top:1px solid var(--line);padding:10px var(--s4);text-align:center;
+  font-size:var(--t-sm);display:flex;align-items:center;justify-content:center;gap:var(--s2)}

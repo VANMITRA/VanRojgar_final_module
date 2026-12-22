@@ -3,6 +3,8 @@ import {useApp} from '../store';
 import Shell from './Shell';
 import {Done,PHONE_MSG,phoneOk,toHome} from './fields';
 import {roleForPhone,sendOtp,verifyOtp} from './auth';
+import {buyerApi} from '../buyer/api';
+import {runPending,takePending} from '../buyer/ui';
 
 export default function Login(){
   const a=useApp();
@@ -21,7 +23,13 @@ export default function Login(){
     if(c.length<6){setErr('Enter all 6 digits.');box.current[d.findIndex(x=>!x)]?.focus();return}
     setBusy(true);const ok=await verifyOtp(phone,c);
     if(!ok){setBusy(false);setErr('That code is not right. Check the SMS and try again.');box.current[0]?.focus();return}
-    a.setRole(await roleForPhone(phone));a.setUser({phone});a.setMenu(false);setBusy(false);setStep('done');
+    a.setRole(await roleForPhone(phone));a.setUser({phone});a.setMenu(false);
+    /* The buyer account, and whatever they clicked before we asked them to log in. */
+    try{await buyerApi.verifyOtp(phone,c)}catch{}
+    const pend=takePending();await runPending(pend);
+    setBusy(false);
+    if(pend){a.toast(pend.kind==='cart'?'Added to your cart.':'Saved to your wishlist.');location.hash=pend.back;return}
+    setStep('done');
   };
   const digit=(i:number,x:string)=>{
     const v=x.replace(/\D/g,'').slice(-1);setErr('');setD(p=>p.map((q,j)=>j===i?v:q));
@@ -32,7 +40,8 @@ export default function Login(){
     e.preventDefault();setD([0,1,2,3,4,5].map(i=>t[i]||''));
   };
 
-  if(step==='done')return <Done title="Welcome to VanRozgar" text="You are logged in."><button type="button" className="btn" onClick={toHome}>Go to Home</button></Done>;
+  if(step==='done')return <Done title="Welcome to VanRozgar" text="You are logged in."><button type="button" className="btn" onClick={toHome}>Go to Home</button>
+    <button type="button" className="btn" style={{marginTop:8}} onClick={()=>{location.hash='#/resources'}}>Start shopping</button></Done>;
   return <Shell login>
     {step==='phone'?<>
       <h3>Login</h3>

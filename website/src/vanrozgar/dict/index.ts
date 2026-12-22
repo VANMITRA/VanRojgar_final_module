@@ -9,10 +9,11 @@ import modals from './modals';
 import details from './details';
 import sell from './sell';
 import seller from './seller';
+import admin from './admin';
 
 /* One row per string: [English, Hindi, Marathi]. Numbers are written as {n}; {w} is a slot that is translated on its own. */
 export type Row=[string,string,string];
-const ALL:Row[]=[...ui,...home,...places,...plants,...forms,...requests,...modals,...details,...sell,...seller];
+const ALL:Row[]=[...ui,...home,...places,...plants,...forms,...requests,...modals,...details,...sell,...seller,...admin];
 
 const NUM=/\d[\d,]*(?:\.\d+)?/g;
 const TOK=/(\{w\}|\{n\})/;

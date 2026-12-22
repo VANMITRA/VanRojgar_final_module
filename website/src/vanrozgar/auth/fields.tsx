@@ -95,6 +95,6 @@ export const Head=({title,sub,back}:{title:string,sub?:string,back?:string|(()=>
 export const Submit=({busy,label,onClick}:{busy:boolean,label:string,onClick:()=>void})=>
   <button type="button" className="btn" disabled={busy} onClick={onClick}>{busy?'Sending...':label}</button>;
 export function Done({title,chip,text,children}:{title:string,chip?:string,text:string,children?:ReactNode}){
-  return <Shell><div className="ok"><i className="ti ti-check"></i></div><h3>{title}</h3>{chip&&<span className="chip2">{chip}</span>}<div style={{color:'#C7D3B6',margin:'10px 0'}}>{text}</div>{children}</Shell>;
+  return <Shell><div className="ok"><i className="ti ti-check"></i></div><h3>{title}</h3>{chip&&<span className="chip2">{chip}</span>}<div style={{color:'var(--on-2)',margin:'10px 0'}}>{text}</div>{children}</Shell>;
 }
 export const toHome=()=>{location.hash='#/'};

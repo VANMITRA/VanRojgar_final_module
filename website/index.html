@@ -15,7 +15,7 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.47.0/tabler-icons.min.css" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..700;1,400..600&family=Poppins:wght@300;400;500;600&family=Noto+Serif+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet" />
     <script>
       (function() {
         try {
@@ -29,7 +29,10 @@
       })();
     </script>
   </head>
-  <body class="bg-[#F4F7F5] dark:bg-[#10261B] text-[#13202B] dark:text-[#F4F7F5] antialiased transition-colors duration-200">
+  <body class="antialiased">
+    <!-- The page colour before React paints, so there is no white flash. It is the same value
+         as --bg in src/vanrozgar/theme.css, which is where the palette actually lives. -->
+    <style>html,body{margin:0;background:#F8F4EC}html.dark,html.dark body{background:#141916}</style>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

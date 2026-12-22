@@ -1,31 +1,50 @@
-.vr{--bg:#F7F2E8;--band:#EFE6D2;--card:#F1F5E4;--panel:#E4EDCB;--chip:#DDE8C6;--surf:#FBF8F1;--inp:#FFFDF8;--g:#4E7A3A;--gp:#3F6B3A;--bt:#fff;--h:#2F4A2A;--brn:#5A3B22;--brl:#B79A78;--or:#A4551A;--ac:#E8873A;--tint:#FBE3CB;--tag:#8A4A12;--body:#3F4A36;--mut:#7B6A55;--bd:#E2D6BE;--ibd:#D9CDB3;--err:#A32D2D;--ov:rgba(70,50,30,.45)}
-.vr[data-theme=dark]{--bg:#1C2619;--band:#263323;--card:#2E3E2B;--chip:#3A5233;--surf:#263323;--inp:#1F2B1C;--g:#8DB85A;--gp:#9CC76B;--bt:#1C2619;--h:#F4F7EA;--brn:#D8B48A;--brl:#8A7456;--or:#F0A15A;--ac:#F0A15A;--tint:#3D2E1E;--tag:#F0A15A;--body:#E9EFDC;--mut:#A9B49A;--bd:#3C4E38;--ibd:#3C4E38;--err:#F08A8A;--ov:rgba(0,0,0,.6)}
+/* Every colour, font, space, corner and shadow comes from theme.css. */
+@import './theme.css';
+@import './home.css';
+
 .vr *{box-sizing:border-box}
-.vr{margin:0;background:var(--bg);color:var(--body);font:14px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh}
+.vr{margin:0;background:var(--bg);color:var(--ink);
+  font:var(--t-md)/var(--lh-body) var(--f-body);font-weight:400;min-height:100vh;
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+/* Headings are the serif. They are never set in full capitals: capitals are kept for
+   very small labels only, where .eyebrow and .cap do the work. */
+.vr h1,.vr h2,.vr h3,.vr h4{font-family:var(--f-head);font-weight:500;color:var(--ink);
+  line-height:var(--lh-head);letter-spacing:-.01em;text-transform:none}
+.vr h1{font-size:var(--t-h1);margin:0 0 var(--s3)}
+.vr h2{font-size:var(--t-h2);margin:0 0 var(--s2)}
+.vr h3{font-size:var(--t-h3);margin:0 0 var(--s2)}
+/* A heading can carry a second half in green italic, as on the hero. */
+.vr .em{font-style:italic;color:var(--green)}
+.vr[data-theme=dark] .em{color:var(--gold)}
+/* The only places capitals are allowed. */
+.vr .eyebrow,.vr .cap{font-family:var(--f-body);font-size:var(--t-xs);font-weight:500;
+  letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2)}
+.vr :focus-visible{outline:2px solid var(--gold);outline-offset:2px;border-radius:var(--r-sm)}
 .vr a{color:inherit}
 .vr button,.vr input,.vr select,.vr textarea{font:inherit;color:inherit}
-.vr{--gut:clamp(16px,2vw,32px)}
-.vr .wrap{max-width:none;margin:0;padding:0 var(--gut)}
-.vr header{background:var(--bg);position:sticky;top:0;z-index:40;border-bottom:1px solid var(--bd)}
-.vr .top{display:flex;align-items:center;gap:14px;padding:12px 0;position:relative}
-.vr .logo{display:flex;align-items:center;gap:6px;font-size:20px;font-weight:500;color:var(--h);cursor:pointer;white-space:nowrap}
-.vr .logo i{font-size:26px;color:var(--g)}
-.vr .search{flex:1;display:flex;align-items:center;gap:8px;background:var(--inp);border:1px solid var(--ibd);border-radius:22px;padding:0 14px;height:38px}
+.vr .wrap{max-width:var(--page);margin:0 auto;padding:0 var(--gut)}
+/* How the header is put together. How it looks is in home.css. */
+.vr header{position:sticky;top:0;z-index:40}
+.vr .top{display:flex;align-items:center;position:relative}
+.vr .logo{display:flex;align-items:center;gap:6px;cursor:pointer;white-space:nowrap}
+.vr .search{flex:1;display:flex;align-items:center;min-width:0}
 .vr .search input{border:0;background:transparent;flex:1;min-width:0;outline:0}
-.vr nav{display:flex;justify-content:center;gap:26px;overflow-x:auto;white-space:nowrap}
-.vr nav a{text-decoration:none;padding:8px 0;border-bottom:2px solid transparent;font-size:13.5px;cursor:pointer}
-.vr nav a.on{color:var(--or);border-bottom-color:var(--ac);font-weight:500}
-.vr button{cursor:pointer;border-radius:8px;height:36px;padding:0 14px;display:inline-flex;align-items:center;gap:6px;background:transparent;border:0}
-.vr .b1{background:var(--g);color:var(--bt)}
-.vr .b1:hover{background:var(--gp)}
-.vr .b2{border:1px solid var(--brl);color:var(--brn)}
-.vr .b2:hover{background:var(--band)}
-.vr .ib{width:36px;padding:0;justify-content:center;border:1px solid var(--ibd);border-radius:50%}
+.vr nav{display:flex;overflow-x:auto;white-space:nowrap}
+.vr nav a{text-decoration:none;cursor:pointer}
+.vr button{cursor:pointer;font-family:var(--f-body);border-radius:var(--r-pill);height:44px;
+  padding:0 var(--s5);display:inline-flex;align-items:center;justify-content:center;gap:var(--s2);
+  background:transparent;border:0;font-size:var(--t-sm);font-weight:500;letter-spacing:.01em;
+  transition:background .2s var(--ease),border-color .2s var(--ease),color .2s var(--ease),transform .2s var(--ease)}
+.vr .b1{background:var(--green);color:var(--on-green);box-shadow:var(--sh-1)}
+.vr .b1:hover{background:var(--green-soft)}
+.vr .b2{border:1px solid var(--line-2);color:var(--ink);background:var(--card)}
+.vr .b2:hover{background:var(--beige);border-color:var(--gold)}
+.vr .ib{width:42px;height:42px;padding:0;justify-content:center;border:1px solid var(--line);
+  background:var(--card);border-radius:50%}
+.vr .ib:hover{border-color:var(--gold)}
 .vr .band{background:var(--band);padding:26px 0}
-.vr .eyebrow{font-size:12px;letter-spacing:.06em;color:var(--mut);margin-bottom:6px}
-.vr h1{font-size:30px;line-height:1.2;font-weight:500;color:var(--h);margin:0 0 8px}
-.vr h2{font-size:18px;font-weight:500;color:var(--h);margin:0 0 2px}
-.vr .sub{color:var(--mut);font-size:12.5px;margin-bottom:12px}
+.vr .eyebrow{margin-bottom:var(--s2);display:block}
+.vr .sub{color:var(--ink-2);font-size:var(--t-sm);margin-bottom:var(--s3);max-width:62ch}
 .vr .hero{display:flex;gap:24px;align-items:center;flex-wrap:wrap}
 .vr .hero>div:first-child{flex:1.3;min-width:280px}
 .vr .hero>div:last-child{flex:1;min-width:240px}
@@ -43,7 +62,7 @@
 .vr .circ img{width:100%;height:100%;object-fit:cover;transform:scale(1.25)}
 .vr .circ svg{width:100%}
 .vr .cd{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:8px;cursor:pointer;min-width:0}
-.vr .im{position:relative;background:#E4EDCB;border-radius:10px;overflow:hidden;margin-bottom:8px;aspect-ratio:1}
+.vr .im{position:relative;background:var(--beige);border-radius:10px;overflow:hidden;margin-bottom:8px;aspect-ratio:1}
 .vr .im img,.vr .im svg{width:100%;height:100%;display:block;object-fit:cover}
 .vr .ob{position:absolute;right:6px;bottom:6px;width:30px;height:30px;padding:0;border-radius:50%;background:var(--g);color:var(--bt);justify-content:center;font-size:16px}
 .vr .nm{font-weight:500;color:var(--h)}
@@ -69,7 +88,7 @@
 .vr .ok{background:var(--chip);color:var(--h)}
 .vr .warn{background:var(--tint);color:var(--tag)}
 .vr .gc{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;cursor:pointer;display:flex;flex-direction:column;gap:8px}
-.vr .mini{width:38px;background:#E4EDCB;border-radius:8px;overflow:hidden;aspect-ratio:1}
+.vr .mini{width:38px;background:var(--beige);border-radius:8px;overflow:hidden;aspect-ratio:1}
 .vr .mini img,.vr .mini svg{width:100%;height:100%;object-fit:cover;display:block}
 .vr .bar{display:flex;align-items:center;gap:8px;margin-bottom:6px}
 .vr .bar>div:first-child{flex:0 0 120px;font-size:13px}
@@ -80,17 +99,15 @@
 .vr .md{background:var(--surf);border:1px solid var(--bd);border-radius:16px;width:100%;max-width:460px;max-height:90vh;overflow:auto;padding:18px;position:relative}
 .vr .x{position:absolute;right:8px;top:8px;width:32px;height:32px;padding:0;justify-content:center;font-size:18px}
 .vr label{display:block;font-size:12.5px;color:var(--mut);margin:10px 0 3px}
-.vr input,.vr select,.vr textarea{width:100%;background:var(--inp);border:1px solid var(--ibd);border-radius:8px;padding:8px 10px}
+.vr input,.vr select,.vr textarea{width:100%;background:var(--card);border:1px solid var(--line-2);
+  border-radius:var(--r-sm);padding:10px 12px;font-family:var(--f-body)}
 .vr .err{color:var(--err);font-size:13px;min-height:20px;margin-top:8px}
 .vr #ts{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--g);color:var(--bt);padding:8px 16px;border-radius:10px;font-size:13px;z-index:60;display:none}
 .vr .menu{position:absolute;right:0;top:44px;width:210px;background:var(--surf);border:1px solid var(--bd);border-radius:12px;padding:6px;z-index:30}
 .vr .menu div{padding:8px;cursor:pointer;border-radius:8px}
 .vr .menu div:hover{background:var(--band)}
 .vr footer{border-top:1px solid var(--bd);margin-top:24px;padding:16px 0;font-size:12.5px;color:var(--mut);display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
-@media(max-width:820px){.vr .circ{grid-template-columns:repeat(3,minmax(0,1fr))}
-.vr h1{font-size:24px}
-
-}
+@media(max-width:820px){.vr .circ{grid-template-columns:repeat(3,minmax(0,1fr))}}
 
 .vr .g4,.vr .g3,.vr .g2,.vr .g5{grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
 .vr p{max-width:70ch}
@@ -115,15 +132,15 @@
 .vr .rc .rf{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:auto}
 .vr .rc .pc{margin:0;font-size:14px}
 .vr .rc .pl{width:32px;height:32px;padding:0;border-radius:50%;background:var(--g);color:var(--bt);justify-content:center;font-size:18px;flex:0 0 32px}
-.vr .rc .wb{position:absolute;right:6px;top:6px;width:28px;height:28px;padding:0;border-radius:50%;background:rgba(255,255,255,.88);color:var(--ac);border:0;justify-content:center;font-size:17px;line-height:1}
-.vr .rc .wb.on{background:#fff}
+.vr .rc .wb{position:absolute;right:6px;top:6px;width:28px;height:28px;padding:0;border-radius:50%;background:var(--card);color:var(--ac);border:0;justify-content:center;font-size:17px;line-height:1}
+.vr .rc .wb.on{background:var(--card)}
 .vr .cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;align-items:start}
 .vr .cb{background:var(--surf);border:1px solid var(--bd);border-radius:16px;padding:12px}
 .vr .cb h3{font-size:16px;color:var(--h);text-align:center;margin:2px 0 10px}
 .vr .g2c{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .vr .md .cats{grid-template-columns:1fr}
 .vr .cartb{position:relative}
-.vr .cartb .cn{position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;border-radius:9px;background:var(--ac);color:#1C2619;font-size:11px;font-weight:600;display:flex;align-items:center;justify-content:center;padding:0 4px}
+.vr .cartb .cn{position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;border-radius:9px;background:var(--ac);color:var(--on-green);font-size:11px;font-weight:600;display:flex;align-items:center;justify-content:center;padding:0 4px}
 .vr .cl{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--bd)}
 .vr .qs{display:flex;align-items:center;gap:6px;font-size:13px;white-space:nowrap}
 .vr .qs button{width:28px;height:28px;padding:0;border-radius:50%;background:var(--chip);color:var(--h);justify-content:center}
@@ -194,14 +211,14 @@
 @media(min-width:1100px){.vr .hs-how{grid-template-columns:repeat(3,minmax(0,1fr))}}
 
 /* Photo banners and promo cards */
-.vr .hb{position:relative;min-height:520px;display:flex;align-items:center;overflow:hidden;background:#1F2A1A;color:#F7F2E8}
+.vr .hb{position:relative;min-height:520px;display:flex;align-items:center;overflow:hidden;background:var(--ink);color:var(--bg)}
 .vr .hb>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:right center}
-.vr .hb::after{content:"";position:absolute;inset:0;background:linear-gradient(to right,rgba(15,25,12,.6),rgba(15,25,12,0) 55%)}
+.vr .hb::after{content:"";position:absolute;inset:0;background:linear-gradient(to right,rgb(var(--shadow-ink)/.62),rgb(var(--shadow-ink)/0) 55%)}
 .vr .hb-in{position:relative;z-index:1;max-width:min(860px,62%);padding:32px var(--gut)}
-.vr .hb-in h1,.vr .hb-in p,.vr .hb-in .eyebrow,.vr .hb-in .lc{color:#F7F2E8}
-.vr .hb-in .row span{color:#F7F2E8}.vr .hb-in .row span i{color:#CDE5A8!important}
-.vr .hb-in .b2{background:rgba(255,255,255,.14);color:#F7F2E8;border-color:rgba(247,242,232,.5)}
-@media(max-width:700px){.vr .hb::after{background:linear-gradient(to right,rgba(15,25,12,.6),rgba(15,25,12,.4))}}
+.vr .hb-in h1,.vr .hb-in p,.vr .hb-in .eyebrow,.vr .hb-in .lc{color:var(--on-green)}
+.vr .hb-in .row span{color:var(--on-green)}.vr .hb-in .row span i{color:var(--gold)!important}
+.vr .hb-in .b2{background:rgb(255 255 255/.14);color:var(--on-green);border-color:rgb(255 255 255/.5)}
+@media(max-width:700px){.vr .hb::after{background:linear-gradient(to right,rgb(var(--shadow-ink)/.64),rgb(var(--shadow-ink)/.44))}}
 .vr .hs-pb{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:stretch;padding:16px}
 .vr .hs-pt{padding:10px 8px;align-self:center}
 .vr .hs-pi{border-radius:14px;overflow:hidden;min-height:200px}

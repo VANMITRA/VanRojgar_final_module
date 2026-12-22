@@ -1,0 +1,244 @@
+/* The home page and the pieces it shares with the rest of the shop:
+   the top strip, the header, the hero, product cards and the banners.
+   Every value comes from theme.css. */
+
+/* ---------- 1. the thin strip above everything ---------- */
+.vr .strip{background:var(--green);color:var(--on-green);font-size:var(--t-xs);letter-spacing:.02em}
+.vr .strip-in{max-width:var(--page);margin:0 auto;padding:9px var(--gut);
+  display:flex;align-items:center;justify-content:center;gap:var(--s6);flex-wrap:wrap}
+.vr .strip span{display:inline-flex;align-items:center;gap:var(--s2);white-space:nowrap}
+.vr .strip i{font-size:15px;color:var(--gold)}
+@media(max-width:760px){
+  /* On a phone the three points take turns instead of wrapping into a block. */
+  .vr .strip-in{gap:var(--s4);justify-content:flex-start;overflow-x:auto;scrollbar-width:none}
+  .vr .strip-in::-webkit-scrollbar{display:none}
+}
+
+/* In dark mode the strong colour is the light one, so a full-width green band would
+   glare. The band becomes the raised surface instead and the text stays cream. */
+.vr[data-theme=dark] .strip{background:var(--beige);color:var(--ink)}
+
+/* ---------- 2. the header ---------- */
+.vr header{background:var(--bg);border-bottom:1px solid var(--line)}
+.vr .top{max-width:var(--page);margin:0 auto;padding:var(--s4) var(--gut);gap:var(--s4)}
+.vr .logo{font-family:var(--f-head);font-size:25px;font-weight:600;letter-spacing:-.015em;color:var(--ink)}
+.vr .search{background:var(--card);border:1px solid var(--line-2);border-radius:var(--r-pill);
+  height:52px;padding:0 var(--s2) 0 var(--s5);gap:var(--s3);max-width:620px;box-shadow:var(--sh-1);
+  transition:border-color .2s var(--ease),box-shadow .2s var(--ease)}
+.vr .search:focus-within{border-color:var(--gold);box-shadow:var(--sh-2)}
+.vr .search>i{color:var(--ink-2);font-size:19px}
+.vr .search input{font-size:var(--t-md)}
+.vr .search input::placeholder{color:var(--ink-2)}
+.vr .by-cam{width:38px;height:38px;padding:0;border-radius:50%;background:var(--beige);
+  color:var(--ink);justify-content:center;font-size:18px;flex:none}
+.vr .by-cam:hover{background:var(--gold);color:var(--on-green)}
+
+.vr .navwrap{border-top:1px solid var(--line)}
+.vr nav{max-width:var(--page);margin:0 auto;padding:0 var(--gut);gap:var(--s6);
+  justify-content:center;scrollbar-width:none}
+.vr nav::-webkit-scrollbar{display:none}
+.vr nav a{font-size:var(--t-sm);font-weight:500;letter-spacing:.01em;color:var(--ink-2);
+  padding:var(--s3) 0;border-bottom:2px solid transparent}
+.vr nav a:hover{color:var(--ink)}
+.vr nav a.on{color:var(--ink);border-bottom-color:var(--gold);font-weight:500}
+@media(max-width:760px){
+  .vr nav{justify-content:flex-start;gap:var(--s5)}
+  .vr .top{gap:var(--s3);flex-wrap:wrap}
+  .vr .search{order:3;flex:1 0 100%;max-width:none;height:46px}
+}
+
+/* ---------- 3. the hero ---------- */
+.vr .hero2{max-width:var(--page);margin:0 auto;padding:var(--sec) var(--gut);
+  display:grid;grid-template-columns:1.02fr .98fr;gap:clamp(24px,5vw,72px);align-items:center}
+.vr .hero2-t h1{margin:0 0 var(--s4);max-width:14ch}
+.vr .hero2-t p{color:var(--ink-2);font-size:var(--t-lg);max-width:46ch;margin:0 0 var(--s5)}
+.vr .hero2-acts{display:flex;align-items:center;gap:var(--s5);flex-wrap:wrap}
+.vr .hero2-link{display:inline-flex;align-items:center;gap:var(--s2);font-size:var(--t-sm);
+  font-weight:500;color:var(--ink);text-decoration:none;border-bottom:1px solid var(--gold);
+  padding-bottom:2px;cursor:pointer}
+.vr .hero2-link:hover{color:var(--green)}
+
+/* The picture, with the soft beige circle behind it. */
+.vr .hero2-art{position:relative;display:flex;align-items:center;justify-content:center;
+  min-height:clamp(300px,34vw,470px)}
+.vr .hero2-circle{position:absolute;z-index:0;width:min(100%,520px);aspect-ratio:1;
+  border-radius:50%;background:var(--beige)}
+.vr .hero2-photo{position:relative;z-index:1;width:min(88%,460px);aspect-ratio:1;
+  border-radius:50%;overflow:hidden;box-shadow:var(--sh-2)}
+.vr .hero2-photo img{width:100%;height:100%;object-fit:cover;display:block}
+
+/* The floating card. It sits outside the picture's middle, so it never covers the craft. */
+.vr .hero2-float{position:absolute;z-index:2;left:0;bottom:var(--s5);width:min(252px,62%);
+  background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);
+  padding:var(--s3);box-shadow:var(--sh-3)}
+.vr .hero2-float .ph{position:relative;aspect-ratio:1;border-radius:var(--r-md);overflow:hidden;
+  background:var(--beige);margin-bottom:var(--s2)}
+.vr .hero2-float .ph img{width:100%;height:100%;object-fit:cover;display:block}
+.vr .hero2-float .nm{font-size:var(--t-sm);font-weight:500;color:var(--ink);line-height:1.35;
+  display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+.vr .hero2-float .pl{font-size:var(--t-xs);color:var(--ink-2);margin-top:1px}
+.vr .hero2-float .ln{display:flex;align-items:center;justify-content:space-between;
+  gap:var(--s2);margin-top:var(--s2)}
+.vr .hero2-float .pr{font-size:var(--t-md);font-weight:600;color:var(--ink)}
+.vr .hero2-dots{display:flex;gap:6px;justify-content:center;margin-top:var(--s3)}
+.vr .hero2-dots button{width:7px;height:7px;min-width:0;padding:0;height:7px;border-radius:50%;
+  background:var(--line-2)}
+.vr .hero2-dots button.on{background:var(--green);width:18px;border-radius:4px}
+@media(max-width:900px){
+  .vr .hero2{grid-template-columns:1fr;gap:var(--s6);padding-top:var(--s6)}
+  .vr .hero2-t h1{max-width:none}
+  .vr .hero2-art{min-height:0;margin-top:var(--s2)}
+  .vr .hero2-photo{width:min(78%,360px)}
+  .vr .hero2-float{position:static;width:100%;max-width:300px;margin:var(--s4) auto 0}
+}
+
+/* ---------- 4. the four points ---------- */
+.vr .points{border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.vr .points-in{max-width:var(--page);margin:0 auto;padding:var(--s6) var(--gut);
+  display:grid;grid-template-columns:repeat(4,1fr);gap:var(--s5)}
+.vr .point{display:flex;gap:var(--s3);align-items:flex-start}
+.vr .point i{font-size:21px;color:var(--gold);flex:none;margin-top:1px}
+.vr .point b{display:block;font-size:var(--t-sm);font-weight:500;color:var(--ink)}
+.vr .point span{font-size:var(--t-xs);color:var(--ink-2);line-height:1.5}
+@media(max-width:900px){.vr .points-in{grid-template-columns:repeat(2,1fr);gap:var(--s4)}}
+@media(max-width:420px){.vr .points-in{grid-template-columns:1fr}}
+
+/* ---------- sections ---------- */
+.vr .sx{max-width:var(--page);margin:0 auto;padding:var(--sec) var(--gut)}
+.vr .sx-h{display:flex;align-items:flex-end;justify-content:space-between;gap:var(--s4);
+  margin-bottom:var(--s6);flex-wrap:wrap}
+.vr .sx-h h2{margin:0}
+.vr .sx-h .sub{margin:var(--s2) 0 0}
+.vr .sx-more{display:inline-flex;align-items:center;gap:6px;font-size:var(--t-sm);font-weight:500;
+  color:var(--ink);text-decoration:none;border-bottom:1px solid var(--gold);padding-bottom:2px;cursor:pointer}
+.vr .sx-more:hover{color:var(--green)}
+.vr .sx-c{text-align:center}
+.vr .sx-c .sx-h{justify-content:center;flex-direction:column;align-items:center}
+.vr .sx-c .sub{text-align:center}
+
+/* ---------- 5. the eight categories, as large round pictures ---------- */
+.vr .cats8{display:grid;grid-template-columns:repeat(8,1fr);gap:var(--s4)}
+.vr .cat8{display:flex;flex-direction:column;align-items:center;gap:var(--s3);
+  background:none;border:0;padding:0;height:auto;cursor:pointer;text-align:center}
+.vr .cat8 .ph{width:100%;aspect-ratio:1;border-radius:50%;overflow:hidden;background:var(--beige);
+  border:1px solid var(--line);transition:transform .35s var(--ease),border-color .2s var(--ease)}
+.vr .cat8 .ph img{width:100%;height:100%;object-fit:cover;display:block}
+.vr .cat8:hover .ph{transform:translateY(-4px);border-color:var(--gold)}
+.vr .cat8 b{font-size:var(--t-sm);font-weight:500;color:var(--ink);line-height:1.35}
+.vr .cat8 span{font-size:var(--t-xs);color:var(--ink-2)}
+@media(max-width:1100px){.vr .cats8{grid-template-columns:repeat(4,1fr);gap:var(--s5)}}
+@media(max-width:560px){.vr .cats8{grid-template-columns:repeat(2,1fr)}}
+
+/* ---------- 6. product cards ---------- */
+/* One card shape everywhere: same photo, same height, cream — never green. */
+.vr .pcard{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);
+  border-radius:var(--r-lg);padding:var(--s3);cursor:pointer;min-width:0;height:100%;
+  box-shadow:var(--sh-1);transition:transform .3s var(--ease),box-shadow .3s var(--ease),border-color .2s var(--ease)}
+.vr .pcard:hover{transform:translateY(-3px);box-shadow:var(--sh-2);border-color:var(--gold-soft)}
+.vr .pcard-ph{position:relative;aspect-ratio:1;border-radius:var(--r-md);overflow:hidden;
+  background:var(--beige);margin-bottom:var(--s3)}
+/* A steady focus point so one product reads clearly. The files themselves are untouched. */
+.vr .pcard-ph img{width:100%;height:100%;object-fit:cover;object-position:center 45%;display:block;
+  transition:transform .55s var(--ease)}
+.vr .pcard:hover .pcard-ph img{transform:scale(1.045)}
+.vr .pcard-wish{position:absolute;right:var(--s2);top:var(--s2);width:34px;height:34px;padding:0;
+  border-radius:50%;background:var(--card);color:var(--ink-2);border:1px solid var(--line);
+  justify-content:center;font-size:17px;line-height:1;box-shadow:var(--sh-1)}
+.vr .pcard-wish:hover{color:var(--green);border-color:var(--gold)}
+.vr .pcard-wish.on{color:var(--green);border-color:var(--gold)}
+.vr .pcard-cat{font-size:10.5px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--ink-2);margin-bottom:5px}
+.vr .pcard-nm{font-family:var(--f-head);font-size:var(--t-md);font-weight:500;color:var(--ink);
+  line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;
+  overflow:hidden;min-height:2.6em}
+.vr .pcard-pl{font-size:var(--t-xs);color:var(--ink-2);margin-top:var(--s1);line-height:1.4;
+  display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+.vr .pcard-rate{display:flex;align-items:center;gap:5px;font-size:var(--t-xs);
+  color:var(--ink-2);margin-top:var(--s1)}
+.vr .pcard-rate i{color:var(--gold);font-size:13px}
+.vr .pcard-ln{display:flex;align-items:center;justify-content:space-between;gap:var(--s2);
+  margin-top:auto;padding-top:var(--s3)}
+.vr .pcard-pr{font-size:var(--t-md);font-weight:600;color:var(--ink);letter-spacing:-.01em}
+.vr .pcard-add{width:36px;height:36px;min-width:36px;padding:0;border-radius:50%;
+  background:var(--green);color:var(--on-green);justify-content:center;font-size:18px;flex:none}
+.vr .pcard-add:hover{background:var(--green-soft);transform:scale(1.06)}
+
+/* 5 across on a wide screen, 4 on a smaller laptop, 3 on a tablet, 2 on a phone. */
+.vr .pgrid{display:grid;gap:var(--s4);grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(min-width:700px){.vr .pgrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s5)}}
+@media(min-width:1100px){.vr .pgrid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(min-width:1500px){.vr .pgrid{grid-template-columns:repeat(5,minmax(0,1fr))}}
+
+/* ---------- 7 and 10. the two banners ---------- */
+.vr .banner{max-width:var(--page);margin:0 auto;padding:0 var(--gut)}
+.vr .banner-in{border-radius:var(--r-lg);padding:clamp(32px,5vw,64px);display:grid;
+  grid-template-columns:1.4fr auto;gap:var(--s5);align-items:center}
+.vr .banner-green .banner-in{background:var(--green);color:var(--on-green)}
+.vr .banner-green h2,.vr .banner-green p{color:var(--on-green)}
+.vr .banner-green p{opacity:.82}
+.vr .banner-green .b1{background:var(--card);color:var(--ink)}
+.vr .banner-green .b1:hover{background:var(--beige)}
+.vr .banner-beige .banner-in{background:var(--beige)}
+.vr .banner-in h2{margin:0 0 var(--s2);max-width:20ch}
+.vr .banner-in p{margin:0;font-size:var(--t-md);color:var(--ink-2);max-width:52ch}
+@media(max-width:760px){.vr .banner-in{grid-template-columns:1fr;gap:var(--s4)}}
+
+/* The same for the dark green banner. */
+.vr[data-theme=dark] .banner-green .banner-in{background:var(--beige);color:var(--ink)}
+.vr[data-theme=dark] .banner-green h2,.vr[data-theme=dark] .banner-green p{color:var(--ink)}
+.vr[data-theme=dark] .banner-green p{opacity:1;color:var(--ink-2)}
+.vr[data-theme=dark] .banner-green .b1{background:var(--green);color:var(--on-green)}
+.vr[data-theme=dark] .banner-green .b1:hover{background:var(--green-soft)}
+
+/* ---------- 8. communities ---------- */
+.vr .com-grid{display:grid;gap:var(--s5);grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(min-width:700px){.vr .com-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.vr .com{background:none;border:0;padding:0;height:auto;cursor:pointer;text-align:left;
+  display:flex;flex-direction:column;gap:var(--s3)}
+.vr .com .ph{aspect-ratio:4/5;border-radius:var(--r-lg);overflow:hidden;background:var(--beige);
+  border:1px solid var(--line)}
+.vr .com .ph img{width:100%;height:100%;object-fit:cover;display:block;
+  transition:transform .55s var(--ease)}
+.vr .com:hover .ph img{transform:scale(1.04)}
+.vr .com b{font-family:var(--f-head);font-size:var(--t-lg);font-weight:500;color:var(--ink)}
+.vr .com span{font-size:var(--t-xs);color:var(--ink-2)}
+
+/* ---------- 9. artisan stories ---------- */
+.vr .story{background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);
+  padding:var(--s5);display:flex;flex-direction:column;gap:var(--s3);height:100%}
+.vr .story q{font-family:var(--f-head);font-size:var(--t-lg);line-height:1.5;color:var(--ink);quotes:none}
+.vr .story .who{margin-top:auto;font-size:var(--t-sm);color:var(--ink-2)}
+.vr .story .who b{display:block;color:var(--ink);font-weight:500}
+
+/* ---------- 11. the footer ---------- */
+.vr .ft{background:var(--beige);border-top:1px solid var(--line);margin-top:var(--sec)}
+.vr .ft-in{max-width:var(--page);margin:0 auto;padding:var(--sec) var(--gut) var(--s6)}
+.vr .ft-cols{display:grid;grid-template-columns:1.5fr repeat(4,1fr);gap:var(--s6)}
+.vr .ft-about .logo{margin-bottom:var(--s3)}
+.vr .ft-about p{font-size:var(--t-sm);color:var(--ink-2);max-width:34ch;margin:0}
+.vr .ft h4{font-family:var(--f-body);font-size:10.5px;font-weight:600;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--ink-2);margin:0 0 var(--s4)}
+.vr .ft a,.vr .ft button{display:block;background:none;border:0;padding:0;height:auto;
+  margin:0 0 var(--s3);font:inherit;font-size:var(--t-sm);color:var(--ink);text-decoration:none;
+  cursor:pointer;text-align:left}
+.vr .ft a:hover,.vr .ft button:hover{color:var(--green);text-decoration:underline;
+  text-underline-offset:3px;text-decoration-color:var(--gold)}
+.vr .ft-line{display:flex;justify-content:space-between;gap:var(--s4);flex-wrap:wrap;
+  border-top:1px solid var(--line-2);margin-top:var(--s6);padding-top:var(--s5);
+  font-size:var(--t-xs);color:var(--ink-2)}
+@media(max-width:1000px){.vr .ft-cols{grid-template-columns:repeat(2,1fr);gap:var(--s5)}
+  .vr .ft-about{grid-column:1/-1}}
+@media(max-width:480px){.vr .ft-cols{grid-template-columns:1fr}}
+
+/* ---------- the small round Need help? button ---------- */
+/* It sits in the corner on its own and never covers a price or a button: the page keeps
+   room for it below, and on a phone it tucks in above the safe area. */
+.vr .by-help{position:fixed;right:var(--s5);bottom:var(--s5);z-index:45;width:50px;height:50px;
+  min-width:0;padding:0;border-radius:50%;background:var(--green);color:var(--on-green);
+  justify-content:center;font-size:21px;box-shadow:var(--sh-3);border:0}
+.vr .by-help:hover{background:var(--green-soft);transform:scale(1.05)}
+.vr .by-help span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(max-width:760px){.vr .by-help{right:var(--s4);bottom:calc(var(--s4) + env(safe-area-inset-bottom,0px));
+  width:46px;height:46px;font-size:19px}}
+/* The development panel moves to the other corner, so the two never sit on each other. */
+.vr .sl-dev{right:auto!important;left:var(--s4)!important;bottom:var(--s4)!important}

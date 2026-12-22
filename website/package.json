@@ -9,7 +9,8 @@
     "preview": "vite preview",
     "clean": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\"",
     "lint": "tsc --noEmit",
-    "test": "tsx --test src/utils/*.test.ts src/data/*.test.ts"
+    "test": "tsx --test src/utils/*.test.ts src/data/*.test.ts",
+    "test:journey": "node scripts/run-journey.mjs"
   },
   "dependencies": {
     "@hugeicons/core-free-icons": "^4.3.5",

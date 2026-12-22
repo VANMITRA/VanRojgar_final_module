@@ -4,10 +4,21 @@ import {TICKET_ACK_HOURS} from './config';
 import type {Ticket} from './types';
 import {Chip,Empty,ErrBox,Loading,SellerPage,useAction,useAsync,when} from './ui';
 
-const TOPICS:[Ticket['topic'],string][]=[
-  ['order','An order'],['payment','Money or payment'],['return','A return'],
-  ['damaged','A damaged item'],['seller_help','Help with selling'],['other','Something else'],
-];
+import {SELLER_TOPICS as TOPICS} from '../help';
+
+/* Writing back on a ticket the seller already raised. */
+function Reply({id,onDone}:{id:string,onDone:()=>void}){
+  const [text,setText]=useState('');
+  const act=useAction();
+  return <div className="sl-f" style={{marginTop:8}}>
+    <div><label htmlFor={'sr'+id}>Write back</label>
+      <textarea id={'sr'+id} value={text} onChange={e=>setText(e.target.value)}/></div>
+    {act.err&&<ErrBox msg={act.err}/>}
+    <button className="b2" disabled={act.busy||!text.trim()}
+      onClick={()=>act.run(()=>sellerApi.replyTicket(id,text),()=>{setText('');onDone()},'Sent to the team.')}>
+      {act.busy?'Sending...':'Send reply'}</button>
+  </div>;
+}
 
 export default function Support(){
   return <SellerPage tab="support" title="Seller support" sub="Tell us the problem. Every message gets a number you can follow.">
@@ -56,6 +67,7 @@ function Body({phone}:{phone:string}){
       :data.map(t=><div key={t.id} className="sl-it"><div className="m">
         <b>{t.subject}</b><span>{t.number} &middot; {when(t.createdAt)}{t.callMeRequested?' \u00B7 call me':''}</span>
         {t.replies.map((r,i)=><div key={i} className="sl-help">{r.from==='team'?'VanRozgar: ':'You: '}{r.text}</div>)}
+        {t.status!=='solved'&&<Reply id={t.id} onDone={reload}/>}
       </div><Chip s={t.status}/></div>)}
     </div>
 

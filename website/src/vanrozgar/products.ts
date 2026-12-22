@@ -112,7 +112,9 @@ export const FEATURED:string[]=[
 
 const cap=(s:string)=>s.charAt(0).toUpperCase()+s.slice(1);
 /* "<community> community · <location>", or just the location when no community is given. */
-export const originOf=(p:Product)=>p.community?`${cap(p.community)} community · ${p.location}`:p.location;
+/* How a place and a community are written is decided in places.ts, so every page shows the
+   same thing and the catalogue data itself is never edited. */
+export {originOf,placeOf,communityOf} from './places';
 /* Stock, only where the seller gave one. null means: do not show a stock line. */
 export const stockOf=(p:Product)=>p.quantity!==null&&p.unit?`${p.quantity} ${p.unit}`:null;
 export const coverOf=(p:Product)=>p.images[0];

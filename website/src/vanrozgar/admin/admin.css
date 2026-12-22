@@ -1,0 +1,159 @@
+/* Admin pages. Same colours, fonts and components as the rest of the site: every value here
+   comes from a variable the site already defines, so light and dark mode need no extra work.
+   Laptop first, and the side menu becomes a scrolling row on a phone. */
+
+.ad{display:grid;grid-template-columns:208px 1fr;gap:18px;padding:12px 0 30px;align-items:start}
+@media(max-width:900px){.ad{grid-template-columns:1fr;gap:12px}}
+
+/* side menu */
+.ad-side{position:sticky;top:12px;display:flex;flex-direction:column;gap:2px}
+.ad-side .ad-who{padding:10px 11px;border:1px solid var(--bd);border-radius:10px;background:var(--cd);margin-bottom:8px}
+.ad-side .ad-who b{display:block;font-size:14px}
+.ad-side .ad-who span{font-size:12px;color:var(--mut)}
+.ad-side a{display:flex;align-items:center;gap:9px;padding:8px 11px;border-radius:9px;font-size:14px;
+  color:var(--tx);text-decoration:none;border:1px solid transparent}
+.ad-side a i{font-size:17px;color:var(--mut)}
+.ad-side a:hover{background:var(--tint)}
+.ad-side a.on{background:var(--tint);border-color:var(--bd);font-weight:650}
+.ad-side a.on i{color:var(--or)}
+.ad-side .ad-badge{margin-left:auto;background:var(--or);color:var(--card);border-radius:999px;
+  font-size:11px;font-weight:700;padding:1px 7px}
+@media(max-width:900px){
+  .ad-side{position:static;flex-direction:row;overflow-x:auto;gap:4px;padding-bottom:4px;-webkit-overflow-scrolling:touch}
+  .ad-side .ad-who{display:none}
+  .ad-side a{white-space:nowrap;font-size:13px;padding:8px 12px}
+  .ad-side a i{display:none}
+}
+
+.ad-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.ad-head h2{font-size:22px;margin:0}
+.ad-head .sub{font-size:13px;color:var(--mut)}
+
+/* the Test mark every order carries until real payments are on */
+.ad-test{display:inline-block;border:1px dashed var(--bd);color:var(--mut);border-radius:6px;
+  font-size:11px;font-weight:700;padding:1px 6px;letter-spacing:.04em}
+
+/* alert tiles, most urgent first */
+.ad-alerts{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
+.ad-alert{display:block;border:1px solid var(--bd);border-radius:12px;background:var(--cd);
+  padding:13px;text-decoration:none;color:var(--tx)}
+.ad-alert:hover{border-color:var(--or)}
+.ad-alert b{display:block;font-size:13px;color:var(--mut);font-weight:600}
+.ad-alert .n{font-size:30px;font-weight:800;line-height:1.15}
+.ad-alert small{display:block;font-size:12px;color:var(--mut);margin-top:3px}
+.ad-alert.hot{border-color:var(--danger);background:var(--beige)}
+.vr[data-theme=dark] .ad-alert.hot{border-color:var(--danger)}
+.ad-alert.hot .n{color:var(--danger)}
+
+.ad-alert.quiet .n{color:var(--mut)}
+
+/* tables */
+.ad-tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.ad-tools input[type=search],.ad-tools select{height:34px;border:1px solid var(--bd);border-radius:8px;
+  background:var(--cd);color:var(--tx);padding:0 9px;font:inherit;font-size:14px}
+.ad-tools input[type=search]{min-width:190px;flex:1 1 190px;max-width:320px}
+.ad-wrap{border:1px solid var(--bd);border-radius:12px;background:var(--cd);overflow-x:auto}
+table.ad-t{width:100%;border-collapse:collapse;font-size:14px;min-width:560px}
+table.ad-t th,table.ad-t td{text-align:left;padding:9px 11px;border-bottom:1px solid var(--bd);vertical-align:top}
+table.ad-t th{font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--mut);font-weight:700;
+  white-space:nowrap;position:sticky;top:0;background:var(--cd)}
+table.ad-t th button{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:4px}
+table.ad-t th button:focus-visible{outline:2px solid var(--or);outline-offset:2px}
+table.ad-t tbody tr:last-child td{border-bottom:0}
+table.ad-t tbody tr:hover{background:var(--tint)}
+table.ad-t a{color:var(--or)}
+.ad-pager{display:flex;align-items:center;gap:10px;justify-content:flex-end;padding:9px 11px;
+  font-size:13px;color:var(--mut);border-top:1px solid var(--bd)}
+
+/* detail layout */
+.ad-two{display:grid;grid-template-columns:1fr 320px;gap:16px;align-items:start}
+@media(max-width:900px){.ad-two{grid-template-columns:1fr}}
+.ad-box{border:1px solid var(--bd);border-radius:12px;background:var(--cd);padding:14px;margin-bottom:12px}
+.ad-box h3{font-size:15px;margin:0 0 9px}
+.ad-kv{display:grid;grid-template-columns:150px 1fr;gap:5px 12px;font-size:14px}
+.ad-kv dt{color:var(--mut)}
+.ad-kv dd{margin:0;word-break:break-word}
+@media(max-width:560px){.ad-kv{grid-template-columns:1fr}.ad-kv dt{margin-top:7px}}
+
+/* a detail the admin must look at and decide on */
+.ad-flag{border:1px solid var(--danger);background:var(--danger-bg);color:var(--danger);border-radius:10px;padding:10px 12px;
+  font-size:13px;margin-bottom:10px;display:flex;gap:8px;align-items:flex-start}
+.ad-flag i{font-size:17px;flex:none}
+/* an AI note. It tells the admin something and never decides anything. */
+.ad-ai{border:1px solid var(--bd);background:var(--tint);border-radius:10px;padding:9px 11px;
+  font-size:13px;color:var(--mut);margin-bottom:10px}
+
+/* photos side by side, with zoom */
+.ad-shots{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
+.ad-shot{border:1px solid var(--bd);border-radius:10px;overflow:hidden;background:var(--tint)}
+.ad-shot .cap{font-size:11px;color:var(--mut);padding:4px 7px;display:flex;justify-content:space-between;gap:6px}
+.ad-shot button{all:unset;cursor:zoom-in;display:block;width:100%}
+.ad-shot img{display:block;width:100%;aspect-ratio:1;object-fit:cover}
+.ad-zoom{position:fixed;inset:0;background:rgb(var(--shadow-ink)/.82);display:flex;align-items:center;
+  justify-content:center;z-index:70;padding:18px}
+.ad-zoom img{max-width:94vw;max-height:84vh;object-fit:contain;border-radius:10px}
+.ad-zoom .close{position:absolute;top:14px;right:16px}
+
+/* checklist */
+.ad-check{display:flex;flex-direction:column;gap:7px;font-size:14px}
+.ad-check label{display:flex;gap:9px;align-items:flex-start;cursor:pointer}
+.ad-check input{margin-top:3px;flex:none}
+
+/* old beside new, when an approved product was changed */
+.ad-diff{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:560px){.ad-diff{grid-template-columns:1fr}}
+.ad-diff>div{border:1px solid var(--bd);border-radius:10px;padding:10px}
+.ad-diff .was{background:var(--tint);color:var(--mut)}
+
+/* hidden until the admin asks (Section 3.10) */
+.ad-private{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ad-private .dots{letter-spacing:.18em;color:var(--mut)}
+.ad-private button{font-size:12px}
+
+/* confirmation step */
+.ad-ask{position:fixed;inset:0;background:rgb(var(--shadow-ink)/.5);display:flex;align-items:center;
+  justify-content:center;z-index:72;padding:16px}
+.ad-ask-in{background:var(--cd);border:1px solid var(--bd);border-radius:14px;padding:18px;
+  width:min(440px,100%);max-height:88vh;overflow:auto}
+.ad-ask-in h3{margin:0 0 7px;font-size:17px}
+.ad-ask-in p{margin:0 0 12px;font-size:14px;color:var(--mut)}
+.ad-ask-in label{display:block;font-size:13px;margin-bottom:5px}
+.ad-ask-in textarea,.ad-ask-in input[type=text]{width:100%;border:1px solid var(--bd);border-radius:9px;
+  background:var(--bg);color:var(--tx);padding:9px;font:inherit;font-size:14px;margin-bottom:12px}
+.ad-ask-in textarea{min-height:76px;resize:vertical}
+
+/* timeline */
+.ad-time{list-style:none;margin:0;padding:0;font-size:14px}
+.ad-time li{display:flex;gap:10px;padding:6px 0}
+.ad-time li+li{border-top:1px solid var(--bd)}
+.ad-time i{font-size:16px;color:var(--mut);margin-top:2px}
+.ad-time .off{color:var(--mut)}
+
+/* forms inside admin boxes */
+.ad-box label.f{display:block;font-size:13px;color:var(--mut);margin:9px 0 4px}
+.ad-box input[type=text],.ad-box input[type=number],.ad-box input[type=password],
+.ad-box textarea,.ad-box select{width:100%;border:1px solid var(--bd);border-radius:9px;
+  background:var(--bg);color:var(--tx);padding:9px;font:inherit;font-size:14px}
+.ad-box textarea{min-height:120px;resize:vertical}
+.ad-acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+
+/* login page, its own small centred card with no site header */
+.ad-login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:var(--bg)}
+.ad-login .card{width:min(380px,100%);border:1px solid var(--bd);border-radius:14px;background:var(--cd);padding:20px}
+.ad-login h1{font-size:20px;margin:0 0 4px}
+.ad-login .sub{font-size:13px;color:var(--mut);margin-bottom:14px}
+.ad-login label{display:block;font-size:13px;margin:10px 0 4px}
+.ad-login input{width:100%;border:1px solid var(--bd);border-radius:9px;background:var(--bg);
+  color:var(--tx);padding:10px;font:inherit;font-size:15px}
+.ad-login .b1{width:100%;margin-top:14px}
+.ad-login .test{margin-top:14px;border-top:1px solid var(--bd);padding-top:10px;font-size:12px;color:var(--mut)}
+
+/* report numbers */
+.ad-nums{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.ad-num{border:1px solid var(--bd);border-radius:11px;background:var(--cd);padding:12px}
+.ad-num b{display:block;font-size:12px;color:var(--mut);font-weight:600}
+.ad-num span{font-size:24px;font-weight:800}
+
+/* a bar made only of counted numbers, never an estimate */
+.ad-bar{height:7px;border-radius:4px;background:var(--bd);overflow:hidden;margin-top:5px}
+.ad-bar i{display:block;height:100%;background:var(--or)}

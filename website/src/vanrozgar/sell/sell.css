@@ -4,16 +4,16 @@
 .vr .au .f3{display:grid;grid-template-columns:repeat(3,1fr);gap:0 10px}
 /* Textarea in the same pill shape as the inputs */
 .vr .au .pill.ta{height:auto;border-radius:16px;padding:8px 14px;align-items:stretch}
-.vr .au .pill.ta textarea{background:transparent;border:0;outline:0;color:#F4F7EA;flex:1;min-width:0;font:inherit;font-size:14px;resize:vertical;min-height:62px;padding:0}
-.vr .au .pill.ta textarea::placeholder{color:#A9B49A}
+.vr .au .pill.ta textarea{background:transparent;border:0;outline:0;color:var(--on-green);flex:1;min-width:0;font:inherit;font-size:14px;resize:vertical;min-height:62px;padding:0}
+.vr .au .pill.ta textarea::placeholder{color:var(--ink-2)}
 
 /* Photo picker */
 .vr .au .ph-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px;margin-top:10px}
 .vr .au .ph{position:relative;aspect-ratio:1;border-radius:12px;overflow:hidden;background:var(--chip)}
 .vr .au .ph img{width:100%;height:100%;object-fit:cover;display:block}
-.vr .au .ph-c{position:absolute;left:4px;top:4px;background:#8DB85A;color:#1C2619;font-size:10px;border-radius:8px;padding:1px 6px}
-.vr .au .ph-b{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;background:rgba(15,25,12,.62)}
-.vr .au .ph-b button{flex:1;height:26px;background:none;border:0;color:#F4F7EA;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.vr .au .ph-c{position:absolute;left:4px;top:4px;background:var(--gold);color:var(--green);font-size:10px;border-radius:8px;padding:1px 6px}
+.vr .au .ph-b{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;background:rgb(var(--shadow-ink)/.62)}
+.vr .au .ph-b button{flex:1;height:26px;background:none;border:0;color:var(--on-green);font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center}
 .vr .au .ph-b button:disabled{opacity:.35;cursor:default}
 
 /* My products list, on the normal site background */
@@ -23,8 +23,8 @@
 .vr .sp-st{font-size:11.5px;border-radius:12px;padding:3px 10px;white-space:nowrap}
 .vr .sp-st.pending{background:var(--tint);color:var(--tag)}
 .vr .sp-st.live{background:var(--chip);color:var(--h)}
-.vr .sp-st.rejected{background:#F6D9D9;color:#A32D2D}
-.vr[data-theme=dark] .sp-st.rejected{background:#4A2626;color:#F08A8A}
+.vr .sp-st.rejected{background:var(--danger-bg);color:var(--danger)}
+.vr[data-theme=dark] .sp-st.rejected{background:var(--danger-bg);color:var(--danger)}
 
 /* The seller card on the profile page */
 .vr .pf-sell{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}

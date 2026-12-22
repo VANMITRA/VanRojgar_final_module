@@ -55,9 +55,19 @@ export type Seller={
   hasCommunity:boolean,
   community?:Community,
   story?:string,
+  /* Set by the admin when a story cannot be shown. The seller's words are never edited. */
+  storyHidden?:boolean,
+  storyHiddenReason?:string,
   badge?:'Verified Seller'|'Verified Business',
   createdAt:string,
   approvedAt?:string,
+  /* Set by the admin. A blocked seller cannot sell and their products leave the shop. */
+  blocked?:boolean,
+  blockReason?:string,
+  blockedAt?:string,
+  /* Admin may change a lost mobile number only after confirming the bank details (Section 3.4). */
+  phoneChangedAt?:string,
+  phoneChangedBy?:string,
 };
 
 export type Variant={
@@ -109,6 +119,11 @@ export type Product={
   weightGrams:number,
   createdAt:string,
   updatedAt:string,
+  /* Set when an approved product's photos, name or price are changed. The admin sees the old
+     values beside the new ones and approves again. A stock change never sets this. */
+  previous?:{name:string,sellerAmount:Money,buyerPrice:Money,photos:ProductPhoto[],approvedAt?:string},
+  approvedAt?:string,
+  approvedBy?:string,
 };
 
 export type OrderItem={productId:string,productName:string,photoUrl?:string,variant?:string,qty:number,sellerAmount:Money,commission:Money,buyerPrice:Money};
@@ -132,7 +147,9 @@ export type Order={
   readyAt?:string,
   deliveredAt?:string,
   buyerArea:string,
-  totals:{sellerAmount:Money,commission:Money,buyerPrice:Money},
+  /* buyerPrice is everything the buyer paid for this order, delivery included.
+     delivery is kept on its own so the admin can see where the money went. */
+  totals:{sellerAmount:Money,commission:Money,buyerPrice:Money,delivery?:Money},
   isTest:boolean,
 };
 
@@ -147,6 +164,13 @@ export type ReturnRequest={
   /* Who pays the return delivery once admin decides. */
   costBorneBy?:'seller'|'courier'|'vanrozgar',
   adminNote?:string,
+  decidedBy?:string,
+  /* Food is never returned, only refunded when genuine (Section 3.7). */
+  refundOnly?:boolean,
+  refundAmount?:Money,
+  refundedAt?:string,
+  /* Set when VanRozgar refunds first and claims from the courier. */
+  claimId?:string,
 };
 
 export type EarningLine={
@@ -169,7 +193,7 @@ export type Ticket={
   id:string,
   number:string,
   sellerId:string,
-  topic:'order'|'payment'|'return'|'damaged'|'seller_help'|'other',
+  topic:'order'|'payment'|'delivery'|'return'|'damaged'|'account'|'selling'|'seller_help'|'other',
   subject:string,
   message:string,
   photos:string[],
@@ -177,9 +201,19 @@ export type Ticket={
   createdAt:string,
   /* Must be acknowledged within 24 hours. */
   acknowledgeBy:string,
-  replies:{at:string,from:'seller'|'team',text:string}[],
+  acknowledgedAt?:string,
+  /* Rules give one month to solve a complaint. */
+  solveBy?:string,
+  solvedAt?:string,
+  /* Who raised it. Buyer tickets keep the buyer's id in sellerId. */
+  from?:'seller'|'buyer',
+  orderId?:string,
+  replies:{at:string,from:'seller'|'buyer'|'team',text:string}[],
+  /* Only the team sees these. They are never shown to a seller or a buyer. */
+  notes?:{at:string,adminName:string,text:string}[],
   callMeRequested?:boolean,
   callMePhone?:string,
+  callMeDoneAt?:string,
 };
 
 /* What the API returns when something goes wrong. */

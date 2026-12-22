@@ -3,6 +3,7 @@ import {useApp} from '../store';
 import {sellerApi} from './api';
 import {SellerApiError} from './types';
 import type {Seller} from './types';
+import {nowMs} from '../clock';
 import './seller.css';
 
 export const go=(h:string)=>{location.hash=h};
@@ -12,7 +13,7 @@ export const when=(s?:string)=>s?new Date(s).toLocaleDateString('en-IN',{day:'nu
 /* Time left, in words the seller understands. */
 export function timeLeft(iso?:string){
   if(!iso)return '';
-  const ms=new Date(iso).getTime()-Date.now();
+  const ms=new Date(iso).getTime()-nowMs();
   if(ms<=0)return 'Time is over';
   const h=Math.floor(ms/3600e3),d=Math.floor(h/24);
   if(d>=1)return `${d} day${d>1?'s':''} left`;
@@ -71,7 +72,8 @@ export function useDraft<T extends Record<string,any>>(key:string,init:T){
 
 const TABS:[string,string,string][]=[
   ['dashboard','Dashboard','layout-dashboard'],['products','My products','box'],['orders','Orders','receipt'],
-  ['returns','Returns','arrow-back-up'],['earnings','Earnings','wallet'],['profile','My profile','user'],['support','Support','help'],
+  ['returns','Returns','arrow-back-up'],['earnings','Earnings','wallet'],['profile','My profile','user'],
+  ['notifications','Notifications','bell'],['guide','Seller guide','book'],['support','Support','help'],
 ];
 
 /* Every signed-in seller page sits inside this. It also does the login and approval guards. */
@@ -89,7 +91,12 @@ export function SellerPage({tab,title,sub,needApproved,children,wide}:{tab:strin
     <div className="sl-main">
       <div className="sl-head"><div><h2>{title}</h2>{sub&&<div className="sub">{sub}</div>}</div>
         {seller.status!=='approved'&&<Chip s={seller.status}/>}</div>
-      {needApproved&&seller.status!=='approved'
+      {/* A blocked account can still read its own pages and write to us, nothing more. */}
+      {seller.blocked&&tab!=='support'&&tab!=='profile'
+        ? <Empty icon="lock" title="Your selling account is stopped"
+            text={seller.blockReason||'The team has stopped this account.'}
+            action={<button className="b1" onClick={()=>go('#/sell/blocked')}>What this means</button>}/>
+      : needApproved&&seller.status!=='approved'
         ? <Empty icon="clock" title="You can add products once the team approves you"
             text={seller.status==='rejected'?seller.rejectReason||'Your registration was not approved.':'We are checking your details. This usually takes a day.'}
             action={<button className="b2" onClick={()=>go('#/sell/status')}>See my status</button>}/>

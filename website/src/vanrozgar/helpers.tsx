@@ -13,7 +13,17 @@ export const S:Record<string,[string,number][]>=Object.fromEntries(VIL.map(v=>[v
 export const RN:Record<string,string>={gs:'Gram Sabha member',vil:'CFR villager',buy:'General buyer',drv:'Delivery partner',sell:'Seller'};
 /* Barter is hidden on the main site. It returns only inside the Gram Sabha member login. */
 export const SHOW_BARTER=false;
-export const NAV=[['','Home'],['resources','Shop'],['sell','Sell on VanRozgar'],['barter','Barter']].filter(n=>SHOW_BARTER||n[0]!=='barter');
+/* The menu under the header. The third item in a row is a section on the home page:
+   the link goes home and scrolls down to it. */
+export const NAV:string[][]=[['','Home'],['resources','Shop'],['','Categories','cats'],
+  ['communities','Communities'],['sell','Sell on VanRozgar'],['barter','Barter']]
+  .filter(n=>SHOW_BARTER||n[1]!=='Barter');
+
+/* Open a section of the home page from anywhere on the site. */
+export function goSection(id:string){
+  if(location.hash.replace(/^#\/?/,'')!=='')location.hash='#/';
+  setTimeout(()=>document.getElementById(id)?.scrollIntoView({behavior:'smooth',block:'start'}),80);
+}
 
 /* Columns so the last row is never half empty: the largest divisor of n that fits, else the last row stretches */
 const pick=(n:number,max:number)=>{for(let d=Math.min(max,n);d>=2;d--)if(n%d===0)return d;return max};
