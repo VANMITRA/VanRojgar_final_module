@@ -135,7 +135,9 @@ export default function VanRozgarApp(){
   /* The admin pages carry their own side menu, so the shop header and footer stay off them.
      The login page is its own full-screen card. */
   const admin=a==='admin';
-  const bare=LOGIN_ENABLED&&(a==='login'||a==='signup')||(admin&&b==='login');
+  /* The seller registration page carries its own small header, so the shop header,
+     the menu and the footer stay off it. */
+  const bare=LOGIN_ENABLED&&(a==='login'||a==='signup')||(admin&&b==='login')||(a==='sell'&&b==='register');
   /* The home page lays out its own full-width bands, so it is not put inside .wrap. */
   const home=a==='';
   const ctx={role,setRole,menu,setMenu,cat,setCat,allP,setAllP,blk,setBlk,srt,setSrt,q,setQ,metric,setMetric,faq,setFaq,jt,setJt,sel,setSel,toast,modal,setModal,

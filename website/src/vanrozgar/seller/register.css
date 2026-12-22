@@ -1,0 +1,155 @@
+/* The one-page seller registration form.
+   Every colour, size and corner comes from theme.css, so light and dark mode and the
+   rest of the site need no extra work here. This file only lays the page out. */
+
+/* ---------- the simple header on this page only ---------- */
+.vr .rg-head{background:var(--bg);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:40}
+.vr .rg-head-in{max-width:1040px;margin:0 auto;padding:var(--s3) var(--gut);
+  display:flex;align-items:center;gap:var(--s3)}
+.vr .rg-head .logo{font-family:var(--f-head);font-size:22px;font-weight:600;
+  letter-spacing:-.015em;color:var(--ink);cursor:pointer;margin-right:auto}
+.vr .rg-head .b2{min-height:40px;padding:0 var(--s4);white-space:nowrap}
+
+/* ---------- the page ---------- */
+.vr .rg{max-width:1040px;margin:0 auto;padding:var(--s5) var(--gut) 0}
+.vr .rg-top{display:grid;grid-template-columns:1fr;gap:var(--s5);align-items:center;
+  margin-bottom:var(--s5)}
+.vr .rg-top h1{font-size:clamp(26px,3.4vw,38px);margin:0 0 var(--s2)}
+.vr .rg-top p{margin:0;color:var(--ink-2);font-size:var(--t-md)}
+.vr .rg-need{margin-top:var(--s3);font-size:var(--t-sm);color:var(--ink-2)}
+.vr .rg-shot{display:none}
+@media(min-width:900px){
+  .vr .rg-top{grid-template-columns:1.3fr .7fr}
+  .vr .rg-shot{display:block;position:relative;aspect-ratio:4/3;border-radius:var(--r-lg);
+    overflow:hidden;background:var(--beige);box-shadow:var(--sh-1)}
+  .vr .rg-shot img{position:absolute;max-width:none;display:block}
+}
+
+/* ---------- one group ---------- */
+.vr .rg-card{background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);
+  padding:var(--s5);margin-bottom:var(--s4);box-shadow:var(--sh-1)}
+.vr .rg-card>h2{display:flex;align-items:center;gap:var(--s3);font-size:var(--t-lg);
+  margin:0 0 var(--s4)}
+.vr .rg-card>h2 i{width:34px;height:34px;flex:none;border-radius:50%;background:var(--beige);
+  color:var(--green);display:flex;align-items:center;justify-content:center;font-size:18px}
+.vr[data-theme=dark] .rg-card>h2 i{color:var(--ink)}
+
+/* two fields in a row on a laptop, one on a phone */
+.vr .rg-g{display:grid;gap:var(--s4);grid-template-columns:repeat(2,minmax(0,1fr))}
+.vr .rg-g .wide{grid-column:1/-1}
+@media(max-width:700px){.vr .rg-g{grid-template-columns:1fr}.vr .rg-g .wide{grid-column:auto}}
+
+/* ---------- one field ---------- */
+.vr .rg-f label{display:block;font-size:var(--t-sm);font-weight:600;color:var(--ink);
+  margin-bottom:6px}
+.vr .rg-f .star{color:var(--danger);margin-left:2px}
+.vr .rg-f input,.vr .rg-f select,.vr .rg-f textarea{width:100%;min-height:48px;
+  padding:12px var(--s3);font:inherit;font-size:var(--t-md);color:var(--ink);
+  background:var(--card);border:1px solid var(--line-2);border-radius:var(--r-md);
+  transition:border-color .2s var(--ease),box-shadow .2s var(--ease)}
+.vr .rg-f textarea{min-height:104px;resize:vertical;line-height:1.5}
+.vr .rg-f input:focus,.vr .rg-f select:focus,.vr .rg-f textarea:focus{outline:none;
+  border-color:var(--gold);box-shadow:0 0 0 3px var(--gold-soft)}
+.vr .rg-f input:disabled,.vr .rg-f input[readonly]{background:var(--beige);color:var(--ink-2)}
+.vr .rg-f.bad input,.vr .rg-f.bad select,.vr .rg-f.bad textarea{border-color:var(--danger)}
+/* the box only as wide as the answer it holds */
+.vr .rg-f.short input{max-width:220px}
+.vr .rg-f.tiny input{max-width:160px;letter-spacing:.14em}
+.vr .rg-e{color:var(--danger);font-size:var(--t-sm);margin-top:6px;display:flex;
+  align-items:flex-start;gap:6px}
+.vr .rg-h{color:var(--ink-2);font-size:var(--t-sm);margin-top:6px}
+.vr .rg-ok{color:var(--ok);font-size:var(--t-sm);margin-top:6px;display:flex;
+  align-items:center;gap:6px;font-weight:600}
+
+/* a button that sits inside the box, like Send OTP */
+.vr .rg-in{position:relative;display:flex;align-items:center}
+.vr .rg-in input{padding-right:124px}
+.vr .rg-in .inb{position:absolute;right:6px;top:50%;transform:translateY(-50%);
+  min-height:36px;padding:0 var(--s3);border-radius:var(--r-pill);border:0;cursor:pointer;
+  background:var(--green);color:var(--on-green);font:inherit;font-size:var(--t-sm);
+  font-weight:600;white-space:nowrap}
+.vr .rg-in .inb:disabled{background:var(--beige);color:var(--ink-2);cursor:default}
+.vr .rg-in .inb.quiet{background:transparent;color:var(--green);text-decoration:underline;
+  text-underline-offset:3px}
+
+/* ---------- choices ---------- */
+.vr .rg-pick{display:grid;gap:var(--s3);grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:560px){.vr .rg-pick{grid-template-columns:1fr}}
+.vr .rg-pick button{text-align:left;min-height:64px;padding:var(--s3) var(--s4);
+  border:1px solid var(--line-2);border-radius:var(--r-md);background:var(--card);
+  color:var(--ink);font:inherit;cursor:pointer;display:flex;align-items:center;gap:var(--s3)}
+.vr .rg-pick button i{font-size:20px;color:var(--ink-2)}
+.vr .rg-pick button b{display:block;font-size:var(--t-md);font-weight:600}
+.vr .rg-pick button span{display:block;font-size:var(--t-sm);color:var(--ink-2)}
+.vr .rg-pick button.on{border-color:var(--green);box-shadow:0 0 0 2px var(--green) inset}
+.vr .rg-pick button.on i{color:var(--green)}
+.vr[data-theme=dark] .rg-pick button.on{box-shadow:0 0 0 2px var(--green) inset}
+
+.vr .rg-chips{display:flex;flex-wrap:wrap;gap:var(--s2)}
+.vr .rg-chips button{min-height:42px;padding:0 var(--s4);border-radius:var(--r-pill);
+  border:1px solid var(--line-2);background:var(--card);color:var(--ink);font:inherit;
+  font-size:var(--t-sm);cursor:pointer}
+.vr .rg-chips button.on{background:var(--green);border-color:var(--green);
+  color:var(--on-green);font-weight:600}
+
+/* yes / no */
+.vr .rg-yn{display:flex;gap:var(--s2)}
+.vr .rg-yn button{min-width:96px;min-height:46px;padding:0 var(--s5);border-radius:var(--r-md);
+  border:1px solid var(--line-2);background:var(--card);color:var(--ink);font:inherit;cursor:pointer}
+.vr .rg-yn button.on{background:var(--green);border-color:var(--green);
+  color:var(--on-green);font-weight:600}
+
+/* ---------- the tick boxes: box and words on one line ---------- */
+.vr .rg-chk{display:grid;grid-template-columns:22px 1fr;align-items:start;
+  column-gap:var(--s3);row-gap:0;font-size:var(--t-sm);line-height:1.5;cursor:pointer}
+.vr .rg-chk input{width:22px;height:22px;min-height:0;margin:0;padding:0;
+  justify-self:start;align-self:start;accent-color:var(--green)}
+/* the first line of the words lines up with the middle of the box */
+.vr .rg-chk input{margin-top:calc((1.5em - 22px)/2)}
+.vr .rg-chk span{min-width:0}
+.vr .rg-chk a{color:var(--ink);text-decoration:underline;text-underline-offset:3px;
+  text-decoration-color:var(--gold)}
+
+/* ---------- the photo ---------- */
+.vr .rg-photo{display:flex;align-items:center;gap:var(--s4);flex-wrap:wrap}
+.vr .rg-photo .pv{width:76px;height:76px;flex:none;border-radius:50%;overflow:hidden;
+  background:var(--beige);display:flex;align-items:center;justify-content:center;
+  color:var(--ink-2);font-size:24px}
+.vr .rg-photo .pv img{width:100%;height:100%;object-fit:cover;display:block}
+
+/* ---------- the end ---------- */
+.vr .rg-end{background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);
+  padding:var(--s5);margin-bottom:var(--s4);box-shadow:var(--sh-1)}
+.vr .rg-miss{background:var(--danger-bg);color:var(--danger);border-radius:var(--r-md);
+  padding:var(--s3) var(--s4);font-size:var(--t-sm);margin-bottom:var(--s4)}
+.vr .rg-miss b{display:block;margin-bottom:4px}
+.vr .rg-miss li{margin-left:var(--s4)}
+.vr .rg-send{padding:var(--s4) 0 var(--s6);margin-top:var(--s4)}
+.vr .rg-send .b1{width:100%;min-height:54px;font-size:var(--t-md);font-weight:600}
+@media(min-width:700px){
+  .vr .rg-send{border-top:1px solid var(--line)}
+  .vr .rg-send .b1{width:auto;min-width:280px;padding:0 var(--s6)}
+}
+/* On a phone the button stays in sight. The page keeps the same height of free space
+   below the last field, so the bar is never over something the seller has to read. */
+@media(max-width:699px){
+  .vr .rg{padding-bottom:92px}
+  .vr .rg-send{position:fixed;left:0;right:0;bottom:0;z-index:30;margin:0;
+    padding:var(--s3) var(--gut) calc(var(--s3) + env(safe-area-inset-bottom));
+    background:var(--bg);border-top:1px solid var(--line);
+    box-shadow:0 -6px 18px rgb(var(--shadow-ink)/.08)}
+  .vr .rg-done{padding-bottom:var(--s6)}
+}
+
+/* ---------- after sending ---------- */
+.vr .rg-done{max-width:560px;margin:0 auto;text-align:center;padding:var(--s8) var(--gut)}
+.vr .rg-done .tick{width:72px;height:72px;margin:0 auto var(--s4);border-radius:50%;
+  background:var(--ok-bg);color:var(--ok);display:flex;align-items:center;
+  justify-content:center;font-size:36px}
+.vr .rg-done h1{font-size:clamp(24px,3vw,32px);margin:0 0 var(--s3)}
+.vr .rg-done p{color:var(--ink-2);margin:0 0 var(--s5)}
+.vr .rg-done .row{display:flex;gap:var(--s3);justify-content:center;flex-wrap:wrap}
+
+@media(prefers-reduced-motion:reduce){
+  .vr .rg-f input,.vr .rg-f select,.vr .rg-f textarea{transition:none}
+}

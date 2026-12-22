@@ -1,9 +1,10 @@
 import {Foot} from '../helpers';
+import {BRASS,CraftShot} from '../crop';
 import {COMMISSION_PERCENT} from './config';
 import {go} from './ui';
 
 const STEPS=[
-  ['user-plus','Register once','Your phone number, your details and your bank account. It takes about ten minutes.'],
+  ['user-plus','Fill one simple page','Your name, your mobile number, what you make and your bank account.'],
   ['camera','Add your product','Four photos from different angles and one live photo taken here, so buyers know it is real.'],
   ['receipt','Get orders','Say Yes, pack within three days and print the label. We arrange the pickup.'],
   ['wallet','Get your money','You receive exactly the amount you asked for, in your bank account.'],
@@ -17,14 +18,17 @@ const POINTS=[
 
 export default function Landing(){
   return <>
-    <section className="sec" style={{paddingTop:18}}>
-      <div className="eyebrow">For artisans and makers</div>
-      <h1 style={{fontSize:30,margin:'6px 0 10px'}}>Sell your products on VanRozgar</h1>
-      <p style={{margin:'0 0 16px',maxWidth:620}}>Tribal and traditional artisans from anywhere in India can sell here. You list what you make, buyers across the country find it, and the money comes straight to your bank account.</p>
-      <div className="row" style={{gap:10,flexWrap:'wrap'}}>
-        <button className="b1" onClick={()=>go('#/sell/register')}>Register as a seller <i className="ti ti-arrow-right"></i></button>
-        <button className="b2" onClick={()=>go('#/sell/dashboard')}>I have already registered</button>
+    <section className="sec sl-hero" style={{paddingTop:18}}>
+      <div>
+        <div className="eyebrow">For artisans and makers</div>
+        <h1 style={{fontSize:30,margin:'6px 0 10px'}}>Sell your products on VanRozgar</h1>
+        <p style={{margin:'0 0 16px',maxWidth:620}}>Tribal and traditional artisans from anywhere in India can sell here. You list what you make, buyers across the country find it, and the money comes straight to your bank account.</p>
+        <div className="row" style={{gap:10,flexWrap:'wrap'}}>
+          <button className="b1" onClick={()=>go('#/sell/register')}>Register as a seller <i className="ti ti-arrow-right"></i></button>
+          <button className="b2" onClick={()=>go('#/sell/dashboard')}>I have already registered</button>
+        </div>
       </div>
+      <CraftShot p={BRASS} className="sl-hero-shot"/>
     </section>
 
     <section className="sec"><h2 style={{fontSize:22,marginBottom:12}}>How it works</h2>

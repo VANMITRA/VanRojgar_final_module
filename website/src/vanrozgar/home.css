@@ -22,8 +22,11 @@
 .vr header{background:var(--bg);border-bottom:1px solid var(--line)}
 .vr .top{max-width:var(--page);margin:0 auto;padding:var(--s4) var(--gut);gap:var(--s4)}
 .vr .logo{font-family:var(--f-head);font-size:25px;font-weight:600;letter-spacing:-.015em;color:var(--ink)}
+/* The search stops growing at 620px, so the space left over is pushed into this margin.
+   That keeps the buttons on the right at the same edge as the page below the header. */
 .vr .search{background:var(--card);border:1px solid var(--line-2);border-radius:var(--r-pill);
-  height:52px;padding:0 var(--s2) 0 var(--s5);gap:var(--s3);max-width:620px;box-shadow:var(--sh-1);
+  height:52px;padding:0 var(--s2) 0 var(--s5);gap:var(--s3);max-width:620px;margin-right:auto;
+  box-shadow:var(--sh-1);
   transition:border-color .2s var(--ease),box-shadow .2s var(--ease)}
 .vr .search:focus-within{border-color:var(--gold);box-shadow:var(--sh-2)}
 .vr .search>i{color:var(--ink-2);font-size:19px}

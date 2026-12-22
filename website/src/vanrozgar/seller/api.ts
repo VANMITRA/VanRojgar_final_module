@@ -49,6 +49,22 @@ export const sellerApi={
     if(code!=='123456')fail('bad_otp','That code is not right. Ask for a new one and try again.','code');
     return {verified:true};
   },
+  /* Pincode -> state and district, so the seller types six digits instead of two fields.
+     The mock below is a stand-in. It only knows the four postal ranges that were checked
+     against a source (Delhi, Haryana, Punjab, Himachal Pradesh) and it never guesses a
+     district, because a wrong district would be printed on real parcel labels. The real
+     backend answers from the India Post list and returns both. Either way the seller can
+     change what is filled in. */
+  async pincode(pin:string):Promise<{state:string,district:string,found:boolean}>{
+    if(!/^[1-9][0-9]{5}$/.test(pin))fail('bad_pincode','A pincode has 6 digits.','pincode');
+    if(USE_REAL_API)return http('GET','/seller/pincode/'+pin);
+    await wait(260);
+    const two=pin.slice(0,2);
+    const STATE:Record<string,string>={'11':'Delhi','12':'Haryana','13':'Haryana',
+      '14':'Punjab','15':'Punjab','16':'Punjab','17':'Himachal Pradesh'};
+    const state=STATE[two]||'';
+    return {state,district:'',found:!!state};
+  },
   /* Only the last 4 digits ever come back. The full number is never stored in the browser. */
   async bankCheck(input:{accountNumber:string,ifsc:string,name:string}):Promise<Seller['bank']>{
     if(!/^[0-9]{9,18}$/.test(input.accountNumber))fail('bad_account','Enter the account number as printed in your passbook.','accountNumber');

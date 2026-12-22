@@ -64,7 +64,7 @@ dark green, soft gold accents, serif headings, white cards, lots of space.
 | Page | URL | Status | Note |
 |---|---|---|---|
 | Sell on VanRozgar | `#/sell` | Done | |
-| Registration | `#/sell/register` | Done | Two steps, live photo, no Aadhaar copies |
+| Registration | `#/sell/register` | Done | **One page** (was 7 steps), own small header, no Aadhaar copies |
 | Approval status | `#/sell/status` | Done | |
 | Dashboard | `#/sell/dashboard` | Done | |
 | Add product | `#/sell/products/new` | Done | 4 photos + 1 live photo, 900 + 90 = 990 |
@@ -132,3 +132,29 @@ strip appears by itself when the connection drops; the footer and the menu reach
   person who writes Hindi well.
 - The pages were checked by reading the code and by the automated journey, not by screenshots:
   there is no headless browser in this project and none was added.
+
+
+---
+
+## The one-page seller registration
+
+`#/sell/register` was rebuilt as a single page. What it is made of:
+
+| File | What it holds |
+|---|---|
+| `website/src/vanrozgar/seller/Register.tsx` | The page: its own small header, four groups, the end |
+| `website/src/vanrozgar/seller/registerCheck.ts` | What the form holds and every check, with no screen in it, so it can be tested |
+| `website/src/vanrozgar/seller/register.css` | Only the layout. Every colour and size comes from `theme.css` |
+| `website/scripts/register.ts` | 63 checks: `npm run test:register` |
+
+Gone: the steps, the progress bar, Next and Back, the "check your details" step and the word
+"(optional)". Compulsory fields carry a red `*`; optional ones carry nothing.
+
+Still a mock, waiting for the backend:
+
+- **The pincode lookup** fills the state only for four postal ranges and never fills a district,
+  because a guessed district would be printed on a real parcel label. See
+  `GET /seller/pincode/:pincode` in `SELLER_API_CONTRACT.md`.
+- **The OTP** accepts `123456`. The test code is shown on the page only in a development build.
+- **The bank check** reads a name back from a made-up bank. An account ending in `0000` comes
+  back with a different name, to test the mismatch message.

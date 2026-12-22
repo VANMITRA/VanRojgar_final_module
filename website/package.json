@@ -11,7 +11,9 @@
     "lint": "tsc --noEmit",
     "test": "tsx --test src/utils/*.test.ts src/data/*.test.ts",
     "test:journey": "node scripts/run-journey.mjs",
-    "test:accounts": "node scripts/run-journey.mjs scripts/accounts.ts"
+    "test:accounts": "node scripts/run-journey.mjs scripts/accounts.ts",
+    "test:register": "node scripts/run-journey.mjs scripts/register.ts",
+    "test:register-page": "node scripts/run-journey.mjs scripts/registerPage.ts"
   },
   "dependencies": {
     "@hugeicons/core-free-icons": "^4.3.5",

@@ -1,221 +1,479 @@
-import {useState} from 'react';
+import {ReactNode,useEffect,useRef,useState} from 'react';
+import Logo from '../Logo';
+import LangSelect from '../LangSelect';
+import {useApp} from '../store';
+import {CARPET,CraftShot} from '../crop';
 import {STATES} from '../sell/states';
 import {sellerApi} from './api';
 import {COMMUNITY_LIST} from './mock';
-import type {BankCheck,Seller,SellerKind} from './types';
-import {Chip,ErrBox,go,useAction,useDraft} from './ui';
+import {CATEGORIES} from './config';
+import type {BankCheck,Seller} from './types';
+import {go,useDraft} from './ui';
+import {KEEP_OUT,NEEDED,RE,init,problems} from './registerCheck';
 import './seller.css';
+import './register.css';
 
-const NAMES=['Your number','Type of seller','Your details','Bank account','Community','Your story','Check and send'];
+/* ---------- small pieces ---------- */
+const Star=()=><span className="star" aria-hidden="true">*</span>;
 
-type V=Record<string,any>;
-const init:V={phone:'',verified:false,kind:'individual' as SellerKind,fullName:'',businessName:'',email:'',
-  state:'',district:'',pincode:'',craftType:'',pickupAddress:'',pan:'',artisanCardNumber:'',
-  gstNumber:'',companyRegNumber:'',udyamNumber:'',accountNumber:'',ifsc:'',otherPersonAccount:false,
-  hasCommunity:false,communityName:'',communityOther:'',livesIn:'',knownFor:'',materials:'',festivals:'',special:'',
-  story:'',agree:false};
+function Field({id,label,need,err,help,ok,wide,cls,children}:{
+  id:string,label:string,need?:boolean,err?:string,help?:ReactNode,ok?:string,
+  wide?:boolean,cls?:string,children:ReactNode}){
+  return <div className={`rg-f${err?' bad':''}${wide?' wide':''}${cls?' '+cls:''}`}>
+    <label htmlFor={id}>{label}{need&&<Star/>}</label>
+    {children}
+    {err&&<div className="rg-e" role="alert"><i className="ti ti-alert-circle" aria-hidden="true"></i><span>{err}</span></div>}
+    {!err&&ok&&<div className="rg-ok"><i className="ti ti-circle-check" aria-hidden="true"></i><span>{ok}</span></div>}
+    {!err&&help&&<div className="rg-h">{help}</div>}
+  </div>;
+}
 
-const L=({id,label,opt,children,err}:{id:string,label:string,opt?:boolean,children:any,err?:string})=>
-  <div><label htmlFor={id}>{label}{opt&&<span className="opt"> (optional)</span>}</label>{children}{err&&<div className="sl-e" role="alert">{err}</div>}</div>;
+/* Speech is used only if the browser already has it. No library is added for this. */
+const speech=()=>(window as any).SpeechRecognition||(window as any).webkitSpeechRecognition;
+
+/* The header on this page: the name, the language, dark mode and Help. Nothing else. */
+function RegHeader(){
+  const a=useApp();
+  return <header className="rg-head"><div className="rg-head-in">
+    <div className="logo" onClick={()=>go('#/')} role="link" tabIndex={0}
+      onKeyDown={e=>{if(e.key==='Enter')go('#/')}}><Logo/></div>
+    <LangSelect/>
+    <button className="ib" aria-label={a.t('Switch theme')} title={a.t('Switch theme')}
+      onClick={a.toggleTheme}><i className={`ti ti-${a.theme==='dark'?'sun':'moon'}`}></i></button>
+    <button className="b2" onClick={()=>go('#/care')}>{a.t('Help')}</button>
+  </div></header>;
+}
 
 export default function Register(){
-  const d=useDraft('seller-register',init);
+  const a=useApp();
+  const d=useDraft('seller-register',init,k=>KEEP_OUT.has(k));
   const {v,set}=d;
-  const [step,setStep]=useState(0);
-  const [errs,setErrs]=useState<Record<string,string>>({});
-  const [otpSent,setOtpSent]=useState(false),[otp,setOtp]=useState('');
-  const [bank,setBank]=useState<BankCheck|null>(null);
+
+  const [touched,setTouched]=useState<Record<string,boolean>>({});
+  const [tried,setTried]=useState(false);
+  const [otpOpen,setOtpOpen]=useState(false),[otp,setOtp]=useState(''),[otpErr,setOtpErr]=useState('');
+  const [otpBusy,setOtpBusy]=useState(false),[devCode,setDevCode]=useState('');
+  const [pinBusy,setPinBusy]=useState(false),[pinNote,setPinNote]=useState('');
+  const [bank,setBank]=useState<BankCheck|null>(null),[bankBusy,setBankBusy]=useState(false);
+  const [acctHidden,setAcctHidden]=useState(false),[panHidden,setPanHidden]=useState(false);
+  const [hearing,setHearing]=useState(false);
+  const [sending,setSending]=useState(false),[sendErr,setSendErr]=useState('');
+  const fileRef=useRef<HTMLInputElement>(null);
   const [done,setDone]=useState<Seller|null>(null);
-  const act=useAction();
 
-  const E=(e:Record<string,string>)=>{setErrs(e);const k=Object.keys(e)[0];if(k)setTimeout(()=>document.getElementById(k)?.focus(),0);return !!k};
-  const F=({id,label,opt,type='text',max,im,ph}:{id:string,label:string,opt?:boolean,type?:string,max?:number,im?:boolean,ph?:string})=>
-    <L id={id} label={label} opt={opt} err={errs[id]}>
-      <input id={id} type={type} maxLength={max} placeholder={ph} inputMode={im?'numeric':undefined} value={v[id]}
-        onChange={e=>{set(id)(im?e.target.value.replace(/\D/g,''):e.target.value);setErrs(p=>({...p,[id]:''}))}}/></L>;
+  const errs=problems(v,bank);
+  const show=(k:string)=>(tried||touched[k])?errs[k]:'';
+  const blur=(k:string)=>()=>setTouched(p=>({...p,[k]:true}));
+  const onText=(k:string)=>(e:any)=>set(k)(e.target.value);
+  const onDigits=(k:string,max:number)=>(e:any)=>set(k)(e.target.value.replace(/\D/g,'').slice(0,max));
 
-  /* ---- step checks ---- */
-  const next=()=>{
-    const e:Record<string,string>={};
-    if(step===0){if(!v.verified)e.phone='Verify your number with the OTP before going on.'}
-    if(step===2){
-      if(!v.fullName.trim())e.fullName='Please type your full name.';
-      if(!v.state)e.state='Choose your state.';
-      if(!v.district.trim())e.district='Type your district.';
-      if(!/^[0-9]{6}$/.test(v.pincode))e.pincode='A pincode has 6 digits.';
-      if(!v.craftType.trim())e.craftType='What do you make? For example baskets, or Warli painting.';
-      if(!v.pickupAddress.trim())e.pickupAddress='We need the address where the parcel will be collected.';
-      if(v.pan&&!/^[A-Z]{5}[0-9]{4}[A-Z]$/.test(v.pan.toUpperCase()))e.pan='A PAN looks like ABCDE1234F. You may leave it empty.';
-    }
-    if(step===3&&(!bank||bank.status==='pending'))e.accountNumber='Check your bank account before going on.';
-    if(step===4&&v.hasCommunity){
-      if(!v.communityName)e.communityName='Choose your community, or choose Other.';
-      if(v.communityName==='Other'&&!v.communityOther.trim())e.communityOther='Type the name of your community.';
-      if(!v.livesIn.trim())e.livesIn='Where does your community live?';
-      if(!v.knownFor.trim())e.knownFor='What is it known for making?';
-    }
-    if(E(e))return;
-    setErrs({});setStep(s=>Math.min(6,s+1));scrollTo(0,0);
+  /* ---- the code on the mobile number ---- */
+  const sendOtp=async()=>{
+    setOtpErr('');setOtpBusy(true);
+    try{
+      const r=await sellerApi.sendOtp(v.phone);
+      setOtpOpen(true);setOtp('');
+      /* The test code is shown while the site is being built, never in the real site. */
+      if(import.meta.env.DEV===true)setDevCode(r.devCode||'');
+    }catch(err:any){setOtpErr(err?.message||'The code could not be sent. Please try again.')}
+    finally{setOtpBusy(false)}
+  };
+  /* Six digits are enough: the code checks itself, with no extra button to press. */
+  useEffect(()=>{
+    if(otp.length!==6||v.phoneVerified)return;
+    let on=true;setOtpBusy(true);setOtpErr('');
+    sellerApi.verifyOtp(v.phone,otp)
+      .then(()=>{if(on){set('phoneVerified')(true);setOtpOpen(false);setDevCode('')}})
+      .catch(e=>{if(on)setOtpErr(e?.message||'That code is not right.')})
+      .finally(()=>{if(on)setOtpBusy(false)});
+    return()=>{on=false};
+    /* eslint-disable-next-line react-hooks/exhaustive-deps */
+  },[otp]);
+  const changeNumber=()=>{set('phoneVerified')(false);setOtpOpen(false);setOtp('');setOtpErr('');setDevCode('')};
+
+  /* ---- the pincode fills the state and the district ---- */
+  useEffect(()=>{
+    if(!RE.pincode.test(v.pincode)){setPinNote('');return}
+    let on=true;setPinBusy(true);
+    sellerApi.pincode(v.pincode).then(r=>{
+      if(!on)return;
+      if(r.state)set('state')(r.state);
+      if(r.district)set('district')(r.district);
+      setPinNote(r.found&&r.district?'Filled in for you. Change it if it is wrong.'
+        :r.found?'Please write your district.'
+        :'We could not find this pincode. Please choose your state and write your district.');
+    }).catch(()=>{if(on)setPinNote('')}).finally(()=>{if(on)setPinBusy(false)});
+    return()=>{on=false};
+    /* eslint-disable-next-line react-hooks/exhaustive-deps */
+  },[v.pincode]);
+
+  /* ---- the bank account checks itself once both boxes are filled ---- */
+  useEffect(()=>{
+    const acc=v.accountNumber,ifsc=String(v.ifsc||'').toUpperCase();
+    if(!RE.account.test(acc)||!RE.ifsc.test(ifsc)){setBank(null);return}
+    let on=true;const t=setTimeout(()=>{
+      setBankBusy(true);
+      sellerApi.bankCheck({accountNumber:acc,ifsc,name:v.fullName||'-'})
+        .then(r=>{if(on)setBank(r)})
+        .catch(()=>{if(on)setBank({accountLast4:acc.slice(-4),ifsc,status:'failed',
+          message:'We could not reach the bank. You can still send the form; the team will check it.'})})
+        .finally(()=>{if(on)setBankBusy(false)});
+    },600);
+    return()=>{on=false;clearTimeout(t)};
+    /* eslint-disable-next-line react-hooks/exhaustive-deps */
+  },[v.accountNumber,v.ifsc,v.fullName]);
+
+  /* ---- the photo ---- */
+  const pickPhoto=(e:any)=>{
+    const f=e.target.files?.[0];if(!f)return;
+    const r=new FileReader();
+    r.onload=()=>{
+      const img=new Image();
+      img.onload=()=>{
+        /* Shrunk here, so a large camera photo does not fill the browser's small store. */
+        const side=320,c=document.createElement('canvas');c.width=side;c.height=side;
+        const s=Math.min(img.width,img.height);
+        c.getContext('2d')!.drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,side,side);
+        set('photo')(c.toDataURL('image/jpeg',0.8));
+      };
+      img.src=String(r.result);
+    };
+    r.readAsDataURL(f);
+    e.target.value='';
   };
 
-  const sendOtp=()=>act.run(()=>sellerApi.sendOtp(v.phone),()=>{setOtpSent(true);setErrs({})});
-  const verify=()=>act.run(()=>sellerApi.verifyOtp(v.phone,otp),()=>set('verified')(true));
-  const check=()=>act.run(()=>sellerApi.bankCheck({accountNumber:v.accountNumber,ifsc:v.ifsc,name:v.fullName}),r=>{setBank(r);setErrs({})});
+  /* ---- the microphone on the story ---- */
+  const listen=()=>{
+    const S=speech();if(!S)return;
+    const rec=new S();
+    rec.lang=a.lang==='hi'?'hi-IN':a.lang==='mr'?'mr-IN':'en-IN';
+    rec.interimResults=false;rec.continuous=false;
+    rec.onresult=(ev:any)=>{
+      const said=Array.from(ev.results).map((x:any)=>x[0].transcript).join(' ').trim();
+      if(said)set('story')((v.story?v.story+' ':'')+said);
+    };
+    rec.onend=()=>setHearing(false);
+    rec.onerror=()=>setHearing(false);
+    setHearing(true);rec.start();
+  };
 
-  const submit=()=>{
-    if(!v.agree){E({agree:'Please tick the box to agree to the terms.'});return}
+  /* ---- send ---- */
+  const submit=async()=>{
+    setTried(true);setSendErr('');
+    const e=problems(v,bank);
+    const first=NEEDED.map(n=>n[0]).find(k=>e[k])||Object.keys(e)[0];
+    if(first){
+      const el=document.getElementById(first);
+      el?.scrollIntoView({block:'center',behavior:'smooth'});
+      setTimeout(()=>el?.focus({preventScroll:true}),320);
+      return;
+    }
+    const craft=[...v.crafts.filter((c:string)=>c!=='Other'),v.craftOther.trim()].filter(Boolean).join(', ');
     const payload:any={
-      kind:v.kind,fullName:v.fullName.trim(),businessName:v.businessName.trim()||undefined,
+      kind:v.kind,fullName:v.fullName.trim(),
+      businessName:v.kind==='business'?v.businessName.trim():undefined,
       phone:v.phone,phoneVerified:true,email:v.email.trim()||undefined,
-      state:v.state,district:v.district.trim(),pincode:v.pincode,craftType:v.craftType.trim(),
-      pickupAddress:v.pickupAddress.trim(),panLast4:v.pan?v.pan.slice(-4):undefined,
+      photoUrl:v.photo||undefined,photoConsent:v.photo?!!v.photoConsent:undefined,
+      state:v.state,district:v.district.trim(),pincode:v.pincode,craftType:craft,
+      pickupAddress:v.pickupAddress.trim(),
+      panLast4:v.pan.trim()?v.pan.trim().toUpperCase().slice(-4):undefined,
       artisanCardNumber:v.kind==='individual'?v.artisanCardNumber.trim()||undefined:undefined,
-      gstNumber:v.kind==='business'?v.gstNumber.trim()||undefined:undefined,
+      gstNumber:v.kind==='business'?v.gstNumber.trim().toUpperCase()||undefined:undefined,
       companyRegNumber:v.kind==='business'?v.companyRegNumber.trim()||undefined:undefined,
       udyamNumber:v.kind==='business'?v.udyamNumber.trim()||undefined:undefined,
-      bank:{...bank,otherPersonAccount:v.otherPersonAccount},
-      hasCommunity:v.hasCommunity,
-      community:v.hasCommunity?{id:'',name:v.communityName==='Other'?v.communityOther.trim():v.communityName,
-        isOther:v.communityName==='Other',livesIn:v.livesIn,knownFor:v.knownFor,
-        materials:v.materials,festivals:v.festivals,special:v.special}:undefined,
+      bank:{...(bank||{accountLast4:v.accountNumber.slice(-4),ifsc:v.ifsc.toUpperCase(),status:'pending'}),
+        otherPersonAccount:!!v.familyAccount},
+      hasCommunity:v.hasCommunity==='yes',
+      community:v.hasCommunity==='yes'?{id:'',
+        name:v.communityName==='Other'?v.communityOther.trim():v.communityName,
+        isOther:v.communityName==='Other',livesIn:v.livesIn.trim(),knownFor:v.knownFor.trim(),
+        materials:v.materials.trim(),festivals:v.festivals.trim(),special:v.special.trim()}:undefined,
       story:v.story.trim()||undefined,
     };
-    act.run(()=>sellerApi.register(payload),s=>{d.clear();setDone(s)});
+    setSending(true);
+    try{const s=await sellerApi.register(payload);d.clear();setDone(s)}
+    catch(err:any){setSendErr(err?.message||'Your details could not be sent. Please try again.')}
+    finally{setSending(false)}
   };
 
-  if(done)return <div className="sl sl-wide"><div className="sl-main">
-    <div className="sl-card" style={{textAlign:'center'}}>
-      <i className="ti ti-circle-check" style={{fontSize:40,color:'var(--g)'}}></i>
-      <h2 style={{margin:'8px 0'}}>Your details have been sent</h2>
-      <p className="sub">The VanRozgar team is checking them. We will tell you as soon as you are approved. It usually takes about a day.</p>
-      <div style={{margin:'12px 0'}}><Chip s="waiting"/></div>
-      <div className="row" style={{gap:8,justifyContent:'center'}}>
-        <button className="b1" onClick={()=>go('#/sell/status')}>See my status</button>
-        <button className="b2" onClick={()=>go('#/sell/dashboard')}>Go to my dashboard</button></div>
-    </div></div></div>;
+  /* ---------- after sending ---------- */
+  if(done)return <><RegHeader/><div className="rg-done">
+    <div className="tick"><i className="ti ti-circle-check" aria-hidden="true"></i></div>
+    <h1>Thank you!</h1>
+    <p>We will check your details and tell you soon. It usually takes about a day.</p>
+    <div className="row">
+      <button className="b1" onClick={()=>go('#/sell/status')}>See my approval status</button>
+      <button className="b2" onClick={()=>go('#/')}>Go to the shop</button></div>
+  </div></>;
 
-  return <div className="sl sl-wide"><div className="sl-main">
-    <div className="sl-head"><div><h2>Register as a seller</h2>
-      <div className="sub">Step {step+1} of 7 &middot; {NAMES[step]}</div></div></div>
-    <div className="sl-steps" role="progressbar" aria-valuenow={step+1} aria-valuemin={1} aria-valuemax={7} aria-label="Registration progress">
-      {NAMES.map((n,i)=><div key={n} className={i<=step?'on':''}/>)}</div>
+  const missing=tried?NEEDED.filter(n=>errs[n[0]]).map(n=>n[1]):[];
+  const seen=new Set<string>();
+  const missingOnce=missing.filter(m=>!seen.has(m)&&seen.add(m));
 
-    <div className="sl-card"><div className="sl-f">
-      {step===0&&<>
-        <p className="sub">We send a 6-digit code to this number. One phone number is one seller account.</p>
-        <L id="phone" label="Mobile number" err={errs.phone}>
-          <input id="phone" type="tel" inputMode="numeric" maxLength={10} placeholder="10-digit number" readOnly={v.verified}
-            value={v.phone} onChange={e=>{set('phone')(e.target.value.replace(/\D/g,''));set('verified')(false);setOtpSent(false)}}/></L>
-        {v.verified?<div><Chip s="approved"/> <span className="sub">This number is verified.</span></div>
-        :<>{!otpSent
-            ?<button type="button" className="b2" disabled={act.busy} onClick={sendOtp}>{act.busy?'Sending...':'Send the code'}</button>
-            :<><L id="otp" label="The 6-digit code"><input id="otp" inputMode="numeric" maxLength={6} value={otp} onChange={e=>setOtp(e.target.value.replace(/\D/g,''))}/></L>
-              <div className="row" style={{gap:8}}>
-                <button type="button" className="b1" disabled={act.busy||otp.length<6} onClick={verify}>Check the code</button>
-                <button type="button" className="b2" disabled={act.busy} onClick={sendOtp}>Send it again</button></div>
-              <div className="sl-help">While SMS is being approved, the test code is 123456.</div></>}
-        </>}</>}
-
-      {step===1&&<>
-        <L id="kind" label="What are you?">
-          <div className="sl-yn" id="kind">
-            <button type="button" className={v.kind==='individual'?'on':''} onClick={()=>set('kind')('individual')}>I am an artisan</button>
-            <button type="button" className={v.kind==='business'?'on':''} onClick={()=>set('kind')('business')}>We are a business or group</button>
-          </div></L>
-        <p className="sub">{v.kind==='individual'
-          ?'You will get a Verified Seller badge after the team checks your details.'
-          :'You will get a Verified Business badge. Company details are optional: you can sell without them.'}</p>
-        {v.kind==='individual'
-          ?F({id:'artisanCardNumber',label:'Artisan ID card (Pehchan) number',opt:true})
-          :<>{F({id:'gstNumber',label:'GST number',opt:true})}{F({id:'companyRegNumber',label:'Company registration number',opt:true})}{F({id:'udyamNumber',label:'Udyam number',opt:true})}</>}
-      </>}
-
-      {step===2&&<>
-        {F({id:'fullName',label:'Your full name'})}
-        {F({id:'businessName',label:'Business name',opt:true})}
-        {F({id:'email',label:'Email',opt:true,type:'email'})}
-        <div className="sl-two">
-          <L id="state" label="State" err={errs.state}>
-            <select id="state" value={v.state} onChange={e=>{set('state')(e.target.value);setErrs(p=>({...p,state:''}))}}>
-              <option value="">Choose</option>{STATES.map((s:string)=><option key={s}>{s}</option>)}</select></L>
-          {F({id:'district',label:'District'})}
-        </div>
-        <div className="sl-two">{F({id:'pincode',label:'Pincode',im:true,max:6})}{F({id:'craftType',label:'What do you make?',ph:'Baskets, Warli painting'})}</div>
-        <L id="pickupAddress" label="Pickup address" err={errs.pickupAddress}>
-          <textarea id="pickupAddress" value={v.pickupAddress} onChange={e=>{set('pickupAddress')(e.target.value);setErrs(p=>({...p,pickupAddress:''}))}}/>
-          <div className="sl-help">Where the delivery person will collect the parcel. Only the VanRozgar team sees this.</div></L>
-        {F({id:'pan',label:'PAN',opt:true,max:10,ph:'ABCDE1234F'})}
-        <div className="sl-help">We never ask for an Aadhaar copy, and we never store one.</div>
-      </>}
-
-      {step===3&&<>
-        <p className="sub">We send &#8377;1 to your account to read back the name on it. Your money comes to this account.</p>
-        {F({id:'accountNumber',label:'Account number',im:true,max:18})}
-        <L id="ifsc" label="IFSC" err={errs.ifsc}>
-          <input id="ifsc" maxLength={11} placeholder="SBIN0001234" value={v.ifsc}
-            onChange={e=>{set('ifsc')(e.target.value.toUpperCase());setErrs(p=>({...p,ifsc:''}))}}/></L>
-        <button type="button" className="b2" disabled={act.busy} onClick={check}>{act.busy?'Checking...':'Check this account'}</button>
-        {bank&&<div className="sl-card" style={{marginBottom:0}}>
-          <Chip s={bank.status}/>
-          <div className="sl-row"><span>Account</span><b>&bull;&bull;&bull;&bull; {bank.accountLast4}</b></div>
-          <div className="sl-row"><span>Name at the bank</span><b>{bank.nameFromBank}</b></div>
-          <div className="sl-help">{bank.message}</div>
-        </div>}
-        <label className="sl-chk"><input type="checkbox" checked={v.otherPersonAccount} onChange={e=>set('otherPersonAccount')(e.target.checked)}/>
-          <span>This account belongs to a family member. The team will approve it.</span></label>
-        <div className="sl-help">Your account number is never kept in this browser. Only the last 4 digits are shown.</div>
-      </>}
-
-      {step===4&&<>
-        <L id="hasCommunity" label="Do you belong to a particular community?">
-          <div className="sl-yn" id="hasCommunity">
-            <button type="button" className={v.hasCommunity?'on':''} onClick={()=>set('hasCommunity')(true)}>Yes</button>
-            <button type="button" className={!v.hasCommunity?'on':''} onClick={()=>set('hasCommunity')(false)}>No</button></div></L>
-        {!v.hasCommunity
-          ?<p className="sub">That is fine. No community will be shown on your products.</p>
-          :<>
-          <L id="communityName" label="Community name" err={errs.communityName}>
-            <select id="communityName" value={v.communityName} onChange={e=>{set('communityName')(e.target.value);setErrs(p=>({...p,communityName:''}))}}>
-              <option value="">Choose</option>{COMMUNITY_LIST.map(c=><option key={c}>{c}</option>)}</select></L>
-          {v.communityName==='Other'&&F({id:'communityOther',label:'Type the name'})}
-          {F({id:'livesIn',label:'Where does your community live?'})}
-          {F({id:'knownFor',label:'What is it known for making?'})}
-          {F({id:'materials',label:'Special materials or techniques',opt:true})}
-          {F({id:'festivals',label:'Festivals or traditions',opt:true})}
-          <L id="special" label="What makes your craft special?" opt><textarea id="special" value={v.special} onChange={e=>set('special')(e.target.value)}/></L>
-          <div className="sl-help">The team uses these notes to write the community page. Nothing is published without checking.</div></>}
-      </>}
-
-      {step===5&&<>
-        <L id="story" label="Tell us about yourself and your work" opt>
-          <textarea id="story" value={v.story} onChange={e=>set('story')(e.target.value)}
-            placeholder="I have been making bamboo baskets for twenty years. My mother taught me..."/></L>
-        <div className="sl-help">You can leave this empty and add it later from My profile.</div>
-      </>}
-
-      {step===6&&<>
-        <h3>Please check your details</h3>
-        <div>
-          {[['Phone',v.phone],['Type',v.kind==='individual'?'Artisan':'Business or group'],['Name',v.fullName],
-            ['Business',v.businessName||'-'],['Place',[v.district,v.state].filter(Boolean).join(', ')],
-            ['Craft',v.craftType],['Bank',bank?`•••• ${bank.accountLast4}`:'-'],
-            ['Community',v.hasCommunity?(v.communityName==='Other'?v.communityOther:v.communityName):'Not given']]
-            .map(r=><div key={r[0]} className="sl-row"><span>{r[0]}</span><b>{r[1]||'-'}</b></div>)}
-        </div>
-        <label className="sl-chk" id="agree"><input type="checkbox" checked={v.agree} onChange={e=>{set('agree')(e.target.checked);setErrs({})}}/>
-          <span>I agree to the <a href="#/terms" target="_blank" rel="noopener">Terms of use</a> and the <a href="#/privacy" target="_blank" rel="noopener">Privacy policy</a>.</span></label>
-        {errs.agree&&<div className="sl-e" role="alert">{errs.agree}</div>}
-      </>}
-
-      {act.err&&<ErrBox msg={act.err}/>}
-
-      <div className="row" style={{gap:8,marginTop:4}}>
-        {step>0&&<button type="button" className="b2" onClick={()=>{setStep(s=>s-1);setErrs({});scrollTo(0,0)}}>Back</button>}
-        {step<6
-          ?<button type="button" className="b1" onClick={next}>Next <i className="ti ti-arrow-right"></i></button>
-          :<button type="button" className="b1" disabled={act.busy} onClick={submit}>{act.busy?'Sending...':'Send for approval'}</button>}
+  return <><RegHeader/><div className="rg">
+    {/* ---------- the top ---------- */}
+    <div className="rg-top">
+      <div>
+        <h1>Start selling on VanRozgar</h1>
+        <p>Fill this once. Our team will check it and tell you.</p>
+        <div className="rg-need">Fields with a red <Star/> are needed.</div>
       </div>
-      <div className="sl-help">What you type is kept while you finish the form, except your bank and PAN details.</div>
-    </div></div>
-  </div></div>;
+      <CraftShot p={CARPET} className="rg-shot"/>
+    </div>
+
+    {/* ---------- 1. about you ---------- */}
+    <section className="rg-card">
+      <h2><i className="ti ti-user" aria-hidden="true"></i>About you</h2>
+      <div className="rg-g">
+        <Field id="fullName" label="Full name" need err={show('fullName')}>
+          <input id="fullName" value={v.fullName} autoComplete="name"
+            onChange={onText('fullName')} onBlur={blur('fullName')}/></Field>
+
+        <Field id="phone" label="Mobile number" need err={show('phone')}
+          ok={v.phoneVerified?'Verified':''}
+          help={v.phoneVerified?'':'We send a 6-digit code to this number.'}>
+          <div className="rg-in">
+            <input id="phone" type="tel" inputMode="numeric" autoComplete="tel" maxLength={10}
+              value={v.phone} readOnly={v.phoneVerified}
+              onChange={e=>{onDigits('phone',10)(e);set('phoneVerified')(false);setOtpOpen(false);setOtp('')}}
+              onBlur={blur('phone')}/>
+            {v.phoneVerified
+              ?<button type="button" className="inb quiet" onClick={changeNumber}>Change</button>
+              :<button type="button" className="inb" disabled={!RE.phone.test(v.phone)||otpBusy}
+                onClick={sendOtp}>{otpBusy&&!otpOpen?'Sending…':otpOpen?'Send again':'Send OTP'}</button>}
+          </div></Field>
+
+        {/* the code box opens under the number and checks itself */}
+        {otpOpen&&!v.phoneVerified&&<Field id="otp" label="The 6-digit code" cls="tiny"
+          err={otpErr} help={otpBusy?'Checking…':'It checks itself once you have typed all six.'}>
+          <input id="otp" inputMode="numeric" autoComplete="one-time-code" maxLength={6}
+            value={otp} onChange={e=>{setOtp(e.target.value.replace(/\D/g,'').slice(0,6));setOtpErr('')}}/>
+          {/* Development only: Vite removes this from the real site. */}
+          {import.meta.env.DEV===true&&devCode?<div className="rg-h">Test code: {devCode}</div>:null}
+        </Field>}
+
+        <Field id="email" label="Email" err={show('email')} help="So we can write to you.">
+          <input id="email" type="email" autoComplete="email" value={v.email}
+            onChange={onText('email')} onBlur={blur('email')}/></Field>
+
+        <Field id="photo" label="Your photo">
+          <div className="rg-photo">
+            <div className="pv">{v.photo
+              ?<img src={v.photo} alt="Your photo"/>
+              :<i className="ti ti-user" aria-hidden="true"></i>}</div>
+            <button type="button" className="b2" onClick={()=>fileRef.current?.click()}>
+              {v.photo?'Change photo':'Add photo'}</button>
+            <input ref={fileRef} id="photo" type="file" accept="image/*"
+              style={{display:'none'}} onChange={pickPhoto}/>
+            {v.photo&&<button type="button" className="b2" onClick={()=>{set('photo')('');set('photoConsent')(false)}}>Remove</button>}
+          </div>
+          {v.photo&&<label className="rg-chk" style={{marginTop:12}}>
+            <input type="checkbox" checked={v.photoConsent}
+              onChange={e=>set('photoConsent')(e.target.checked)}/>
+            <span>You may show my photo on my seller page.</span></label>}
+        </Field>
+
+        <div className="wide">
+          <div className="rg-f"><label>I sell as</label>
+            <div className="rg-pick">
+              <button type="button" className={v.kind==='individual'?'on':''}
+                aria-pressed={v.kind==='individual'} onClick={()=>set('kind')('individual')}>
+                <i className="ti ti-hand-finger" aria-hidden="true"></i>
+                <span><b>Myself</b><span>I make and sell my own work.</span></span></button>
+              <button type="button" className={v.kind==='business'?'on':''}
+                aria-pressed={v.kind==='business'} onClick={()=>set('kind')('business')}>
+                <i className="ti ti-building-store" aria-hidden="true"></i>
+                <span><b>Business or group</b><span>A shop, a company or a self-help group.</span></span></button>
+            </div></div>
+        </div>
+
+        {v.kind==='individual'
+          ?<Field id="artisanCardNumber" label="Pehchan card number" cls="short"
+            help="If you have an artisan ID card.">
+            <input id="artisanCardNumber" value={v.artisanCardNumber}
+              onChange={onText('artisanCardNumber')}/></Field>
+          :<>
+            <Field id="businessName" label="Business name" need err={show('businessName')}>
+              <input id="businessName" value={v.businessName} autoComplete="organization"
+                onChange={onText('businessName')} onBlur={blur('businessName')}/></Field>
+            <Field id="gstNumber" label="GST number" err={show('gstNumber')}>
+              <input id="gstNumber" maxLength={15} value={v.gstNumber}
+                onChange={e=>set('gstNumber')(e.target.value.toUpperCase())}
+                onBlur={blur('gstNumber')}/></Field>
+            <Field id="companyRegNumber" label="Company number">
+              <input id="companyRegNumber" value={v.companyRegNumber}
+                onChange={onText('companyRegNumber')}/></Field>
+            <Field id="udyamNumber" label="Udyam number">
+              <input id="udyamNumber" value={v.udyamNumber} onChange={onText('udyamNumber')}/></Field>
+          </>}
+      </div>
+    </section>
+
+    {/* ---------- 2. craft and address ---------- */}
+    <section className="rg-card">
+      <h2><i className="ti ti-basket" aria-hidden="true"></i>Your craft and address</h2>
+      <div className="rg-g">
+        <div className="wide">
+          <div className={`rg-f${show('crafts')?' bad':''}`} id="crafts" tabIndex={-1}>
+            <label>What do you make?<Star/></label>
+            <div className="rg-chips">{CATEGORIES.map(c=>
+              <button key={c} type="button" aria-pressed={v.crafts.includes(c)}
+                className={v.crafts.includes(c)?'on':''}
+                onClick={()=>{setTouched(p=>({...p,crafts:true}));
+                  set('crafts')(v.crafts.includes(c)?v.crafts.filter((x:string)=>x!==c):[...v.crafts,c])}}>
+                {c}</button>)}</div>
+            {show('crafts')&&<div className="rg-e" role="alert">
+              <i className="ti ti-alert-circle" aria-hidden="true"></i><span>{show('crafts')}</span></div>}
+            {!show('crafts')&&<div className="rg-h">Tap one or more.</div>}
+          </div>
+        </div>
+        {v.crafts.includes('Other')&&
+          <Field id="craftOther" label="Tell us what you make" need wide err={show('craftOther')}>
+            <input id="craftOther" value={v.craftOther} placeholder="Bamboo baskets"
+              onChange={onText('craftOther')} onBlur={blur('craftOther')}/></Field>}
+
+        <Field id="pincode" label="Pincode" need wide cls="tiny" err={show('pincode')}
+          help={pinBusy?'Looking…':pinNote}>
+          <input id="pincode" inputMode="numeric" autoComplete="postal-code" maxLength={6}
+            value={v.pincode} onChange={onDigits('pincode',6)} onBlur={blur('pincode')}/></Field>
+
+        <Field id="state" label="State" need err={show('state')}>
+          <select id="state" value={v.state} onChange={onText('state')} onBlur={blur('state')}>
+            <option value="">Choose</option>
+            {STATES.map((s:string)=><option key={s}>{s}</option>)}</select></Field>
+
+        <Field id="district" label="District" need err={show('district')}>
+          <input id="district" value={v.district} onChange={onText('district')}
+            onBlur={blur('district')}/></Field>
+
+        <Field id="pickupAddress" label="Pickup address" need wide err={show('pickupAddress')}
+          help="Only our team sees this.">
+          <textarea id="pickupAddress" autoComplete="street-address" value={v.pickupAddress}
+            onChange={onText('pickupAddress')} onBlur={blur('pickupAddress')}/></Field>
+      </div>
+    </section>
+
+    {/* ---------- 3. money ---------- */}
+    <section className="rg-card">
+      <h2><i className="ti ti-wallet" aria-hidden="true"></i>Where should we send your money?</h2>
+      <div className="rg-g">
+        <Field id="accountNumber" label="Account number" need err={show('accountNumber')}
+          help="Your money comes here.">
+          {acctHidden&&RE.account.test(v.accountNumber)
+            ?<div className="rg-in">
+              <input id="accountNumber" readOnly value={'•••• •••• '+v.accountNumber.slice(-4)}/>
+              <button type="button" className="inb quiet"
+                onClick={()=>{setAcctHidden(false);set('accountNumber')('')}}>Change</button></div>
+            :<input id="accountNumber" inputMode="numeric" maxLength={18} value={v.accountNumber}
+              onChange={onDigits('accountNumber',18)}
+              onBlur={()=>{blur('accountNumber')();if(RE.account.test(v.accountNumber))setAcctHidden(true)}}/>}
+        </Field>
+
+        <Field id="ifsc" label="IFSC" need cls="short" err={show('ifsc')}>
+          <input id="ifsc" maxLength={11} placeholder="SBIN0001234" value={v.ifsc}
+            onChange={e=>set('ifsc')(e.target.value.toUpperCase().slice(0,11))}
+            onBlur={blur('ifsc')}/></Field>
+
+        <Field id="pan" label="PAN" cls="short" err={show('pan')}>
+          {panHidden&&RE.pan.test(String(v.pan).toUpperCase())
+            ?<div className="rg-in">
+              <input id="pan" readOnly value={'••••••'+String(v.pan).toUpperCase().slice(-4)}/>
+              <button type="button" className="inb quiet"
+                onClick={()=>{setPanHidden(false);set('pan')('')}}>Change</button></div>
+            :<input id="pan" maxLength={10} placeholder="ABCDE1234F" value={v.pan}
+              onChange={e=>set('pan')(e.target.value.toUpperCase().slice(0,10))}
+              onBlur={()=>{blur('pan')();if(RE.pan.test(String(v.pan).toUpperCase()))setPanHidden(true)}}/>}
+        </Field>
+
+        <div className="wide">
+          {bankBusy&&<div className="rg-h">Checking your account…</div>}
+          {!bankBusy&&bank&&(v.familyAccount
+            ?<div className="rg-h"><i className="ti ti-info-circle" aria-hidden="true"></i> Our team will check this account.</div>
+            :bank.status==='matched'
+              ?<div className="rg-ok"><i className="ti ti-circle-check" aria-hidden="true"></i>
+                <span>Name matches: {bank.nameFromBank}</span></div>
+              :<div className="rg-h">{bank.message}</div>)}
+          <label className="rg-chk" style={{marginTop:12}}>
+            <input type="checkbox" checked={v.familyAccount}
+              onChange={e=>set('familyAccount')(e.target.checked)}/>
+            <span>This is a family member's account.</span></label>
+          <div className="rg-h">We never keep your full account number or PAN in this browser.</div>
+        </div>
+      </div>
+    </section>
+
+    {/* ---------- 4. community and story ---------- */}
+    <section className="rg-card">
+      <h2><i className="ti ti-users" aria-hidden="true"></i>Your community and story</h2>
+      <div className="rg-g">
+        <div className="wide">
+          <div className={`rg-f${show('hasCommunity')?' bad':''}`}>
+            <label id="hasCommunity" tabIndex={-1}>Do you belong to a particular community?<Star/></label>
+            <div className="rg-yn">
+              <button type="button" aria-pressed={v.hasCommunity==='yes'}
+                className={v.hasCommunity==='yes'?'on':''}
+                onClick={()=>{setTouched(p=>({...p,hasCommunity:true}));set('hasCommunity')('yes')}}>Yes</button>
+              <button type="button" aria-pressed={v.hasCommunity==='no'}
+                className={v.hasCommunity==='no'?'on':''}
+                onClick={()=>{setTouched(p=>({...p,hasCommunity:true}));set('hasCommunity')('no')}}>No</button>
+            </div>
+            {show('hasCommunity')&&<div className="rg-e" role="alert">
+              <i className="ti ti-alert-circle" aria-hidden="true"></i><span>{show('hasCommunity')}</span></div>}
+          </div>
+        </div>
+
+        {v.hasCommunity==='yes'&&<>
+          <Field id="communityName" label="Community name" need err={show('communityName')}>
+            <select id="communityName" value={v.communityName}
+              onChange={onText('communityName')} onBlur={blur('communityName')}>
+              <option value="">Choose</option>
+              {COMMUNITY_LIST.map(c=><option key={c}>{c}</option>)}</select></Field>
+          {v.communityName==='Other'&&
+            <Field id="communityOther" label="Write the name" need err={show('communityOther')}>
+              <input id="communityOther" value={v.communityOther}
+                onChange={onText('communityOther')} onBlur={blur('communityOther')}/></Field>}
+          <Field id="livesIn" label="Where it lives">
+            <input id="livesIn" value={v.livesIn} onChange={onText('livesIn')}/></Field>
+          <Field id="knownFor" label="What it is known for">
+            <input id="knownFor" value={v.knownFor} onChange={onText('knownFor')}/></Field>
+          <Field id="materials" label="Special materials">
+            <input id="materials" value={v.materials} onChange={onText('materials')}/></Field>
+          <Field id="festivals" label="Festivals or traditions">
+            <input id="festivals" value={v.festivals} onChange={onText('festivals')}/></Field>
+          <Field id="special" label="What makes it special" wide>
+            <textarea id="special" value={v.special} onChange={onText('special')}/></Field>
+        </>}
+
+        <Field id="story" label="Tell us about your work" wide
+          help="For example: I have made bamboo baskets for twenty years. My mother taught me.">
+          <textarea id="story" value={v.story} onChange={onText('story')}/>
+          {speech()&&<button type="button" className="b2" style={{marginTop:10}}
+            onClick={listen} disabled={hearing}>
+            <i className="ti ti-microphone" aria-hidden="true"></i> {hearing?'Listening…':'Speak instead'}</button>}
+        </Field>
+      </div>
+    </section>
+
+    {/* ---------- the end ---------- */}
+    <div className="rg-end">
+      <label className="rg-chk" id="agree" tabIndex={-1}>
+        <input type="checkbox" checked={v.agree}
+          onChange={e=>{set('agree')(e.target.checked);setTouched(p=>({...p,agree:true}))}}/>
+        <span><Star/> I agree to the <a href="#/seller-terms" target="_blank" rel="noopener">Seller terms</a> and
+          the <a href="#/privacy" target="_blank" rel="noopener">Privacy policy</a>.</span>
+      </label>
+      {show('agree')&&<div className="rg-e" role="alert">
+        <i className="ti ti-alert-circle" aria-hidden="true"></i><span>{show('agree')}</span></div>}
+    </div>
+
+    {missingOnce.length>0&&<div className="rg-miss" role="alert">
+      <b>Please finish these first:</b>
+      <ul>{missingOnce.map(m=><li key={m}>{m}</li>)}</ul></div>}
+    {sendErr&&<div className="rg-miss" role="alert">{sendErr}</div>}
+
+    <div className="rg-send">
+      <button type="button" className="b1" onClick={submit} disabled={sending}>
+        {sending?'Sending…':'Send for approval'}</button>
+    </div>
+  </div></>;
 }

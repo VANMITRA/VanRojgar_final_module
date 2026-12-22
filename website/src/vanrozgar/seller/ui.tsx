@@ -53,18 +53,24 @@ export const Chip=({s}:{s:string})=>{const [t,c]=CHIP[s]||[s,'n'];return <span c
 export const Money=({label,value,strong}:{label:string,value:number,strong?:boolean})=>
   <div className="sl-row"><span>{label}</span><b style={strong?{fontSize:17}:undefined}>{rs(value)}</b></div>;
 
-/* Keeps a form after a refresh. Bank, IFSC and PAN are stripped before saving (never stored). */
+/* Keeps a form after a refresh. Bank, IFSC and PAN are stripped before saving (never stored).
+   A form may give its own list of keys to leave out, when the name test is too rough or
+   when a value is simply too big for the browser to keep (a photo, for one). */
 const SECRET=/account|ifsc|pan|otp|code/i;
-export function useDraft<T extends Record<string,any>>(key:string,init:T){
+export function useDraft<T extends Record<string,any>>(key:string,init:T,skip?:(k:string)=>boolean){
   const [v,setV]=useState<T>(()=>{
     try{const r=sessionStorage.getItem('vr-draft-'+key);if(r)return {...init,...JSON.parse(r)}}catch{}
     return init;
   });
+  const leaveOut=skip||((k:string)=>SECRET.test(k));
   useEffect(()=>{try{
     const safe:Record<string,any>={};
-    for(const k of Object.keys(v))if(!SECRET.test(k))safe[k]=v[k];
+    for(const k of Object.keys(v))if(!leaveOut(k))safe[k]=v[k];
     sessionStorage.setItem('vr-draft-'+key,JSON.stringify(safe));
-  }catch{}},[key,v]);
+  }catch{}
+  /* leaveOut is rebuilt each render, so it is not a dependency: the key and the values are. */
+  /* eslint-disable-next-line react-hooks/exhaustive-deps */
+  },[key,v]);
   const set=(k:keyof T)=>(x:any)=>setV(p=>({...p,[k]:x}));
   const clear=()=>{try{sessionStorage.removeItem('vr-draft-'+key)}catch{}};
   return {v,setV,set,clear};

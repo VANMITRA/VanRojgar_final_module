@@ -80,8 +80,32 @@ Used by: **Seller registration**, step 1.
 
 One phone number is one seller account. Same number from another phone is allowed (family member).
 
+### `GET /seller/pincode/:pincode`
+Used by: **Seller registration**, "Your craft and address". **New in this round.**
+The seller types six digits and the state and the district fill themselves in. The seller can
+change both afterwards, so a wrong answer here is never final.
+→ `200`:
+```json
+{ "state": "Odisha", "district": "Puri", "found": true }
+```
+`found: false` with two empty strings when the pincode is not in the list: the page then asks the
+seller to choose the state and write the district. Errors: `bad_pincode` (not six digits, or it
+starts with 0).
+
+Notes for the backend:
+- Answer from the India Post list. **Never guess a district**: a wrong district is printed on a
+  real parcel label.
+- `state` must be spelt exactly as in `website/src/vanrozgar/sell/states.ts`, or the page cannot
+  select it in the dropdown.
+- This call needs no login: it is used before the seller account exists. Rate-limit it.
+- The mock in `seller/api.ts` knows only four postal ranges (Delhi, Haryana, Punjab, Himachal
+  Pradesh) and never returns a district. It is a stand-in until this endpoint exists.
+
 ### `POST /seller/bank-check`
-Used by: **Seller registration**, step 4.
+Used by: **Seller registration**, "Where should we send your money?".
+The page now calls this **by itself**, about half a second after both the account number and the
+IFSC are complete. There is no "Check this account" button any more, so expect repeat calls while
+someone corrects a digit: make it cheap and rate-limit per phone or per IP.
 ```json
 { "accountNumber": "123456789012", "ifsc": "SBIN0001234", "name": "Sita Devi" }
 ```
@@ -95,7 +119,7 @@ Used by: **Seller registration**, step 4.
 admin decides. **Never return the full account number.** Errors: `bad_account`, `bad_ifsc`.
 
 ### `POST /seller/register`
-Used by: **Seller registration**, step 7 (submit).
+Used by: **Seller registration**, the "Send for approval" button.
 Body: a `Seller` without `id`, `status`, `createdAt`, `badge`.
 → `201` the full `Seller` with `status: "waiting"` and the badge
 (`Verified Seller` for `individual`, `Verified Business` for `business`).
@@ -265,3 +289,32 @@ Errors: `401 not_logged_in`, `400 empty`, `404 not_found`. A ticket of another s
 ### Blocked sellers
 `GET /seller/me` must return `blocked`, `blockReason` and `blockedAt`. The frontend shows `#/sell/blocked`
 and stops every selling action. The backend must refuse those actions as well: hiding them is not security.
+
+
+---
+
+## The one-page registration form (new in this round)
+
+The seven-step registration was replaced by a single page. **No request or response shape
+changed**, so nothing already built on the backend has to move. These are the only differences
+worth knowing:
+
+1. **One new call**, `GET /seller/pincode/:pincode`, written above. Until it exists the page
+   falls back to a mock and asks the seller to fill the state and the district by hand.
+2. **`POST /seller/bank-check` is now called automatically**, not from a button. Same body, same
+   answer; just called more often. Rate-limit it.
+3. **`POST /seller/register` body: two fields are now sent that the old form never filled.**
+   Both are already in the `Seller` shape, so this is not a change to the contract:
+   - `photoUrl` — the seller's own photo, as a small data URL (a 320x320 JPEG). Treat it the
+     same way as a product photo: store it, return a URL, never trust the bytes.
+   - `photoConsent` — `true` only when the seller ticked the box allowing the photo to be shown
+     on their public seller page. **If this is false or missing, the photo must never appear
+     anywhere a buyer can see.**
+4. **`craftType`** now carries one or more choices joined with `", "` (for example
+   `"Jewellery & Accessories, Kitchen & Dining"`), with anything typed under "Other" added at
+   the end. It is still one string.
+5. **`bank.otherPersonAccount`** is set from the "This is a family member's account" tick box.
+   When it is true the page never shows a name match, and the admin must approve the account by
+   hand, as before.
+6. **The browser still never keeps** the account number, the IFSC, the PAN or the photo. A
+   refresh brings back everything else the seller had typed.
