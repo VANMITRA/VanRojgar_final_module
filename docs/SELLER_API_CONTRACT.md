@@ -318,3 +318,21 @@ worth knowing:
    hand, as before.
 6. **The browser still never keeps** the account number, the IFSC, the PAN or the photo. A
    refresh brings back everything else the seller had typed.
+
+### What is compulsory now (changed)
+
+| Field | Compulsory | Note |
+|---|---|---|
+| `email` | **Always** | Was optional. Still checked for the shape of an address. |
+| `kind` | **Always** | "Myself" is chosen when the page opens, so this can never arrive empty. |
+| `businessName` | When `kind` is `business` | Unchanged. |
+| `companyRegNumber` | **When `kind` is `business`** | Was optional. |
+| `gstNumber` / `panLast4` / `tanNumber` | **At least one, when `kind` is `business`** | Any one of the three is enough. |
+
+**`tanNumber` is a new field on `Seller`.** Four letters, five digits and one letter, as printed
+on a TDS certificate, for example `ABCD12345E`. It is sent in full, the same as `gstNumber`,
+because a TAN is a public tax number; the PAN is still reduced to `panLast4` and never sent whole.
+Only a business sends it.
+
+The frontend checks all of these before it will send the form. **The backend must check them
+again** — a form posted straight to the endpoint can carry anything.

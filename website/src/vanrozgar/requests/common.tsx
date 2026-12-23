@@ -1,5 +1,6 @@
 import {ReactNode,useEffect} from 'react';
 import {LOGIN_ENABLED} from '../buyer/config';
+import {goLogin} from '../auth/back';
 import {useApp} from '../store';
 import {byId,nf,unit} from '../helpers';
 import {Req,Status,STATUS_LABEL} from './mock';
@@ -15,7 +16,8 @@ export const Crumb=({children}:{children:ReactNode})=><div className="rq-crumb">
 /* Requests need an account */
 export function useNeedLogin(){
   const a=useApp();
-  useEffect(()=>{if(a.role==='out'){a.toast('Log in to send and follow requests.');location.hash=LOGIN_ENABLED?'#/login':'#/'}},[a.role]);
+  useEffect(()=>{if(a.role==='out'){a.toast('Log in to send and follow requests.');
+    if(LOGIN_ENABLED)goLogin();else location.hash='#/'}},[a.role]);
   return a.role==='out';
 }
 

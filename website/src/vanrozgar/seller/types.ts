@@ -49,8 +49,9 @@ export type Seller={
   photoConsent?:boolean,
   /* individual */
   artisanCardNumber?:string,
-  /* business */
-  gstNumber?:string,companyRegNumber?:string,udyamNumber?:string,
+  /* business. A business must give at least one of gstNumber, panLast4 or tanNumber,
+     and companyRegNumber is compulsory. The frontend checks this; the backend must too. */
+  gstNumber?:string,tanNumber?:string,companyRegNumber?:string,udyamNumber?:string,
   bank:BankCheck,
   hasCommunity:boolean,
   community?:Community,

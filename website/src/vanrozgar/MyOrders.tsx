@@ -1,4 +1,5 @@
 import {useState} from 'react';
+import {goLogin} from './auth/back';
 import {Foot} from './helpers';
 import {buyerApi} from './buyer/api';
 import {RETURN_REASONS,CANCEL_HOURS,DAMAGE_HOURS,RETURN_DAYS,NOT_A_REASON} from './buyer/config';
@@ -10,7 +11,7 @@ export function MyOrders(){
   const {data,err,busy,reload}=useAsync(()=>buyerApi.orders(),[]);
   if(!ready||busy)return <Loading what="Loading your orders"/>;
   if(!me)return <div style={{padding:'20px 0'}}><Empty icon="lock" title="Please log in to see your orders"
-    action={<button className="b1" onClick={()=>{location.hash='#/login'}}>Log in</button>}/><Foot/></div>;
+    action={<button className="b1" onClick={()=>goLogin()}>Log in</button>}/><Foot/></div>;
   if(err)return <ErrBox msg={err} retry={reload}/>;
   const os=data||[];
   return <div style={{padding:'20px 0 0'}}>

@@ -28,7 +28,7 @@ export function HowItWorks(){
         separately at checkout, before you pay.</p></div>
     <div className="row" style={{gap:10,marginTop:16}}>
       <button className="b1" onClick={()=>go('#/resources')}>Shop now</button>
-      <button className="b2" onClick={()=>go('#/sell')}>Sell on VanRozgar</button></div>
+      <button className="b2" onClick={()=>go('#/profile')}>Register as a seller</button></div>
   </section>;
 }
 
@@ -79,7 +79,7 @@ export function Contact(){
     </div>
     <div className="by-box"><h3>For artisans</h3>
       <p style={{margin:'0 0 10px'}}>If you make something by hand and want to sell it, start here. Registering and listing are free.</p>
-      <button className="b2" onClick={()=>go('#/sell')}>Sell on VanRozgar</button></div>
+      <button className="b2" onClick={()=>go('#/profile')}>Register as a seller</button></div>
   </section>;
 }
 

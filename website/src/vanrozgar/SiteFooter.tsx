@@ -21,7 +21,7 @@ export default function SiteFooter(){
       L('Shipping policy','#/shipping-policy')]],
     ['Contact',[L('About VanRozgar','#/about'),L('Contact us','#/contact'),
       L('Communities','#/communities'),L('Artisan stories','#/stories'),
-      L('Sell on VanRozgar','#/sell'),L('Seller guide','#/sell/guide')]],
+      L('Seller guide','#/sell/guide')]],
   ];
   return <footer className="ft" role="contentinfo"><div className="ft-in">
     <div className="ft-cols">

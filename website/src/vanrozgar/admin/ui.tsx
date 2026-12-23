@@ -45,9 +45,12 @@ export function AdminPage({tab,title,sub,actions,children}:
   const {me,ready}=useAdmin();
   const {data:dash}=useAsync(()=>adminApi.dashboard(),[]);
   if(!ready)return <Loading what="Opening the admin pages"/>;
-  if(!me){
-    /* Not signed in: send them to the admin login, which has no link on the public site. */
-    if(location.hash!=='#/admin/login')go('#/admin/login');
+  /* Two checks: the admin session, and the role this page is holding. Both are only for the
+     team's convenience. Nothing here is security: the backend checks the admin role on every
+     call, and the admin email and password are compared on the server, never in this bundle. */
+  if(!me||app.role!=='admin'){
+    /* Not signed in as the team: send them to the one login page the whole site uses. */
+    if(location.hash!=='#/login')go('#/login');
     return <Loading what="Taking you to the login"/>;
   }
   const countOf=(link:string)=>dash?.alerts.find(a=>a.link==='#/admin/'+link)?.count||0;

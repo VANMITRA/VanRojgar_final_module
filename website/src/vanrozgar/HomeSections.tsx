@@ -4,6 +4,7 @@ import {Pic,goSection} from './helpers';
 import {CATEGORIES,communityOf} from './products';
 import {useCatalogue} from './catalogue';
 import {artisanStories} from './buyer/api';
+import {goLogin} from './auth/back';
 
 const go=(h:string)=>{location.hash=h};
 
@@ -71,11 +72,16 @@ export function KnowBanner(){
     <div><button className="b1" onClick={()=>go('#/communities')}>See the communities</button></div>
   </div></div>;
 }
+/* One of the only two ways to start selling; the other is inside My profile.
+   Logged out, the login page comes first, and the form then opens with that mobile number. */
 export function SellBanner(){
+  const a=useApp();
+  const start=()=>{if(a.role==='out')goLogin('#/sell/register');else go('#/sell/register')};
   return <div className="banner banner-beige"><div className="banner-in">
-    <div><h2>Are you an artisan? Sell on VanRozgar</h2>
-      <p>List what you make, set your own price and reach buyers across India.</p></div>
-    <div><button className="b1" onClick={()=>go('#/sell/register')}>Register as a seller</button></div>
+    <div><h2>Are you an artisan? Register as a seller</h2>
+      <p>List what you make, set your own price and reach buyers across India.
+        Your account stays the same, and you can still buy.</p></div>
+    <div><button className="b1" onClick={start}>Register as a seller</button></div>
   </div></div>;
 }
 

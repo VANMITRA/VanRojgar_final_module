@@ -13,7 +13,8 @@
     "test:journey": "node scripts/run-journey.mjs",
     "test:accounts": "node scripts/run-journey.mjs scripts/accounts.ts",
     "test:register": "node scripts/run-journey.mjs scripts/register.ts",
-    "test:register-page": "node scripts/run-journey.mjs scripts/registerPage.ts"
+    "test:register-page": "node scripts/run-journey.mjs scripts/registerPage.ts",
+    "test:pages": "node scripts/run-journey.mjs scripts/uicheck.ts"
   },
   "dependencies": {
     "@hugeicons/core-free-icons": "^4.3.5",

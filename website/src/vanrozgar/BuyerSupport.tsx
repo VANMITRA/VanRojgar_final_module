@@ -1,4 +1,5 @@
 import {useState} from 'react';
+import {goLogin} from './auth/back';
 import {buyerApi} from './buyer/api';
 import {Chip,Empty,ErrBox,Loading,PhotoPick,useAction,useAsync,useBuyer,when} from './buyer/ui';
 import {CARE_EMAIL,GRIEVANCE,HELP,TOPICS,searchHelp,topicName} from './help';
@@ -71,7 +72,7 @@ export default function BuyerSupport({orderId}:{orderId?:string}){
     {/* ---- raise a complaint ---- */}
     {!ready?<Loading/>:!me
       ?<Empty icon="lock" title="Please log in so we can answer you"
-        action={<button className="b1" onClick={()=>{location.hash='#/login'}}>Log in</button>}/>
+        action={<button className="b1" onClick={()=>goLogin()}>Log in</button>}/>
       :<div className="by-box"><h3>Raise a complaint</h3>
         {sent&&<div className="by-note" role="status">
           Your number is <b>{sent}</b>. We say we have got it within 24 hours and settle it within one month.</div>}

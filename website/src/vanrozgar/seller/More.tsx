@@ -76,7 +76,7 @@ export function SellerBlocked(){
   if(busy)return <Loading what="Opening your account"/>;
   if(err)return <ErrBox msg={err} retry={reload}/>;
   if(!s)return <Empty icon="lock" title="Please register as a seller first"
-    action={<button className="b1" onClick={()=>go('#/sell')}>Sell on VanRozgar</button>}/>;
+    action={<button className="b1" onClick={()=>go('#/sell/register')}>Register as a seller</button>}/>;
   if(!s.blocked)return <Empty icon="circle-check" title="Your account is working normally"
     action={<button className="b1" onClick={()=>go('#/sell/dashboard')}>Open the dashboard</button>}/>;
   return <div className="sl"><div className="sl-main">

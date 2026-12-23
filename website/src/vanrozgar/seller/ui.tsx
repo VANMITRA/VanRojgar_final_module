@@ -4,6 +4,7 @@ import {sellerApi} from './api';
 import {SellerApiError} from './types';
 import type {Seller} from './types';
 import {nowMs} from '../clock';
+import {goLogin} from '../auth/back';
 import './seller.css';
 
 export const go=(h:string)=>{location.hash=h};
@@ -84,12 +85,18 @@ const TABS:[string,string,string][]=[
 
 /* Every signed-in seller page sits inside this. It also does the login and approval guards. */
 export function SellerPage({tab,title,sub,needApproved,children,wide}:{tab:string,title:string,sub?:string,needApproved?:boolean,children:(s:Seller)=>ReactNode,wide?:boolean}){
+  const app=useApp();
   const {data:seller,err,busy,reload}=useAsync(()=>sellerApi.me(),[]);
+  /* Role check. The seller's own account is also a buyer account, so the only thing asked
+     here is that somebody is logged in. The backend checks the seller role on every call. */
+  if(app.role==='out')return <Empty icon="lock" title="Please log in first"
+    text="Your seller pages open once you are logged in."
+    action={<button className="b1" onClick={()=>goLogin()}>Log in</button>}/>;
   if(busy)return <Loading what="Opening your seller pages"/>;
   if(err)return <ErrBox msg={err} retry={reload}/>;
   if(!seller)return <Empty icon="lock" title="Please register as a seller first"
     text="Your seller pages open once you have registered."
-    action={<button className="b1" onClick={()=>go('#/sell')}>Sell on VanRozgar</button>}/>;
+    action={<button className="b1" onClick={()=>go('#/sell')}>Register as a seller</button>}/>;
   return <div className={`sl${wide?' sl-wide':''}`}>
     <nav className="sl-tabs" aria-label="Seller pages">
       {TABS.map(([k,t,i])=><a key={k} className={k===tab?'on':''} href={'#/sell/'+k}><i className={`ti ti-${i}`}></i>{t}</a>)}

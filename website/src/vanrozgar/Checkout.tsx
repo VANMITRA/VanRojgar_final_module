@@ -1,4 +1,5 @@
 import {useEffect,useState} from 'react';
+import {goLogin} from './auth/back';
 import {Foot} from './helpers';
 import {STATES} from './sell/states';
 import {buyerApi} from './buyer/api';
@@ -33,7 +34,7 @@ export default function Checkout(){
 
   if(!ready||cart.busy||addr.busy)return <Loading what="Opening checkout"/>;
   if(!me)return <div style={{padding:'20px 0'}}><Empty icon="lock" title="Please log in to pay"
-    action={<button className="b1" onClick={()=>{location.hash='#/login'}}>Log in</button>}/><Foot/></div>;
+    action={<button className="b1" onClick={()=>goLogin()}>Log in</button>}/><Foot/></div>;
   if(!lines.length)return <div style={{padding:'20px 0'}}><Empty icon="shopping-cart" title="Your cart is empty"
     action={<button className="b1" onClick={()=>{location.hash='#/resources'}}>Browse products</button>}/><Foot/></div>;
 

@@ -130,5 +130,19 @@ const rows:Row[]=[
   ['Remove this person','इस व्यक्ति को हटाएँ','या व्यक्तीला काढा'],
   ['Add another person','एक और व्यक्ति जोड़ें','आणखी एक व्यक्ती जोडा'],
   ['Only 4 people can use this Gram Sabha account. The Adhyaksha and the Sachiv approve requests and confirm villagers. Other members can enter stock and view. To change a person, upload a new signed resolution.','इस ग्राम सभा खाते का उपयोग केवल 4 लोग कर सकते हैं। अध्यक्ष और सचिव अनुरोध मंज़ूर करते हैं और ग्रामीणों की पुष्टि करते हैं। अन्य सदस्य स्टॉक दर्ज और देख सकते हैं। किसी व्यक्ति को बदलने के लिए नया हस्ताक्षरित प्रस्ताव अपलोड करें।','या ग्रामसभा खात्याचा वापर फक्त 4 जण करू शकतात. अध्यक्ष आणि सचिव विनंत्या मंजूर करतात आणि गावकऱ्यांची पुष्टी करतात. इतर सदस्य साठा नोंदवू आणि पाहू शकतात. एखादी व्यक्ती बदलण्यासाठी नवा सही केलेला ठराव अपलोड करा.'],
+
+/* The one login page: a mobile number or an email, then a code or a password. */
+  ['Mobile number or email','मोबाइल नंबर या ईमेल','मोबाइल नंबर किंवा ईमेल'],
+  ['Your mobile number, or the email address you signed up with.','आपका मोबाइल नंबर, या जिस ईमेल से आपने खाता बनाया था।','तुमचा मोबाइल नंबर, किंवा ज्या ईमेलने तुम्ही खाते बनवले होते.'],
+  ['A mobile number gets a one-time code. An email asks for your password.','मोबाइल नंबर पर एक बार का कोड आता है। ईमेल पर पासवर्ड पूछा जाता है।','मोबाइल नंबरवर एकदाच वापरायचा कोड येतो. ईमेलवर पासवर्ड विचारला जातो.'],
+  ['Continue','आगे बढ़ें','पुढे जा'],
+  ['6-digit code','6 अंकों का कोड','6 अंकी कोड'],
+  ['Use a different number or email','दूसरा नंबर या ईमेल इस्तेमाल करें','दुसरा नंबर किंवा ईमेल वापरा'],
+  ['Please write your mobile number or your email address.','कृपया अपना मोबाइल नंबर या ईमेल लिखें।','कृपया तुमचा मोबाइल नंबर किंवा ईमेल लिहा.'],
+  ['Write a 10-digit mobile number, or your email address.','10 अंकों का मोबाइल नंबर, या अपना ईमेल लिखें।','10 अंकी मोबाइल नंबर, किंवा तुमचा ईमेल लिहा.'],
+  ['The code has 6 digits.','कोड में 6 अंक होते हैं।','कोडमध्ये 6 अंक असतात.'],
+  ['Please write your password.','कृपया अपना पासवर्ड लिखें।','कृपया तुमचा पासवर्ड लिहा.'],
+  ['We cannot send an SMS code yet. Please log in with your email address and password.','अभी हम SMS कोड नहीं भेज पाते। कृपया ईमेल और पासवर्ड से लॉग इन करें।','अजून आम्ही SMS कोड पाठवू शकत नाही. कृपया ईमेल आणि पासवर्डने लॉग इन करा.'],
+  ['Create your account. You can shop straight away.','अपना खाता बनाएँ। आप तुरंत खरीदारी कर सकते हैं।','तुमचे खाते बनवा. तुम्ही लगेच खरेदी करू शकता.'],
 ];
 export default rows;

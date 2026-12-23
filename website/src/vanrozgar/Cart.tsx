@@ -1,4 +1,5 @@
 import {useApp} from './store';
+import {goLogin} from './auth/back';
 import {Foot,Pic} from './helpers';
 import {buyerApi} from './buyer/api';
 import {Empty,ErrBox,Loading,NeedHelp,rs,useAsync,useBuyer} from './buyer/ui';
@@ -10,7 +11,7 @@ export default function Cart(){
   if(busy||!ready)return <Loading what="Opening your cart"/>;
   if(err)return <ErrBox msg={err} retry={reload}/>;
   if(!me)return <div style={{padding:'20px 0'}}><Empty icon="lock" title="Please log in to see your cart"
-    action={<button className="b1" onClick={()=>{location.hash='#/login'}}>Log in</button>}/><Foot/></div>;
+    action={<button className="b1" onClick={()=>goLogin()}>Log in</button>}/><Foot/></div>;
 
   const lines=buyerApi.cartLines(data||[]);
   const t=buyerApi.totals(lines,0);

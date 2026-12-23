@@ -228,5 +228,27 @@ const rows:Row[]=[
   ['Go to the shop','दुकान पर जाएँ','दुकानात जा'],
   ['Fill one simple page','एक आसान पन्ना भरें','एक सोपे पान भरा'],
   ['Your name, your mobile number, what you make and your bank account.','आपका नाम, मोबाइल नंबर, आप क्या बनाते हैं और आपका बैंक खाता।','तुमचे नाव, मोबाइल नंबर, तुम्ही काय बनवता आणि तुमचे बँक खाते.'],
+  ['TAN','टैन','टॅन'],
+  ['Please choose one.','एक चुनें।','एक निवडा.'],
+  ['Please write your email.','अपना ईमेल लिखें।','तुमचा ईमेल लिहा.'],
+  ['Please write your company number.','अपनी कंपनी का नंबर लिखें।','तुमच्या कंपनीचा नंबर लिहा.'],
+  ['Please give at least one of GST, PAN or TAN.','जीएसटी, पैन या टैन में से कम से कम एक दें।','जीएसटी, पॅन किंवा टॅन यांपैकी किमान एक द्या.'],
+  ['Give at least one of GST, PAN or TAN.','जीएसटी, पैन या टैन में से कम से कम एक दें।','जीएसटी, पॅन किंवा टॅन यांपैकी किमान एक द्या.'],
+  ['PAN is asked below, with your bank details.','पैन नीचे, बैंक की जानकारी के साथ पूछा जाता है।','पॅन खाली, बँकेच्या माहितीसोबत विचारले जाते.'],
+  ['Counts as one of GST, PAN or TAN.','यह जीएसटी, पैन या टैन में से एक गिना जाता है।','हे जीएसटी, पॅन किंवा टॅन यांपैकी एक म्हणून गणले जाते.'],
+  ['A TAN looks like ABCD12345E.','टैन ऐसा दिखता है: ABCD12345E।','टॅन असा दिसतो: ABCD12345E.'],
+
+/* My profile: the one seller card, in each of its four states. */
+  ['Free to register · Your account stays the same, and you can still buy','पंजीकरण मुफ्त · आपका खाता वही रहता है और आप खरीदारी भी कर सकते हैं','नोंदणी मोफत · तुमचे खाते तेच राहते आणि तुम्ही खरेदीही करू शकता'],
+  ['The VanRozgar team is checking your details. We will tell you as soon as it is done.','वनरोजगार टीम आपकी जानकारी जाँच रही है। पूरा होते ही हम आपको बताएंगे।','वनरोजगार टीम तुमची माहिती तपासत आहे. पूर्ण होताच आम्ही तुम्हाला कळवू.'],
+  ['You can keep shopping in the meantime.','तब तक आप खरीदारी जारी रख सकते हैं।','तोपर्यंत तुम्ही खरेदी सुरू ठेवू शकता.'],
+  ['See what we are checking','हम क्या जाँच रहे हैं देखें','आम्ही काय तपासत आहोत पहा'],
+  ['Your seller registration was not approved','आपका विक्रेता पंजीकरण मंज़ूर नहीं हुआ','तुमची विक्रेता नोंदणी मंजूर झाली नाही'],
+  ['The team did not give a reason. Please write to us and we will explain.','टीम ने कोई कारण नहीं दिया। हमें लिखिए, हम बताएंगे।','टीमने कारण दिले नाही. आम्हाला लिहा, आम्ही सांगू.'],
+  ['You can correct it and send it again. Your buying account is not affected.','आप इसे ठीक करके फिर भेज सकते हैं। आपके खरीदारी खाते पर कोई असर नहीं होता।','तुम्ही ते दुरुस्त करून पुन्हा पाठवू शकता. तुमच्या खरेदी खात्यावर परिणाम होत नाही.'],
+  ['Correct and send again','ठीक करके फिर भेजें','दुरुस्त करून पुन्हा पाठवा'],
+  ['Ask our team','हमारी टीम से पूछें','आमच्या टीमला विचारा'],
+  ['Seller dashboard','विक्रेता डैशबोर्ड','विक्रेता डॅशबोर्ड'],
+  ['You can still buy with the same account.','उसी खाते से आप खरीदारी भी कर सकते हैं।','त्याच खात्याने तुम्ही खरेदीही करू शकता.'],
 ];
 export default rows;

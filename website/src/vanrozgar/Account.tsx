@@ -1,4 +1,5 @@
 import {useState} from 'react';
+import {goLogin} from './auth/back';
 import {Foot} from './helpers';
 import {useApp} from './store';
 import {STATES} from './sell/states';
@@ -20,7 +21,7 @@ export default function Account(){
   const act=useAction();
   if(!ready)return <Loading/>;
   if(!me)return <div style={{padding:'20px 0'}}><Empty icon="lock" title="Please log in to see your account"
-    action={<button className="b1" onClick={()=>{location.hash='#/login'}}>Log in</button>}/><Foot/></div>;
+    action={<button className="b1" onClick={()=>goLogin()}>Log in</button>}/><Foot/></div>;
   if(!started){setStarted(true);setName(me.name||'');setEmail(me.email||'')}
 
   const saveMe=(patch:any)=>act.run(()=>buyerApi.updateProfile(patch),setMe,'Saved.');

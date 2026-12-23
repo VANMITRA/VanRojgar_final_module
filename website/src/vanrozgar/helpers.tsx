@@ -15,8 +15,10 @@ export const RN:Record<string,string>={gs:'Gram Sabha member',vil:'CFR villager'
 export const SHOW_BARTER=false;
 /* The menu under the header. The third item in a row is a section on the home page:
    the link goes home and scrolls down to it. */
+/* The top menu is for buyers. Selling starts from the banner further down the home page
+   and from My profile, so it is not a menu item. */
 export const NAV:string[][]=[['','Home'],['resources','Shop'],['','Categories','cats'],
-  ['communities','Communities'],['sell','Sell on VanRozgar'],['barter','Barter']]
+  ['communities','Communities'],['barter','Barter']]
   .filter(n=>SHOW_BARTER||n[1]!=='Barter');
 
 /* Open a section of the home page from anywhere on the site. */

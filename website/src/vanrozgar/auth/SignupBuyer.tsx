@@ -4,6 +4,7 @@ import Shell from './Shell';
 import {Done,PHONE_MSG,emailOk,phoneOk,toHome} from './fields';
 import {submitForm} from './auth';
 import {runPending,takePending} from '../buyer/ui';
+import {takeBack} from './back';
 
 /* #/signup — making a buyer account. It is saved on the server.
    An address is only needed later, at checkout. */
@@ -26,11 +27,14 @@ export default function SignupBuyer(){
     setBusy(true);
     const error=await submitForm('buyer',{name:name.trim(),email,phone,pw:password});
     if(error){setBusy(false);setErr(error);return}
+    /* Every new account is a buyer. Selling is asked for later, from the home page banner
+       or from My profile, and the same account keeps on buying. */
     a.setRole('buy');a.setUser({name:name.trim(),email:email.trim(),phone});a.setMenu(false);
     /* Whatever they clicked before we asked them to sign up. */
-    const pend=takePending();await runPending(pend);
+    const pend=takePending();const back=takeBack();await runPending(pend);
     setBusy(false);
     if(pend){a.toast(pend.kind==='cart'?'Added to your cart.':'Saved to your wishlist.');location.hash=pend.back;return}
+    if(back!=='#/'){location.hash=back;return}
     setDone(true);
   };
 
@@ -40,7 +44,7 @@ export default function SignupBuyer(){
 
   return <Shell>
     <h3>Sign up</h3>
-    <div className="sub">Create your buyer account.</div>
+    <div className="sub">Create your account. You can shop straight away.</div>
 
     <label htmlFor="nm">Your name</label>
     <div className="pill"><input id="nm" autoComplete="name" placeholder="The name for your orders"
@@ -81,8 +85,7 @@ export default function SignupBuyer(){
     <button type="button" className="btn" disabled={busy} onClick={submit}>
       {busy?'Making your account...':'Sign up'}</button>
 
-    <div className="center">Want to sell? <a className="lk" href="#/signup/seller">Sign up as a seller</a></div>
-    <div className="center">Already have an account?<br/><a className="lk" href="#/login">Log in</a></div>
+    <div className="center">Already have an account?<br/><a className="lk" href="#/login">Login</a></div>
     <div className="hint">By signing up you agree to the <a className="lk" href="#/terms">terms of use</a> and
       the <a className="lk" href="#/privacy">privacy policy</a>.</div>
   </Shell>;

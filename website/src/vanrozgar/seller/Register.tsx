@@ -61,6 +61,14 @@ export default function Register(){
   const fileRef=useRef<HTMLInputElement>(null);
   const [done,setDone]=useState<Seller|null>(null);
 
+  /* The person logged in with this mobile number, so it is already verified: it is filled in
+     and locked, and no second code is asked for. Someone who reached this page without a
+     number still goes through the code below. */
+  useEffect(()=>{
+    const p=String(a.user?.phone||'').replace(/\D/g,'');
+    if(RE.phone.test(p)&&v.phone!==p&&!v.phone){set('phone')(p);set('phoneVerified')(true)}
+  },[a.user?.phone]);
+
   const errs=problems(v,bank);
   const show=(k:string)=>(tried||touched[k])?errs[k]:'';
   const blur=(k:string)=>()=>setTouched(p=>({...p,[k]:true}));
@@ -179,6 +187,7 @@ export default function Register(){
       panLast4:v.pan.trim()?v.pan.trim().toUpperCase().slice(-4):undefined,
       artisanCardNumber:v.kind==='individual'?v.artisanCardNumber.trim()||undefined:undefined,
       gstNumber:v.kind==='business'?v.gstNumber.trim().toUpperCase()||undefined:undefined,
+      tanNumber:v.kind==='business'?v.tanNumber.trim().toUpperCase()||undefined:undefined,
       companyRegNumber:v.kind==='business'?v.companyRegNumber.trim()||undefined:undefined,
       udyamNumber:v.kind==='business'?v.udyamNumber.trim()||undefined:undefined,
       bank:{...(bank||{accountLast4:v.accountNumber.slice(-4),ifsc:v.ifsc.toUpperCase(),status:'pending'}),
@@ -252,7 +261,7 @@ export default function Register(){
           {import.meta.env.DEV===true&&devCode?<div className="rg-h">Test code: {devCode}</div>:null}
         </Field>}
 
-        <Field id="email" label="Email" err={show('email')} help="So we can write to you.">
+        <Field id="email" label="Email" need err={show('email')} help="So we can write to you.">
           <input id="email" type="email" autoComplete="email" value={v.email}
             onChange={onText('email')} onBlur={blur('email')}/></Field>
 
@@ -274,7 +283,8 @@ export default function Register(){
         </Field>
 
         <div className="wide">
-          <div className="rg-f"><label>I sell as</label>
+          <div className={`rg-f${show('kind')?' bad':''}`}>
+            <label id="kind" tabIndex={-1}>I sell as<Star/></label>
             <div className="rg-pick">
               <button type="button" className={v.kind==='individual'?'on':''}
                 aria-pressed={v.kind==='individual'} onClick={()=>set('kind')('individual')}>
@@ -284,7 +294,10 @@ export default function Register(){
                 aria-pressed={v.kind==='business'} onClick={()=>set('kind')('business')}>
                 <i className="ti ti-building-store" aria-hidden="true"></i>
                 <span><b>Business or group</b><span>A shop, a company or a self-help group.</span></span></button>
-            </div></div>
+            </div>
+            {show('kind')&&<div className="rg-e" role="alert">
+              <i className="ti ti-alert-circle" aria-hidden="true"></i><span>{show('kind')}</span></div>}
+          </div>
         </div>
 
         {v.kind==='individual'
@@ -296,15 +309,27 @@ export default function Register(){
             <Field id="businessName" label="Business name" need err={show('businessName')}>
               <input id="businessName" value={v.businessName} autoComplete="organization"
                 onChange={onText('businessName')} onBlur={blur('businessName')}/></Field>
+            <Field id="companyRegNumber" label="Company number" need err={show('companyRegNumber')}>
+              <input id="companyRegNumber" value={v.companyRegNumber}
+                onChange={onText('companyRegNumber')} onBlur={blur('companyRegNumber')}/></Field>
             <Field id="gstNumber" label="GST number" err={show('gstNumber')}>
               <input id="gstNumber" maxLength={15} value={v.gstNumber}
                 onChange={e=>set('gstNumber')(e.target.value.toUpperCase())}
                 onBlur={blur('gstNumber')}/></Field>
-            <Field id="companyRegNumber" label="Company number">
-              <input id="companyRegNumber" value={v.companyRegNumber}
-                onChange={onText('companyRegNumber')}/></Field>
+            <Field id="tanNumber" label="TAN" cls="short" err={show('tanNumber')}>
+              <input id="tanNumber" maxLength={10} placeholder="ABCD12345E" value={v.tanNumber}
+                onChange={e=>set('tanNumber')(e.target.value.toUpperCase().slice(0,10))}
+                onBlur={blur('tanNumber')}/></Field>
             <Field id="udyamNumber" label="Udyam number">
               <input id="udyamNumber" value={v.udyamNumber} onChange={onText('udyamNumber')}/></Field>
+            {/* One rule for the three tax papers. The PAN is asked once, lower down. */}
+            <div className="wide" id="companyPapers" tabIndex={-1}>
+              {show('companyPapers')
+                ?<div className="rg-e" role="alert"><i className="ti ti-alert-circle" aria-hidden="true"></i>
+                  <span>{show('companyPapers')}<Star/></span></div>
+                :<div className="rg-h">Give at least one of GST, PAN or TAN.<Star/> PAN is asked below,
+                  with your bank details.</div>}
+            </div>
           </>}
       </div>
     </section>
@@ -374,7 +399,9 @@ export default function Register(){
             onChange={e=>set('ifsc')(e.target.value.toUpperCase().slice(0,11))}
             onBlur={blur('ifsc')}/></Field>
 
-        <Field id="pan" label="PAN" cls="short" err={show('pan')}>
+        <Field id="pan" label="PAN" cls="short" err={show('pan')}
+          need={v.kind==='business'&&!v.gstNumber.trim()&&!v.tanNumber.trim()}
+          help={v.kind==='business'?'Counts as one of GST, PAN or TAN.':''}>
           {panHidden&&RE.pan.test(String(v.pan).toUpperCase())
             ?<div className="rg-in">
               <input id="pan" readOnly value={'••••••'+String(v.pan).toUpperCase().slice(-4)}/>

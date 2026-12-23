@@ -1,22 +1,18 @@
-/* Login and Sign up screens. Generated from vanrozgar-auth-ui.html and scoped under .vr .au */
-.vr .au{--lp:var(--card);--lh:var(--ink);--lm:var(--ink-2);--b1:var(--beige);--b2:var(--beige);--rp:var(--green);--in:rgb(255 255 255/.08);--chip:rgb(255 255 255/.08);--mut:var(--ink-2);--on:var(--on-green);--on-2:rgb(from var(--on-green) r g b/.76)}
+/* Log in and Sign up screens, scoped under .vr .au.
+   One centred card holding the form: the picture panel beside it was taken out. */
+.vr .au{--lp:var(--card);--lh:var(--ink);--rp:var(--green);--in:rgb(255 255 255/.08);--chip:rgb(255 255 255/.08);--mut:var(--ink-2);--on:var(--on-green);--on-2:rgb(from var(--on-green) r g b/.76)}
 
 .vr .au *{box-sizing:border-box}
 .vr .au{margin:0;background:var(--bg);color:var(--ink);font:var(--t-md)/var(--lh-body) var(--f-body);padding:24px;min-height:100vh;display:flex;flex-direction:column;justify-content:center}
-.vr .au .swt{width:100%;max-width:880px;margin:0 auto 12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--mut)}
+.vr .au .swt{width:100%;max-width:520px;margin:0 auto 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--mut)}
+.vr .au .swt .sp{flex:1}
+.vr .au .swt .logo{display:flex;align-items:center;gap:8px;font-family:var(--f-head);font-size:21px;
+  font-weight:600;letter-spacing:-.015em;color:var(--ink)}
 .vr .au .swt select,.vr .au .swt button{font:inherit;background:var(--lp);color:var(--lh);border:1px solid var(--line-2);border-radius:8px;padding:5px 10px;cursor:pointer}
-.vr .au .lg{position:relative;display:grid;grid-template-columns:0.9fr 1.1fr;min-height:500px;width:100%;max-width:880px;margin:0 auto;border-radius:28px;overflow:hidden;background:var(--rp);color:var(--on)}
-.vr .au .l{position:relative;background:var(--lp);color:var(--lm);padding:24px 66px 22px 24px;display:flex;flex-direction:column;overflow:hidden}
-.vr .au .logo{display:flex;align-items:center;gap:8px;font-size:20px;font-weight:500;color:var(--lh);position:relative;z-index:2}
-.vr .au .art{flex:1;display:flex;align-items:center;justify-content:center;position:relative;min-height:240px}
-.vr .au .art svg{width:100%;max-width:300px;position:relative;z-index:1}
-.vr .au .bub{position:absolute;border-radius:50%;background:var(--b1)}
-.vr .au .tx{position:relative;z-index:2}
-.vr .au .tx b{display:block;font-size:19px;font-weight:500;color:var(--lh);line-height:1.3}
-.vr .au .tx span{display:block;font-size:12.5px;margin-top:4px}
-.vr .au .cp{position:relative;z-index:2;font-size:11px;margin-top:14px}
-.vr .au .curve{position:absolute;right:-1px;top:0;height:100%;width:70px}
-.vr .au .r{padding:30px 32px 16px 16px;display:flex;flex-direction:column;position:relative;z-index:2}
+/* One card, holding the form and nothing else. */
+.vr .au .lg{position:relative;width:100%;max-width:520px;margin:0 auto;border-radius:28px;
+  overflow:hidden;background:var(--rp);color:var(--on)}
+.vr .au .r{padding:30px 32px 16px;display:flex;flex-direction:column;position:relative;z-index:2}
 .vr .au h3{font-size:28px;font-weight:500;margin:0 0 4px;color:var(--on)}
 .vr .au .sub{font-size:13px;color:var(--on-2);margin-bottom:8px}
 .vr .au .r label{display:block;font-size:13px;margin:10px 0 4px;color:var(--on)}
@@ -66,11 +62,9 @@
 .vr .au .otp input{width:100%;min-width:0;height:50px;text-align:center;font-size:20px;background:var(--in);border:1.5px solid transparent;border-radius:14px;color:var(--on);padding:0;outline:0}
 .vr .au .otp input:focus{border-color:var(--gold)}
 .vr .au .foot{display:flex;justify-content:space-between;gap:8px;font-size:11.5px;color:var(--on-2);margin-top:auto;padding-top:16px}
-@media(max-width:820px){.vr .au .lg{grid-template-columns:1fr;min-height:0}
-.vr .au .l{padding:16px 18px}
-.vr .au .art,.vr .au .curve,.vr .au .cp{display:none}
-.vr .au .tx span{display:none}
-.vr .au .tx b{font-size:16px;margin-top:6px}
+@media(max-width:820px){
+.vr .au{padding:16px}
+.vr .au .lg{border-radius:22px}
 .vr .au .r{padding:22px 18px 14px}
 .vr .au .f2{grid-template-columns:1fr}
 .vr .au .pill{height:48px}

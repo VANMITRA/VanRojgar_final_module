@@ -49,13 +49,17 @@ for(const id of ['fullName','phone','email','pincode','state','district','pickup
   'accountNumber','ifsc','pan','story'])
   ok(`the ${id} box is on the page`,has(`id="${id}"`));
 ok('the Pehchan number shows for "Myself"',has('Pehchan card number'));
-ok('the business fields are hidden until "Business or group" is chosen',!has('Udyam number'));
+ok('the business fields are hidden until "Business or group" is chosen',
+  !has('Udyam number')&&!has('id="tanNumber"'));
+ok('"Myself" is never asked for GST, PAN or TAN together',!has('at least one of GST'));
 ok('"Myself" is chosen to begin with',/rg-pick[\s\S]{0,400}?class="on"/.test(html));
 ok('the community questions are hidden until "Yes"',!has('Where it lives'));
 ok('the OTP box is hidden until the code is asked for',!has('id="otp"'));
 
 /* ---- how it asks ---- */
 ok('compulsory fields carry a red star',count('class="star"')>=10);
+ok('the email carries a red star',/Email<span class="star"/.test(html));
+ok('"I sell as" carries a red star',/I sell as<span class="star"/.test(html));
 ok('the pickup address says only the team sees it',has('Only our team sees this.'));
 ok('the family-account tick box is there',has('family member'));
 ok('it promises not to keep the account number or the PAN',has('never keep your full account number'));
@@ -84,8 +88,11 @@ const b2=(x:string)=>biz.includes(x);
 
 console.log('\nSeller registration: "Business or group", with a community');
 ok('the business name is asked for',b2('id="businessName"'));
-ok('the GST, company and Udyam numbers appear',
-  b2('id="gstNumber"')&&b2('id="companyRegNumber"')&&b2('id="udyamNumber"'));
+ok('the company, GST, TAN and Udyam numbers appear',
+  b2('id="companyRegNumber"')&&b2('id="gstNumber"')&&b2('id="tanNumber"')&&b2('id="udyamNumber"'));
+ok('the company number carries a red star',/Company number<span class="star"/.test(biz));
+ok('the rule for GST, PAN or TAN is shown',b2('Give at least one of GST, PAN or TAN.'));
+ok('it says where the PAN is asked',b2('PAN is asked below'));
 ok('the Pehchan number is put away',!b2('Pehchan card number'));
 ok('the business name carries a red star',/id="businessName"/.test(biz)&&/Business name<span class="star"/.test(biz));
 ok('the community questions are open',b2('Where it lives')&&b2('What it is known for'));

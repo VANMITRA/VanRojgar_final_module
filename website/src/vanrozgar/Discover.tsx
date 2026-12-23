@@ -1,4 +1,5 @@
 import {useState} from 'react';
+import {goLogin} from './auth/back';
 import {Pic} from './helpers';
 import {communityOf} from './products';
 import {useCatalogue} from './catalogue';
@@ -53,7 +54,7 @@ export function Notifications(){
   const act=useAction();
   if(!ready)return <Loading/>;
   if(!me)return <div style={{padding:'20px 0'}}><Empty icon="lock" title="Please log in to see your updates"
-    action={<button className="b1" onClick={()=>go('#/login')}>Log in</button>}/></div>;
+    action={<button className="b1" onClick={()=>goLogin()}>Log in</button>}/></div>;
   return <div style={{padding:'20px 0 0'}}>
     <div className="row" style={{justifyContent:'space-between'}}>
       <h1>Notifications</h1>
@@ -88,7 +89,7 @@ export function ReportProduct({slug}:{slug:string}){
   if(!p)return <div style={{padding:'20px 0'}}><Empty icon="search" title="We could not find this product"
     action={<button className="b1" onClick={()=>go('#/resources')}>Back to the shop</button>}/></div>;
   if(!me)return <div style={{padding:'20px 0'}}><Empty icon="lock" title="Please log in to report a product"
-    action={<button className="b1" onClick={()=>go('#/login')}>Log in</button>}/></div>;
+    action={<button className="b1" onClick={()=>goLogin()}>Log in</button>}/></div>;
   if(done)return <div style={{padding:'20px 0'}}><Empty icon="circle-check" title="Thank you, the team will look at it"
     text="We check every report by hand. The product stays on the shop until we have looked."
     action={<button className="b1" onClick={()=>go('#/product/'+slug)}>Back to the product</button>}/></div>;

@@ -96,7 +96,7 @@ export default function Home(){
             Meet the communities <i className="ti ti-arrow-right" aria-hidden="true"></i></a>
         </div>
         {LOGIN_ENABLED&&ready&&!me&&<p className="hero2-login">
-          <a href="#/login">Log in</a> or <a href="#/signup">sign up</a> to use your cart and wishlist.</p>}
+          <a href="#/signup">Sign up</a> to use your cart and wishlist.</p>}
       </div>
       <div className="hero2-art">
         <div className="hero2-circle" aria-hidden="true"></div>

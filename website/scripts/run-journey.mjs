@@ -13,7 +13,8 @@ const out=join(dir,'journey.mjs');
 await build({
   entryPoints:[process.argv[2]||'scripts/journey.ts'],
   bundle:true,platform:'node',format:'esm',outfile:out,
-  define:{'import.meta.env.DEV':'true','import.meta.env.VITE_SELLER_API':'""'},
+  define:{'import.meta.env.DEV':'true','import.meta.env.VITE_SELLER_API':'""',
+    'import.meta.env.VITE_API_URL':'""','import.meta.env.VITE_APK_URL':'""'},
   /* React stays outside the bundle: Node loads it the usual way, so the bits of it
      written for Node keep working. A script that never draws a page is unaffected. */
   external:['react','react-dom','react/jsx-runtime','react-dom/server'],

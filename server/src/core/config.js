@@ -23,6 +23,14 @@ const configSchema = z.object({
   // The team's UPI ID for buyers' UPI payments. Never committed: set it in the Render dashboard. Empty = UPI is off.
   UPI_ID: z.string().trim().regex(/^([A-Za-z0-9._-]{2,256}@[A-Za-z][A-Za-z0-9]{1,63})?$/, 'UPI_ID must look like name@bank').default(''),
   UPI_PAYEE_NAME: z.string().trim().default('VanRozgar'),
+  // The admin's own email and password. They live in server/.env (never committed, never logged,
+  // never sent to the browser) and are compared here on the server only. Empty = no admin login.
+  ADMIN_EMAIL: z.string().trim().default(''),
+  // Same as ADMIN_EMAIL; when both are set, this one is used.
+  DEMO_ADMIN_EMAIL: z.string().trim().default(''),
+  ADMIN_PASSWORD: z.string().default(''),
+  // A demo buyer that can log in while MongoDB is down. Forced off in production, below.
+  DEMO_MODE: z.string().transform(v => v === 'true').default('false'),
 });
 
 const parsed = configSchema.safeParse(process.env);
@@ -50,6 +58,12 @@ if (parsed.data.NODE_ENV === 'production' && (!process.env.MONGODB_URI || !proce
 if (parsed.data.NODE_ENV === 'production' && parsed.data.JWT_SECRET.length < 32) {
   throw new Error('JWT_SECRET must be at least 32 characters in production');
 }
+
+// DEMO_ADMIN_EMAIL wins over ADMIN_EMAIL, so the rest of the server reads only ADMIN_EMAIL.
+if (parsed.data.DEMO_ADMIN_EMAIL) parsed.data.ADMIN_EMAIL = parsed.data.DEMO_ADMIN_EMAIL;
+
+// A demo login must never be possible on the live site, whatever server/.env says.
+if (parsed.data.NODE_ENV === 'production') parsed.data.DEMO_MODE = false;
 
 export const config = {
   ...parsed.data,

@@ -47,9 +47,11 @@ app.use(pinoHttp({
 
 app.use(helmet());
 
+// credentials: true so the httpOnly session cookie is sent back. `origin: true` echoes the
+// caller's origin, which is what a cookie needs (a plain `*` would be refused with credentials).
 const corsOptions = config.CORS_ORIGINS
-  ? { origin: config.CORS_ORIGINS.split(',').map(s => s.trim()) }
-  : { origin: true }; // Allow mobile apps / localhost
+  ? { origin: config.CORS_ORIGINS.split(',').map(s => s.trim()), credentials: true }
+  : { origin: true, credentials: true }; // Allow mobile apps / localhost
 
 app.use(cors(corsOptions));
 app.use(express.json({ limit: '100kb' }));

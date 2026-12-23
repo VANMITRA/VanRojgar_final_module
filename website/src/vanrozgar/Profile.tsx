@@ -26,34 +26,64 @@ const ACT:Record<string,[string,string]>={
   sell:['My products','#/sell/products'],
 };
 
-/* Before registering: the invitation. After: a summary of the seller's own products. */
-/* The seller invitation, or a short summary once the person has registered.
-   The seller's own details live behind seller/api.ts, not in this page. */
+/* The seller side of My profile, and one of only two places selling can start from.
+   It shows exactly one of four things: Register as a seller, Waiting for approval,
+   Rejected with the reason, or the Seller dashboard. The account itself never changes:
+   a seller is still a buyer and can still shop. */
 function SellCard(){
   const a=useApp();
   const [seller,setSeller]=useState<SellerRec|null>(null);
   const [ready,setReady]=useState(false);
   useEffect(()=>{let on=true;sellerApi.me().then(s=>{if(on)setSeller(s)}).catch(()=>{}).finally(()=>{if(on)setReady(true)});return()=>{on=false}},[]);
   const go=(h:string)=>()=>{location.hash=h};
-  if(!ready||!seller)return <div className="pf-card pf-wide pf-sell">
+  if(!ready)return null;
+
+  /* 1. Not registered yet: the invitation. */
+  if(!seller)return <div className="pf-card pf-wide pf-sell">
     <div className="pf-sell-t">
       <h3>{a.t('Sell your products on VanRozgar')}</h3>
       <p>{a.t('Are you an artisan, SHG or Gram Sabha? Register your handmade products and reach buyers across India.')}</p>
-      <div className="pf-sell-s">{a.t('Free to register · Our team will verify and help you list')}</div>
+      <div className="pf-sell-s">{a.t('Free to register · Your account stays the same, and you can still buy')}</div>
     </div>
-    <div className="pf-sell-a"><button type="button" className="b1" onClick={go('#/sell')}><i className="ti ti-plus"></i> {a.t('Register your product')}</button></div>
+    <div className="pf-sell-a"><button type="button" className="b1" onClick={go('#/sell/register')}>
+      <i className="ti ti-plus"></i> {a.t('Register as a seller')}</button></div>
   </div>;
-  return <div className="pf-card pf-wide pf-sell">
+
+  /* 2. Waiting for the team to check it. */
+  if(seller.status==='waiting')return <div className="pf-card pf-wide pf-sell">
     <div className="pf-sell-t">
-      <h3>{a.t('My seller pages')}</h3>
-      <p>{seller.status==='approved'?a.t('You are approved. Add a product or see your orders.')
-        :seller.status==='rejected'?a.t('Your registration was not approved. You can correct it and send it again.')
-        :a.t('The VanRozgar team is checking your details.')}</p>
-      <div className="pf-sell-s">{a.t('Free to register · Our team will verify and help you list')}</div>
+      <h3>{a.t('Waiting for approval')}</h3>
+      <p>{a.t('The VanRozgar team is checking your details. We will tell you as soon as it is done.')}</p>
+      <div className="pf-sell-s">{a.t('You can keep shopping in the meantime.')}</div>
+    </div>
+    <div className="pf-sell-a"><button type="button" className="b2" onClick={go('#/sell/status')}>
+      <i className="ti ti-clock"></i> {a.t('See what we are checking')}</button></div>
+  </div>;
+
+  /* 3. Not approved, with the reason the team gave. */
+  if(seller.status==='rejected')return <div className="pf-card pf-wide pf-sell">
+    <div className="pf-sell-t">
+      <h3>{a.t('Your seller registration was not approved')}</h3>
+      <p>{seller.rejectReason||a.t('The team did not give a reason. Please write to us and we will explain.')}</p>
+      <div className="pf-sell-s">{a.t('You can correct it and send it again. Your buying account is not affected.')}</div>
     </div>
     <div className="pf-sell-a">
-      <button type="button" className="b1" onClick={go('#/sell/dashboard')}><i className="ti ti-layout-dashboard"></i> {a.t('My dashboard')}</button>
-      <a className="b2" style={{textDecoration:'none',display:'inline-flex',alignItems:'center',height:36,padding:'0 14px',borderRadius:8}} href="#/sell/products">{a.t('See all my products')}</a>
+      <button type="button" className="b1" onClick={go('#/sell/register')}>
+        <i className="ti ti-pencil"></i> {a.t('Correct and send again')}</button>
+      <a className="b2 pf-act" href="#/care">{a.t('Ask our team')}</a>
+    </div>
+  </div>;
+
+  /* 4. Approved: the dashboard. */
+  return <div className="pf-card pf-wide pf-sell">
+    <div className="pf-sell-t">
+      <h3>{a.t('Seller dashboard')}</h3>
+      <p>{a.t('You are approved. Add a product or see your orders.')}</p>
+      <div className="pf-sell-s">{a.t('You can still buy with the same account.')}</div>
+    </div>
+    <div className="pf-sell-a">
+      <button type="button" className="b1" onClick={go('#/sell/dashboard')}><i className="ti ti-layout-dashboard"></i> {a.t('Seller dashboard')}</button>
+      <a className="b2 pf-act" href="#/sell/products">{a.t('See all my products')}</a>
     </div>
   </div>;
 }

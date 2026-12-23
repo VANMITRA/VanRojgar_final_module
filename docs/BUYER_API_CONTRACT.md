@@ -260,3 +260,42 @@ frontend shows whatever message the API sends.
 Adding to the cart or the wishlist, checkout, orders, returns, reviews, reporting a product and
 customer care all need a session, and the backend must check it. Browsing, searching, the product
 pages, communities and the policy pages need none.
+
+---
+
+## Logging in (changed)
+
+One login page for everybody, at `#/login`. The person types a mobile number **or** an email
+address in a single box. A mobile number asks for a 6-digit code; an email asks for the password.
+The admin uses the same page and the same endpoint. Nothing on the site links to an admin login.
+
+| Call | Body | Answer |
+| --- | --- | --- |
+| `POST /api/v1/auth/login` | `{phone, password}` — `phone` may be a mobile number or an email | `{token, user}` |
+| `POST /api/v1/auth/otp/send` | `{phone}` | `{sent:true, demo?, code?}` |
+| `POST /api/v1/auth/otp/verify` | `{phone, code}` | `{token, user, demo?, address?}` |
+| `GET  /api/v1/auth/mode` | — | `{demo, otp}`: what the page may offer |
+| `GET  /api/v1/auth/session` | — | `{user}` from the session cookie, or `{user:null}` |
+| `POST /api/v1/auth/logout` | — | `204`, and the session cookie is cleared |
+
+Rules the backend keeps:
+
+* **The admin email and password live in `server/.env` only** (`ADMIN_EMAIL`, `ADMIN_PASSWORD`).
+  They are compared on the server, with a timing-safe compare. They are never sent to the browser,
+  never put in the bundle, never written to a log, and never committed.
+* A wrong admin password gives **exactly the message a wrong buyer password gives**, so the page
+  never reveals that an admin account exists.
+* **Five wrong attempts** per IP and login id lock that pair for 15 minutes. The count is kept in
+  memory as well as in MongoDB, so the limit still holds when the database is down.
+* On success the server sets an **httpOnly** session cookie (`vr_session`), `Secure` and
+  `SameSite=None` in production. JavaScript in the page can never read it.
+* **Every new account is a buyer.** Selling is asked for later and does not change the account:
+  a seller can still buy. The backend must still check the role on every seller and admin endpoint
+  — hiding a page in the frontend is not security.
+* There is **no SMS service yet**, so `otp/send` answers `501` for every number except the demo one.
+
+### The demo buyer
+
+`DEMO_MODE=true` in `server/.env` lets mobile **9000000001** log in with the code **123456** as
+"Demo Buyer", with one saved address, **without MongoDB**. It is forced off whenever
+`NODE_ENV=production`. None of the MongoDB code was removed: a real account still goes through it.

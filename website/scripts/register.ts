@@ -13,7 +13,7 @@ const ok=(what:string,cond:boolean,extra='')=>{n++;if(!cond)bad++;console.log(` 
 
 /* A form that is filled in correctly, as "Myself", with no community. */
 const good=()=>({...init,
-  fullName:'Asha Patel',phone:'9876543210',phoneVerified:true,
+  fullName:'Asha Patel',phone:'9876543210',phoneVerified:true,email:'asha@example.com',
   crafts:['Bags, Baskets & Natural Fibre'],
   pincode:'110001',state:'Delhi',district:'New Delhi',
   pickupAddress:'House 4, Main Road',
@@ -32,22 +32,51 @@ ok('an empty form asks for the pickup address',!!empty.pickupAddress);
 ok('an empty form asks for the bank account and the IFSC',!!empty.accountNumber&&!!empty.ifsc);
 ok('an empty form asks the community question',!!empty.hasCommunity);
 ok('an empty form asks for the agreement',!!empty.agree);
+ok('an empty form asks for the email',!!empty.email);
 ok('an empty form does not ask for anything optional',
-  !empty.email&&!empty.pan&&!empty.gstNumber&&!empty.livesIn&&!empty.story&&!empty.artisanCardNumber);
+  !empty.pan&&!empty.gstNumber&&!empty.livesIn&&!empty.story&&!empty.artisanCardNumber);
+ok('"I sell as" is answered to begin with, so it is never missing',!empty.kind);
+ok('a form with no choice of seller type is refused',!!problems({...init,kind:''},null).kind);
+ok('"Myself" is not asked for any company papers',
+  !empty.companyRegNumber&&!empty.companyPapers&&!empty.tanNumber);
 
 /* ---- a full form passes ---- */
 ok('a form filled in correctly has nothing left',Object.keys(problems(good(),null)).length===0);
 
 /* ---- Myself and Business ---- */
+/* A business that has given everything it must. */
+const biz=(p:Record<string,any>={})=>({...good(),kind:'business',
+  businessName:'Asha Crafts',companyRegNumber:'U52520MH2020PTC123456',
+  gstNumber:'22AAAAA0000A1Z5',...p});
+
 ok('"Myself" does not ask for a business name',!problems({...good(),kind:'individual'},null).businessName);
+ok('"Myself" does not ask for a company number',!problems({...good(),kind:'individual'},null).companyRegNumber);
 ok('"Business or group" asks for a business name',
-  !!problems({...good(),kind:'business',businessName:''},null).businessName);
-ok('"Business or group" is happy once the name is there',
-  Object.keys(problems({...good(),kind:'business',businessName:'Asha Crafts'},null)).length===0);
+  !!problems(biz({businessName:''}),null).businessName);
+ok('"Business or group" asks for a company number',
+  !!problems(biz({companyRegNumber:''}),null).companyRegNumber);
+ok('a business with everything filled in is happy',
+  Object.keys(problems(biz(),null)).length===0);
 ok('a GST number that is too short is refused',
-  !!problems({...good(),kind:'business',businessName:'A',gstNumber:'22AAAAA'},null).gstNumber);
-ok('a real-shaped GST number is accepted',
-  !problems({...good(),kind:'business',businessName:'A',gstNumber:'22AAAAA0000A1Z5'},null).gstNumber);
+  !!problems(biz({gstNumber:'22AAAAA'}),null).gstNumber);
+ok('a real-shaped GST number is accepted',!problems(biz(),null).gstNumber);
+
+/* ---- a business must show at least one of GST, PAN or TAN ---- */
+ok('a business with none of GST, PAN or TAN is refused',
+  !!problems(biz({gstNumber:'',tanNumber:'',pan:''}),null).companyPapers);
+ok('GST alone is enough',
+  !problems(biz({tanNumber:'',pan:''}),null).companyPapers);
+ok('PAN alone is enough',
+  !problems(biz({gstNumber:'',tanNumber:'',pan:'ABCDE1234F'}),null).companyPapers);
+ok('TAN alone is enough',
+  !problems(biz({gstNumber:'',pan:'',tanNumber:'ABCD12345E'}),null).companyPapers);
+ok('a business with only PAN has nothing else missing',
+  Object.keys(problems(biz({gstNumber:'',tanNumber:'',pan:'ABCDE1234F'}),null)).length===0);
+ok('a TAN in the wrong shape is refused',
+  !!problems(biz({tanNumber:'ABC12345E'}),null).tanNumber);
+ok('a TAN in the right shape is accepted',!problems(biz({tanNumber:'ABCD12345E'}),null).tanNumber);
+ok('"Myself" is never asked for GST, PAN or TAN together',
+  !problems({...good(),kind:'individual',gstNumber:'',tanNumber:'',pan:''},null).companyPapers);
 
 /* ---- community Yes and No ---- */
 ok('community "No" asks nothing more',Object.keys(problems({...good(),hasCommunity:'no'},null)).length===0);
@@ -79,6 +108,7 @@ ok('an IFSC without the 0 in the middle is refused',!!m({ifsc:'SBIN1001234'}).if
 ok('an account number with letters is refused',!!m({accountNumber:'12345678A'}).accountNumber);
 ok('an account number that is too short is refused',!!m({accountNumber:'12345678'}).accountNumber);
 ok('an email without an @ is refused',!!m({email:'asha.example.com'}).email);
+ok('an empty email is refused',!!m({email:''}).email);
 ok('a good email is accepted',!m({email:'asha@example.com'}).email);
 ok('a PAN in the wrong shape is refused',!!m({pan:'ABCD1234F'}).pan);
 ok('a PAN in the right shape is accepted',!m({pan:'ABCDE1234F'}).pan);

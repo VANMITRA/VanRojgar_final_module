@@ -13,7 +13,16 @@ async function bootstrap() {
       config.MONGODB_URI = embedded.uri;
       process.on('SIGINT', () => embedded.stop().finally(() => process.exit(0)));
     }
-    await connectDB();
+    /* The admin login and the demo buyer are checked in the server itself, so the API is still
+       worth serving when MongoDB will not connect. Everything that needs the database answers
+       with a clear message instead; nothing is silently skipped. On the live site a failed
+       connection is still fatal. */
+    try {
+      await connectDB();
+    } catch (err) {
+      if (config.NODE_ENV === 'production') throw err;
+      logger.warn({ err: err?.message }, 'MongoDB is not connected. Admin and demo-buyer login still work; everything that needs accounts or orders will not.');
+    }
     if (config.NODE_ENV === 'development') {
       await RateLimit.deleteMany({ key: /^login:/ }).catch(() => {});
       logger.info('🧹 Cleared development login rate limit locks');

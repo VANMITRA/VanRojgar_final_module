@@ -3,10 +3,13 @@
 *.xlsx
 *.xls
 CFR_Nashik_2026_MRSAC_Resources.docx
-# Secrets
+# Secrets. `.env` and `.env.*` have no slash, so they match at every depth:
+# server/.env (ADMIN_EMAIL, ADMIN_PASSWORD, DEMO_MODE) and website/.env are both kept out.
 .env
 .env.*
 !.env.example
+server/.env
+website/.env
 *.pem
 *.jks
 *.keystore
@@ -18,11 +21,3 @@ venv/
 .venv/
 .dart_tool/
 __pycache__/
-
-# Generated datasets and local build output
-livelihood_server/data/
-livelihood_server/venv/
-
-# Internal planning notes (not for the public repo)
-planning/
-docs/UI_REDESIGN_PROMPTS.md
