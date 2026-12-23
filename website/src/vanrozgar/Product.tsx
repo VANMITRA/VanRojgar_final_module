@@ -1,4 +1,5 @@
 import {useEffect,useState} from 'react';
+import {ABOUT} from './about';
 import {useApp} from './store';
 import {Foot,Pic} from './helpers';
 import ProductCard from './Card';
@@ -19,7 +20,7 @@ export default function ProductPage({slug}:{slug:string}){
   const act=useAction();
   const {data:reviews}=useAsync(()=>buyerApi.reviews(slug),[slug]);
   useEffect(()=>{setI(0);setVid('')},[slug]);
-  useEffect(()=>{if(!p)location.hash='#/resources'},[p]);
+  useEffect(()=>{if(!p)location.hash='#/shop'},[p]);
   if(!p)return null;
 
   const vs=variantsOf(p),chosen:Variant=vs.find(v=>v.id===vid)||vs[0];
@@ -41,8 +42,8 @@ export default function ProductPage({slug}:{slug:string}){
 
   return <div className="pd">
     <div className="row" style={{justifyContent:'space-between',padding:'12px 0'}}>
-      <span className="lc"><a href="#/" style={{color:'inherit'}}>Home</a> &rsaquo; <a href="#/resources" style={{color:'var(--or)'}}>Shop</a> &rsaquo; {p.category}</span>
-      <a className="b2" style={{textDecoration:'none',display:'inline-flex',alignItems:'center',gap:6,height:30,padding:'0 12px',borderRadius:8}} href="#/resources"><i className="ti ti-arrow-left"></i> Back to shop</a></div>
+      <span className="lc">{p.category}</span>
+      <a className="b2" style={{textDecoration:'none',display:'inline-flex',alignItems:'center',gap:6,height:30,padding:'0 12px',borderRadius:8}} href="#/shop"><i className="ti ti-arrow-left"></i> Back to shop</a></div>
 
     <div className="pd-g">
       <div>
@@ -75,20 +76,19 @@ export default function ProductPage({slug}:{slug:string}){
           <button type="button" className="b1" style={{flex:1,justifyContent:'center'}} disabled={act.busy||outOfStock} onClick={add}>
             <i className="ti ti-plus"></i> {outOfStock?'Sold':'Add to cart'}</button>
           <button type="button" className={`b2 pd-w${saved?' on':''}`} aria-pressed={saved} onClick={wish}>{saved?'\u2665':'\u2661'} {saved?'Saved':'Wishlist'}</button></div>
-        {!me&&<div className="rq-hint" style={{marginTop:8}}>You will be asked to log in. We bring you straight back here.</div>}
 
         <div className="mh">About</div>
-        <p style={{margin:0}}>{p.about}</p>
+        <p style={{margin:0,lineHeight:1.75}}>{ABOUT[p.slug]||p.about}</p>
 
         <div className="mh">Where it comes from</div>
         {/* We never guess a community. Where there is none, only the place is shown. */}
         {p.community
-          ?<p style={{margin:0}}>Made by the {p.community} community{p.location?`, ${p.location}`:''}. <a href={'#/community/'+encodeURIComponent(p.community)} style={{color:'var(--or)'}}>Know more about the community</a></p>
+          ?<p style={{margin:0}}>Made by the {p.community} community{p.location?`, ${p.location}`:''}. <a href={'#/communities/'+encodeURIComponent(p.community)} style={{color:'var(--or)'}}>Know more about the community</a></p>
           :<p style={{margin:0}}>{p.sellerName?`Listed by ${p.sellerName}.`:p.location?`From ${p.location}.`:'The place has not been given for this product.'}</p>}
-        {p.sellerId&&<p style={{margin:'6px 0 0'}}><a href={'#/seller/'+p.sellerId} style={{color:'var(--or)'}}>Meet the seller</a></p>}
+        {p.sellerId&&<p style={{margin:'6px 0 0'}}><a href={'#/shop/seller/'+p.sellerId} style={{color:'var(--or)'}}>Meet the seller</a></p>}
 
         <div className="row" style={{gap:8,marginTop:12}}>
-          <button type="button" className="b2" onClick={()=>{location.hash='#/support'}}><i className="ti ti-flag"></i> Report this product</button></div>
+          <button type="button" className="b2" onClick={()=>{location.hash='#/shop/product/'+slug+'/report'}}><i className="ti ti-flag"></i> Report this product</button></div>
       </div>
     </div>
 
@@ -104,8 +104,7 @@ export default function ProductPage({slug}:{slug:string}){
 
     {also.length>0&&<div className="sec"><h2>More in {p.category}</h2><div className="g4" style={{marginTop:12}}>{also.map(x=><ProductCard key={x.slug} p={x}/>)}</div></div>}
     <div className="row" style={{gap:12,marginTop:'var(--s5)'}}>
-      <a className="sx-more" href={'#/report/'+slug}>Report this product</a>
-      <a className="sx-more" href="#/care">Ask customer care</a></div>
+      <a className="sx-more" href="#/support">Ask customer care</a></div>
     <NeedHelp/><Foot/>
   </div>;
 }

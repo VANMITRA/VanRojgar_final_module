@@ -54,28 +54,39 @@ export function AdminPage({tab,title,sub,actions,children}:
     return <Loading what="Taking you to the login"/>;
   }
   const countOf=(link:string)=>dash?.alerts.find(a=>a.link==='#/admin/'+link)?.count||0;
-  return <div className="ad">
-    <nav className="ad-side" aria-label="Admin pages">
-      <div className="ad-who"><b>{me.name}</b><span>Admin &middot; {me.loginId}</span></div>
-      {MENU.map(([k,t,i])=>{
-        const n=k==='sellers'?(dash?.alerts.find(a=>a.kind==='sellers_waiting')?.count||0)
-          :k==='products'?(dash?.alerts.find(a=>a.kind==='products_waiting')?.count||0)
-          :k==='returns'?(dash?.alerts.find(a=>a.kind==='returns_open')?.count||0)
-          :k==='tickets'?(dash?.alerts.find(a=>a.kind==='tickets_open')?.count||0)
-          :countOf(k);
-        return <a key={k} className={k===tab?'on':''} href={'#/admin'+(k?'/'+k:'')}>
-          <i className={`ti ti-${i}`}></i>{t}{n>0&&<span className="ad-badge">{n}</span>}</a>;
-      })}
-      <a href="#/" style={{marginTop:8}}><i className="ti ti-external-link"></i>See the shop</a>
-    </nav>
-    <div>
-      <div className="ad-head">
+  const badge=(k:string)=>k==='sellers'?(dash?.alerts.find(a=>a.kind==='sellers_waiting')?.count||0)
+    :k==='products'?(dash?.alerts.find(a=>a.kind==='products_waiting')?.count||0)
+    :k==='returns'?(dash?.alerts.find(a=>a.kind==='returns_open')?.count||0)
+    :k==='tickets'?(dash?.alerts.find(a=>a.kind==='tickets_open')?.count||0)
+    :countOf(k);
+  const waiting=(dash?.alerts||[]).filter(a=>a.count>0).length;
+  return <div className="adx">
+    <aside className="adx-side">
+      <div className="adx-me">
+        <div className="adx-av" aria-hidden="true">{(me.name||'A').trim().charAt(0).toUpperCase()}</div>
+        <b>{me.name}</b><span>{me.loginId}</span>
+      </div>
+      <div className="adx-nav" role="navigation" aria-label="Admin pages">
+        {MENU.map(([k,t,i])=>{const n=badge(k);
+          return <a key={k} className={k===tab?'on':''} href={'#/admin'+(k?'/'+k:'')}>
+            <i className={`ti ti-${i}`} aria-hidden="true"></i><span>{t}</span>{n>0&&<em>{n}</em>}</a>;})}
+      </div>
+      <div className="adx-foot">
+        <span className="adx-cap">Needs attention</span>
+        <div className="adx-pulse"><b>{waiting}</b><span>{waiting===1?'list':'lists'} waiting</span></div>
+        <a href="#/" className="adx-shop"><i className="ti ti-external-link" aria-hidden="true"></i>See the shop</a>
+      </div>
+      <div className="adx-dots" aria-hidden="true"></div>
+    </aside>
+    <main className="adx-main">
+      <div className="adx-head">
         <div><h2>{title}</h2>{sub&&<div className="sub">{sub}</div>}</div>
         <div className="row" style={{gap:8}}>{actions}
-          <button type="button" className="b2" onClick={async()=>{await adminApi.logout();app.setRole('out');app.setUser({});go('#/admin/login')}}>Log out</button></div>
+          <button type="button" className="adx-pill" onClick={async()=>{await adminApi.logout();app.setRole('out');app.setUser({});go('#/login')}}>
+            <i className="ti ti-logout" aria-hidden="true"></i> Log out</button></div>
       </div>
       {children}
-    </div>
+    </main>
   </div>;
 }
 

@@ -15,7 +15,6 @@ const D:Record<string,Record<Lang,string>>={
   'Account':{en:'Account',hi:'खाता',mr:'खाते'},
   'My profile':{en:'My profile',hi:'मेरी प्रोफ़ाइल',mr:'माझी प्रोफाइल'},
   'Wishlist':{en:'Wishlist',hi:'पसंदीदा सूची',mr:'आवडती यादी'},
-  'My requests':{en:'My requests',hi:'मेरे अनुरोध',mr:'माझ्या विनंत्या'},
   'Log out':{en:'Log out',hi:'लॉग आउट',mr:'लॉग आउट'},
   'Language':{en:'Language',hi:'भाषा',mr:'भाषा'},
   'Switch theme':{en:'Switch theme',hi:'थीम बदलें',mr:'थीम बदला'},

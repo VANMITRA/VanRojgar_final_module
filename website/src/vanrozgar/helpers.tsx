@@ -18,7 +18,7 @@ export const SHOW_BARTER=false;
 /* The top menu is for buyers. Selling starts from the banner further down the home page
    and from My profile, so it is not a menu item. */
 export const NAV:string[][]=[['','Home'],['resources','Shop'],['','Categories','cats'],
-  ['communities','Communities'],['barter','Barter']]
+  ['communities','Communities'],['support','Support'],['barter','Barter']]
   .filter(n=>SHOW_BARTER||n[1]!=='Barter');
 
 /* Open a section of the home page from anywhere on the site. */

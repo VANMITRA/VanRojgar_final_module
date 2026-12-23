@@ -57,7 +57,7 @@ export function AdminOrders(){
 }
 
 const STEPS:[OrderStatus,string][]=[
-  ['placed','Placed'],['accepted','Seller said yes'],['packed','Packed'],['picked_up','Picked up'],
+  ['placed','Placed'],['accepted','Confirmed'],['packed','Packed'],['picked_up','Picked up'],
   ['on_the_way','On the way'],['delivered','Delivered'],['completed','Completed'],
 ];
 

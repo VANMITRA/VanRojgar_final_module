@@ -23,23 +23,24 @@ export default function PhotoSearch(){
   };
   const pick=(file?:File)=>{
     if(!file)return;
+    if(!/^image\//.test(file.type)&&!/\.(png|jpe?g|webp|gif|bmp|heic|heif|avif|tiff?)$/i.test(file.name)){setErr('Please choose a photo: PNG, JPG, JPEG, WEBP, GIF, BMP, HEIC or AVIF.');return}
     if(file.size>5*1024*1024){setErr('The picture must be 5 MB or less.');return}
     const r=new FileReader();r.onload=()=>run(String(r.result));r.readAsDataURL(file);
   };
 
   return <div style={{padding:'20px 0 0'}}>
     <h1 style={{fontSize:26}}>Search with a photo</h1>
-    <div className="sub">Take a picture of what you are looking for, or choose one from your phone. You do not need to log in.</div>
+    <div className="sub">Take a picture of what you are looking for, or choose one from your phone.</div>
 
     <div className="by-box" style={{marginTop:12}}>
       {photo&&<img src={photo} alt="What you are looking for" style={{width:140,height:140,objectFit:'cover',borderRadius:10,marginBottom:10}}/>}
-      <div className="row" style={{gap:8,flexWrap:'wrap'}}>
+      <div className="row" style={{gap:16,flexWrap:'wrap'}}>
         <button type="button" className="b1" onClick={()=>setCam(true)}><i className="ti ti-camera"></i> Take a photo</button>
         <button type="button" className="b2" onClick={()=>f.current?.click()}><i className="ti ti-upload"></i> Choose a photo</button>
         {photo&&<button type="button" className="b2" onClick={()=>{setPhoto('');setRes(null);setErr('')}}>Start again</button>}
       </div>
-      <input ref={f} type="file" accept="image/*" className="sr" onChange={e=>{pick(e.target.files?.[0]);e.currentTarget.value=''}}/>
-      <div className="sub" style={{marginTop:8}}>One product in the picture, in good light, gives the best result. The colour matters less than the shape.</div>
+      <input ref={f} type="file" accept="image/*,.png,.jpg,.jpeg,.webp,.gif,.bmp,.heic,.heif,.avif,.tif,.tiff" className="sr" onChange={e=>{pick(e.target.files?.[0]);e.currentTarget.value=''}}/>
+      <div className="sub" style={{marginTop:8}}>PNG, JPG, JPEG, WEBP, GIF, BMP, HEIC and AVIF photos work. One product in the picture, in good light, gives the best result. The colour matters less than the shape.</div>
     </div>
 
     {busy&&<Loading what="Looking for this product"/>}
@@ -48,7 +49,7 @@ export default function PhotoSearch(){
     {res&&!res.found&&<div className="st" style={{textAlign:'center'}}>
       <b>We do not sell this kind of product yet</b>
       <div className="lc" style={{marginBottom:10}}>Nothing we have matches that picture.{res.nearestCategory?` The closest thing we have is ${res.nearestCategory}.`:''}</div>
-      {res.nearestCategory&&<button type="button" className="b1" onClick={()=>{a.setCat(res.nearestCategory!);a.setQ('');location.hash='#/resources'}}>See {res.nearestCategory}</button>}
+      {res.nearestCategory&&<button type="button" className="b1" onClick={()=>{a.setCat(res.nearestCategory!);a.setQ('');location.hash='#/shop'}}>See {res.nearestCategory}</button>}
     </div>}
 
     {res?.found&&<>

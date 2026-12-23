@@ -16,7 +16,7 @@ export default function ProductCard({k,p:given}:{k?:string,p?:Product|ShopProduc
   const p=(given||(k?bySlug[k]:undefined)) as ShopProduct|undefined;
   const saved=p?wish.has(p.slug):false;
   if(!p)return null;
-  const open=()=>{location.hash='#/product/'+p.slug};
+  const open=()=>{location.hash='#/shop/product/'+p.slug};
   /* Quick add puts in the first option. The product page is where other options are chosen. */
   const add=()=>{
     const v=variantsOf(p)[0];

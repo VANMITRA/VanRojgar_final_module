@@ -16,7 +16,7 @@ function Notices(){
   if(err)return <ErrBox msg={err} retry={reload}/>;
   if(!data?.length)return <Empty icon="bell" title="Nothing to tell you yet"
     text="When the team approves a product, an order comes in or a payout goes out, you will see it here."
-    action={<button className="b1" onClick={()=>go('#/sell/dashboard')}>Open the dashboard</button>}/>;
+    action={<button className="b1" onClick={()=>go('#/profile/sell/dashboard')}>Open the dashboard</button>}/>;
   return <>
     <div className="sl-acts" style={{marginBottom:10}}>
       <button className="b2" disabled={act.busy}
@@ -64,8 +64,8 @@ export function SellerGuide(){
           {lines.map((l,n)=><li key={n}>{l}</li>)}</ul></div>)}
       <div className="sl-help">Still not sure? Write to us from Support, or email {CARE_EMAIL}.</div>
       <div className="sl-acts" style={{marginTop:12}}>
-        <button className="b1" onClick={()=>go('#/sell/products/new')}>Add a product</button>
-        <button className="b2" onClick={()=>go('#/seller-terms')}>Seller terms</button></div>
+        <button className="b1" onClick={()=>go('#/profile/sell/products/new')}>Add a product</button>
+        <button className="b2" onClick={()=>go('#/support/policies/seller-terms')}>Seller terms</button></div>
     </>}
   </SellerPage>;
 }
@@ -76,13 +76,13 @@ export function SellerBlocked(){
   if(busy)return <Loading what="Opening your account"/>;
   if(err)return <ErrBox msg={err} retry={reload}/>;
   if(!s)return <Empty icon="lock" title="Please register as a seller first"
-    action={<button className="b1" onClick={()=>go('#/sell/register')}>Register as a seller</button>}/>;
+    action={<button className="b1" onClick={()=>go('#/profile/sell/register')}>Register as a seller</button>}/>;
   if(!s.blocked)return <Empty icon="circle-check" title="Your account is working normally"
-    action={<button className="b1" onClick={()=>go('#/sell/dashboard')}>Open the dashboard</button>}/>;
+    action={<button className="b1" onClick={()=>go('#/profile/sell/dashboard')}>Open the dashboard</button>}/>;
   return <div className="sl"><div className="sl-main">
     <Empty icon="lock" title="Your selling account is stopped"
       text={s.blockReason||'The team has stopped this account.'}
-      action={<button className="b1" onClick={()=>go('#/sell/support')}>Write to the team</button>}/>
+      action={<button className="b1" onClick={()=>go('#/profile/sell/support')}>Write to the team</button>}/>
     <div className="sl-card" style={{marginTop:12}}>
       <h3>What this means</h3>
       <div className="sl-row"><span>Your products</span><b>Taken off the shop</b></div>
@@ -103,11 +103,11 @@ export function ShippingLabel({id}:{id:string}){
   if(busy||me.busy)return <Loading what="Opening the label"/>;
   if(err)return <ErrBox msg={err} retry={reload}/>;
   if(!o||!me.data)return <Empty icon="receipt" title="We could not find this order"
-    action={<button className="b1" onClick={()=>go('#/sell/orders')}>My orders</button>}/>;
+    action={<button className="b1" onClick={()=>go('#/profile/sell/orders')}>My orders</button>}/>;
   const s=me.data;
   return <div className="sl"><div className="sl-main">
     <div className="sl-acts" style={{marginBottom:12}}>
-      <button className="b2" onClick={()=>go('#/sell/orders/'+o.id)}><i className="ti ti-arrow-left"></i> Back to the order</button>
+      <button className="b2" onClick={()=>go('#/profile/sell/orders/'+o.id)}><i className="ti ti-arrow-left"></i> Back to the order</button>
       <button className="b1" onClick={()=>print()}><i className="ti ti-printer"></i> Print this label</button></div>
     <div className="sl-label-sheet">
       <div className="hd"><b>VanRozgar</b><span>{o.id}</span></div>

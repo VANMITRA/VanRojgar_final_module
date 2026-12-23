@@ -20,6 +20,7 @@ export default function Shop(){
   const a=useApp();
   const {all}=useCatalogue();
   const [price,setPrice]=useState(ANY),[state,setState]=useState(ANY),[comm,setComm]=useState(ANY);
+  const [showF,setShowF]=useState(false);
   const [colour,setColour]=useState(ANY),[material,setMaterial]=useState(ANY),[rating,setRating]=useState(ANY);
 
   const states=useMemo(()=>[...new Set(all.map(stateOf).filter(Boolean))].sort(),[all]);
@@ -52,17 +53,20 @@ export default function Shop(){
     <div style={{padding:'20px 0 6px'}}><h1 style={{fontSize:26}}>Shop</h1>
       <div className="sub">{all.length} handmade products from artisan communities across India, in {CATEGORIES.length} categories.</div></div>
 
-    <div className="search" style={{marginBottom:10}}><i className="ti ti-search"></i>
+    <div className="shop-bar"><div className="search"><i className="ti ti-search"></i>
       <input aria-label="Search products" placeholder="Search products, crafts or places" value={a.q} onChange={e=>a.setQ(e.target.value)}/>
-      <button type="button" className="by-cam" aria-label="Search with a photo" title="Search with a photo" onClick={()=>{location.hash='#/photo-search'}}><i className="ti ti-camera"></i></button>
+      <button type="button" className="by-cam" aria-label="Search with a photo" title="Search with a photo" onClick={()=>{location.hash='#/shop/photo-search'}}><i className="ti ti-camera"></i></button>
       {a.q&&<button type="button" className="ib" style={{border:0,width:24,height:24}} aria-label="Clear search" onClick={()=>a.setQ('')}><i className="ti ti-x"></i></button>}</div>
+      <button type="button" className="b2 shop-fbtn" aria-expanded={showF} onClick={()=>setShowF(!showF)}>
+        <i className="ti ti-adjustments-horizontal" aria-hidden="true"></i>Filters<i className={`ti ti-chevron-${showF?'up':'down'}`} aria-hidden="true"></i></button></div>
     {hint.length>0&&<div className="sub" style={{marginBottom:8}}>Showing results for {hint.join(', ')}.</div>}
 
-    <div className="by-chips">
-      <span className={`fc${a.cat==='All'?' on':''}`} onClick={()=>a.setCat('All')}>All</span>
-      {CATEGORIES.map(c=><span key={c.slug} className={`fc${a.cat===c.name?' on':''}`} onClick={()=>a.setCat(c.name)}>{c.name}</span>)}</div>
+    {/* Eight categories in two even rows. Tapping the chosen one again shows every category. */}
+    <div className="shop-cats">
+      {CATEGORIES.map(c=><span key={c.slug} role="button" tabIndex={0} className={`fc${a.cat===c.name?' on':''}`}
+        onClick={()=>a.setCat(a.cat===c.name?'All':c.name)}>{c.name}</span>)}</div>
 
-    <div className="by-filters">
+    {showF&&<div className="by-filters">
       {Sel({id:'f-price',label:'Price',value:price,on:setPrice,options:['Under \u20B9500','\u20B9500 \u2013 \u20B92,000','\u20B92,000 \u2013 \u20B910,000','Over \u20B910,000']})}
       {Sel({id:'f-state',label:'State',value:state,on:setState,options:states})}
       {Sel({id:'f-comm',label:'Community',value:comm,on:setComm,options:comms})}
@@ -70,7 +74,7 @@ export default function Shop(){
       {Sel({id:'f-mat',label:'Material',value:material,on:setMaterial,options:MATERIALS})}
       {Sel({id:'f-rate',label:'Rating',value:rating,on:setRating,options:['4 stars and up','3 stars and up']})}
       <div><label htmlFor="srt">Sort by</label><select id="srt" value={srt} onChange={e=>a.setSrt(e.target.value)}>{SORTS.map(s=><option key={s}>{s}</option>)}</select></div>
-    </div>
+    </div>}
 
     <div className="row" style={{justifyContent:'space-between',marginBottom:12}}>
       <div className="sub" style={{margin:0}}>Showing {list.length} of {all.length} products{a.cat!=='All'?` in ${a.cat}`:''}</div>
@@ -83,7 +87,7 @@ export default function Shop(){
       <div className="lc" style={{marginBottom:10}}>Try another word, or clear the filters. You can also search with a photo.</div>
       <div className="row" style={{gap:8,justifyContent:'center'}}>
         <button type="button" className="b1" onClick={clear}>Clear filters</button>
-        <button type="button" className="b2" onClick={()=>{location.hash='#/photo-search'}}>Search with a photo</button></div></div>}
+        <button type="button" className="b2" onClick={()=>{location.hash='#/shop/photo-search'}}>Search with a photo</button></div></div>}
     <NeedHelp/><Foot/>
   </>;
 }

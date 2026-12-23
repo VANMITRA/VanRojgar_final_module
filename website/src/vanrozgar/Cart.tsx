@@ -19,16 +19,15 @@ export default function Cart(){
 
   return <div className="rq-page">
     <h1>Cart</h1>
-    <div className="sub">Delivery is worked out at the next step, from the weight and where it is going.</div>
     {!lines.length
       ?<Empty icon="shopping-cart" title="Your cart is empty"
-        action={<button className="b1" onClick={()=>{location.hash='#/resources'}}>Browse products</button>}/>
+        action={<button className="b1" onClick={()=>{location.hash='#/shop'}}>Browse products</button>}/>
       :<>
         <div className="rq-card" style={{marginBottom:12}}>
           {lines.map(l=><div key={l.item.slug+l.item.variantId} className="cl">
             <div className="mini" style={{width:56,flex:'0 0 56px'}}><Pic p={l.product}/></div>
             <div style={{flex:1,minWidth:0}}>
-              <a className="nm" href={'#/product/'+l.product.slug} style={{textDecoration:'none'}}>{l.product.name}</a>
+              <a className="nm" href={'#/shop/product/'+l.product.slug} style={{textDecoration:'none'}}>{l.product.name}</a>
               <div className="lc">{rs(l.unitPrice)}{l.variantLabel!=='Standard'?` \u00B7 ${l.variantLabel}`:''}</div>
               {l.stock!==null&&l.stock<l.item.qty&&<div className="sl-e">Only {l.stock} left.</div>}
             </div>
@@ -42,9 +41,8 @@ export default function Cart(){
         </div>
         <div className="rq-card">
           <div className="sl-row"><span>Products</span><b>{rs(t.products)}</b></div>
-          <div className="sl-row"><span>Delivery</span><b>Worked out at checkout</b></div>
-          <button type="button" className="b1 rq-full" style={{marginTop:10}} onClick={()=>{location.hash='#/checkout'}}>Go to checkout</button>
-          <div className="rq-hint" style={{textAlign:'center',marginTop:8}}>You pay the whole amount in one online payment. There is no cash on delivery.</div>
+          <div className="sl-row"><span>Delivery</span><b>Based on your address</b></div>
+          <button type="button" className="b1 rq-full" style={{marginTop:10}} onClick={()=>{location.hash='#/cart/checkout'}}>Go to checkout</button>
         </div>
       </>}
     <NeedHelp/><Foot/>

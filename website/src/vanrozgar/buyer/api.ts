@@ -278,7 +278,8 @@ export const buyerApi={
           variant:l.variantLabel,qty:l.item.qty,sellerAmount,
           commission:l.lineTotal-sellerAmount,buyerPrice:l.lineTotal};
       });
-      const o:Order={id:M.nextId(d,'ORD'),sellerId,status:'placed',items,
+      /* A listed product is a promise: the order is confirmed at once and the seller packs it. */
+      const o:Order={id:M.nextId(d,'ORD'),sellerId,status:'accepted',acceptedAt:nowIso(),packBy:M.packDeadline(),items,
         placedAt:nowIso(),answerDueAt:plusIso(24*H),pickupNotBefore:plusIso(CANCEL_HOURS*H),
         packing:{},buyerArea:`${address.city}, ${address.state}`,
         totals:{sellerAmount:items.reduce((s,i)=>s+i.sellerAmount,0),
@@ -302,9 +303,18 @@ export const buyerApi={
     if(!this.canCancel(d.orders[i]))fail('cancel_closed',`The ${CANCEL_HOURS}-hour cancel time is over, so this order is on its way to you.`);
     d.orders[i]={...d.orders[i],status:'cancelled'};put(d);return d.orders[i];
   },
+  /* The delivery address can change until the courier picks the order up. */
+  canChangeAddress(o:Order){return ['placed','accepted','packed'].includes(o.status)},
+  async changeOrderAddress(id:string,address:Address){
+    if(USE_REAL_API)return http<Order>('POST',`/buyer/orders/${id}/address`,{addressId:address.id});
+    await wait(300);const d=db();const i=d.orders.findIndex(o=>o.id===id);
+    if(i<0)fail('not_found','That order is not there any more.');
+    if(!this.canChangeAddress(d.orders[i]))fail('address_closed','This order has been picked up, so the address can no longer change.');
+    d.orders[i]={...d.orders[i],buyerArea:`${address.city}, ${address.state}`};put(d);return d.orders[i];
+  },
   track(o:Order):TrackStep[]{
     const order=['placed','accepted','packed','picked_up','on_the_way','delivered','completed'];
-    const label:Record<string,string>={placed:'Order placed',accepted:'Seller accepted',packed:'Packed',
+    const label:Record<string,string>={placed:'Order placed',accepted:'Confirmed',packed:'Packed',
       picked_up:'Picked up',on_the_way:'On the way',delivered:'Delivered',completed:'Completed'};
     const at=order.indexOf(o.status);
     return order.map((s,i)=>({status:s as Order['status'],label:label[s],done:at>=0&&i<=at,

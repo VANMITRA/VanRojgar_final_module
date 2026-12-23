@@ -1,4 +1,6 @@
 import {useEffect,useRef,useState} from 'react';
+import {pathOf,toInternal,toPublic} from './routes';
+import Trail from './Trail';
 import './vanrozgar.css';
 import {Ctx,Modal,User} from './store';
 import {SHOW_BARTER} from './helpers';
@@ -9,7 +11,7 @@ import {Lang,tr} from './lang';
 import {applyLang} from './translate';
 import {useAutoGrid} from './autoGrid';
 import SiteFooter from './SiteFooter';
-import {AllCommunities,ArtisanStories,Notifications,ReportProduct} from './Discover';
+import {AllCommunities,ArtisanStories,ReportProduct} from './Discover';
 import {LOGIN_ENABLED} from './buyer/config';
 import {Contact,Denied,ErrorPage,FaqPage,Grievance,HowItWorks,NotFound,Offline,OfflineBar} from './Common';
 import {SellerBlocked,SellerGuide,SellerNotifications,ShippingLabel} from './seller/More';
@@ -75,7 +77,6 @@ import Checkout from './Checkout';
 import {OrderSuccess,PaymentFailed} from './OrderDone';
 import {MyOrders,OrderDetail} from './MyOrders';
 import BuyerSupport from './BuyerSupport';
-import Account from './Account';
 import Policies from './Policies';
 import {EMPTY,SellerState,loadAll,persist} from './sell/sellerStore';
 import Header from './Header';
@@ -84,11 +85,6 @@ import Shop from './Resources';
 import ProductPage from './Product';
 import Barter from './Barter';
 import Modals from './Modals';
-import {MOCK_REQUESTS,Req} from './requests/mock';
-import RequestForm from './requests/RequestForm';
-import RequestSent from './requests/RequestSent';
-import MyRequests from './requests/MyRequests';
-import RequestDetail from './requests/RequestDetail';
 import Login from './auth/Login';
 import {buyerApi} from './buyer/api';
 import {adminApi} from './admin/api';
@@ -99,9 +95,16 @@ import SellForm from './auth/SellForm';
 const saved=()=>{try{return JSON.parse(localStorage.getItem('vr-session')||'{}')}catch{return {}}};
 
 const curOf=(h:string)=>h.replace(/^#\/?/,'').split('/')[0]||'';
+/* The address bar shows the full path (#/support/policies/terms); the router works on the short
+   name (#/terms). A short link is rewritten in place, without adding a step to Back. */
+const readHash=()=>{
+  const p=pathOf(location.hash),inner=toInternal(p),full=toPublic(inner);
+  if(full!==p)history.replaceState(history.state,'','#/'+full);
+  return '#/'+inner;
+};
 
 export default function VanRozgarApp(){
-  const [hash,setHash]=useState(location.hash);
+  const [hash,setHash]=useState(readHash);
   const [role,setRole]=useState<string>(()=>saved().role||'out'),[menu,setMenu]=useState(false),[cat,setCat]=useState('All'),[allP,setAllP]=useState(false);
   const [blk,setBlk]=useState('All'),[srt,setSrt]=useState('Featured'),[q,setQ]=useState(''),[metric,setMetric]=useState('Labour days');
   const [faq,setFaq]=useState(-1),[jt,setJt]=useState('Open jobs'),[sel,setSel]=useState(''),[modal,setModal]=useState<Modal>(null);
@@ -112,7 +115,6 @@ export default function VanRozgarApp(){
   useEffect(()=>{applyLang(lang,document.querySelector('.vr'))},[lang]);
   const [user,setUser]=useState<User>(()=>saved().user||{});
   useEffect(()=>{try{localStorage.setItem('vr-session',JSON.stringify({role,user}));if(role==='out'){localStorage.removeItem('vr-token');buyerApi.logout().catch(()=>{});adminApi.logout().catch(()=>{})}}catch{}},[role,user]);
-  const [reqs,setReqs]=useState<Req[]>(MOCK_REQUESTS);
   /* Seller details and products, kept in this browser. See sell/sellerStore.ts for where a server would plug in. */
   const [seller,setSellerS]=useState<SellerState>(()=>{try{return loadAll()}catch{return EMPTY}});
   const setSeller=(f:(p:SellerState)=>SellerState):string=>{
@@ -129,16 +131,18 @@ export default function VanRozgarApp(){
   /* Signing up as a seller is not a separate account any more: every account is a buyer first,
      and selling is asked for from the home page banner or from My profile. */
   useEffect(()=>{if(hash.replace(/^#\/?/,'')==='signup/seller')location.hash='#/signup'},[hash]);
+  /* The old Account page is now part of My profile. */
+  useEffect(()=>{{const h=hash.replace(/^#\/?/,'');if(h==='account')location.replace('#/profile');else if(h.split('/')[0]==='care')location.replace('#/support'+h.slice(4))}},[hash]);
 
   /* Leaving the shop clears its filters; arriving at it keeps the category or search just chosen. */
-  useEffect(()=>{const f=()=>{const c=curOf(location.hash);setHash(location.hash);if(c!=='resources'){setSel('');setCat('All');setQ('')}setAllP(false);scrollTo(0,0)};
+  useEffect(()=>{const f=()=>{const h=readHash();const c=curOf(h);setHash(h);if(c!=='resources'){setSel('');setCat('All');setQ('')}setAllP(false);scrollTo(0,0)};
     addEventListener('hashchange',f);return()=>removeEventListener('hashchange',f)},[]);
 
   const toast=(t:string)=>{setMsg(t);clearTimeout(tt.current);tt.current=setTimeout(()=>setMsg(''),2600)};
   const swapStart=(v?:string,id?:string)=>{if(role==='gs')setModal({t:'swap',v,id});else toast(role==='out'?'Log in as a Gram Sabha to start a swap.':'Barter is for Gram Sabha accounts.')};
 
   const [a,b,c]=hash.replace(/^#\/?/,'').split('/');
-  const page=a==='admin'?adminPage(b||'',c||''):a==='resources'?<Shop/>:a==='product'?<ProductPage slug={decodeURIComponent(b||'')}/>:a==='sell'?(b==='register'?<SellerRegister/>:b==='status'?<SellerStatus/>:b==='dashboard'?<SellerDashboard/>:b==='products'?(c==='new'?<AddProduct/>:<SellerProducts/>):b==='product'?<AddProduct id={c||''}/>:b==='orders'?(c?<SellerOrderDetail id={c}/>:<SellerOrders/>):b==='returns'?<SellerReturns/>:b==='earnings'?<SellerEarnings/>:b==='profile'?<SellerProfile/>:b==='support'?<SellerSupport/>:b==='notifications'?<SellerNotifications/>:b==='guide'?<SellerGuide/>:b==='blocked'?<SellerBlocked/>:b==='label'?<ShippingLabel id={c||''}/>:<SellLanding/>):a==='barter'&&SHOW_BARTER?<Barter/>:a==='request'?(b==='sent'?<RequestSent id={c||''}/>:<RequestForm pid={b||''} village={decodeURIComponent(c||'')}/>):a==='my-requests'?(b?<RequestDetail id={b}/>:<MyRequests/>):a==='cart'?<Cart/>:a==='wishlist'?<Wishlist/>:a==='photo-search'?<PhotoSearch/>:a==='community'?<CommunityPage name={decodeURIComponent(b||'')}/>:a==='seller'?<SellerPublic id={b||''}/>:a==='checkout'?<Checkout/>:a==='order-success'?<OrderSuccess ids={b||''}/>:a==='payment-failed'?<PaymentFailed/>:a==='orders'?(b?<OrderDetail id={b}/>:<MyOrders/>):a==='support'?<BuyerSupport orderId={b}/>:a==='account'?<Account/>:(a==='about'||a==='returns-policy'||a==='shipping-policy')?<Policies kind={a}/>:(a==='terms'||a==='privacy')?<Policies kind={a}/>:a==='communities'?<AllCommunities/>:a==='stories'?<ArtisanStories/>:a==='notifications'?<Notifications/>:a==='report'?<ReportProduct slug={decodeURIComponent(b||'')}/>:a==='care'?<BuyerSupport orderId={b}/>:a==='faq'?<FaqPage/>:a==='contact'?<Contact/>:a==='grievance'?<Grievance/>:a==='how-it-works'?<HowItWorks/>:a==='seller-terms'?<Policies kind="seller-terms"/>:a==='error'?<ErrorPage/>:a==='offline'?<Offline/>:a==='denied'?<Denied/>:a==='profile'?<Profile/>:(a==='login'||a==='signup')&&!LOGIN_ENABLED?<Home/>:a==='login'?<Login/>:a==='signup'?(b==='villager'&&c==='sell'?<SellForm/>:<Signup/>):a===''?<Home/>:<NotFound/>;
+  const page=a==='admin'?adminPage(b||'',c||''):a==='resources'?<Shop/>:a==='product'?<ProductPage slug={decodeURIComponent(b||'')}/>:a==='sell'?(b==='register'?<SellerRegister/>:b==='status'?<SellerStatus/>:b==='dashboard'?<SellerDashboard/>:b==='products'?(c==='new'?<AddProduct/>:<SellerProducts/>):b==='product'?<AddProduct id={c||''}/>:b==='orders'?(c?<SellerOrderDetail id={c}/>:<SellerOrders/>):b==='returns'?<SellerReturns/>:b==='earnings'?<SellerEarnings/>:b==='profile'?<SellerProfile/>:b==='support'?<SellerSupport/>:b==='notifications'?<SellerNotifications/>:b==='guide'?<SellerGuide/>:b==='blocked'?<SellerBlocked/>:b==='label'?<ShippingLabel id={c||''}/>:<SellLanding/>):a==='barter'&&SHOW_BARTER?<Barter/>:a==='cart'?<Cart/>:a==='wishlist'?<Wishlist/>:a==='photo-search'?<PhotoSearch/>:a==='community'?<CommunityPage name={decodeURIComponent(b||'')}/>:a==='seller'?<SellerPublic id={b||''}/>:a==='checkout'?<Checkout/>:a==='order-success'?<OrderSuccess ids={b||''}/>:a==='payment-failed'?<PaymentFailed/>:a==='orders'?(b?<OrderDetail id={b}/>:<MyOrders/>):a==='support'?<BuyerSupport orderId={b}/>:(a==='about'||a==='returns-policy'||a==='shipping-policy')?<Policies kind={a}/>:(a==='terms'||a==='privacy')?<Policies kind={a}/>:a==='communities'?<AllCommunities/>:a==='stories'?<ArtisanStories/>:a==='notifications'?<NotFound/>:a==='report'?<ReportProduct slug={decodeURIComponent(b||'')}/>:a==='faq'?<FaqPage/>:a==='contact'?<Contact/>:a==='grievance'?<Grievance/>:a==='how-it-works'?<HowItWorks/>:a==='seller-terms'?<Policies kind="seller-terms"/>:a==='error'?<ErrorPage/>:a==='offline'?<Offline/>:a==='denied'?<Denied/>:a==='profile'?<Profile/>:(a==='login'||a==='signup')&&!LOGIN_ENABLED?<Home/>:a==='login'?<Login/>:a==='signup'?(b==='villager'&&c==='sell'?<SellForm/>:<Signup/>):a===''?<Home/>:<NotFound/>;
 
   /* The admin pages carry their own side menu, so the shop header and footer stay off them.
      The login page is its own full-screen card. */
@@ -149,6 +153,6 @@ export default function VanRozgarApp(){
   /* The home page lays out its own full-width bands, so it is not put inside .wrap. */
   const home=a==='';
   const ctx={role,setRole,menu,setMenu,cat,setCat,allP,setAllP,blk,setBlk,srt,setSrt,q,setQ,metric,setMetric,faq,setFaq,jt,setJt,sel,setSel,toast,modal,setModal,
-    openP:(k:string)=>{location.hash='#/product/'+k},swapStart,reqs,setReqs,seller,setSeller,theme,user,setUser,toggleTheme:()=>setTheme(theme==='dark'?'light':'dark'),lang,setLang,t:(s:string)=>tr(lang,s),hash,cur};
-  return <Ctx.Provider value={ctx}><div className="vr" data-theme={theme}>{bare?page:admin?<main className="wrap">{page}</main>:<><Header/><main className={home?"":"wrap"}>{page}</main><SiteFooter/></>}<OfflineBar/><Modals/><DevPanel/><div id="ts" style={{display:msg?'block':'none'}}>{msg}</div></div></Ctx.Provider>;
+    openP:(k:string)=>{location.hash='#/product/'+k},swapStart,seller,setSeller,theme,user,setUser,toggleTheme:()=>setTheme(theme==='dark'?'light':'dark'),lang,setLang,t:(s:string)=>tr(lang,s),hash,cur};
+  return <Ctx.Provider value={ctx}><div className="vr" data-theme={theme}>{bare?page:admin?<main className="wrap">{page}</main>:<><Header/><main className={home?"":"wrap"}>{!home&&<Trail/>}{page}</main><SiteFooter/></>}<OfflineBar/><Modals/><DevPanel/><div id="ts" style={{display:msg?'block':'none'}}>{msg}</div></div></Ctx.Provider>;
 }

@@ -15,7 +15,7 @@ export default function BuyerForm(){
     if(!v.terms)e.terms='Please agree to continue.';
     f.submit('buyer',e,()=>{a.setRole('buy');a.setUser({name:f.v.name,phone:f.v.phone,email:f.v.email});setDone(true)});
   };
-  if(done)return <Done title="Your account is ready" text="You can browse and send requests now."><button type="button" className="btn" onClick={toHome}>Go to Home</button></Done>;
+  if(done)return <Done title="Your account is ready" text="You can start shopping now."><button type="button" className="btn" onClick={toHome}>Go to Home</button></Done>;
   return <Shell>
     <Head title="General buyer" sub="Create your account in a minute." back="#/signup"/>
     <div className="f2">

@@ -5,6 +5,7 @@ import {PACK_DAYS,ANSWER_HOURS,BUYER_CANCEL_HOURS,COMMISSION_PERCENT} from './co
 import type {Address,BuyerAccount,BuyerProfile,CartItem,ProductReport,Review} from '../buyer/types';
 import type {AdminUser,Activity,PrivateView,CommunityPage,Settings,PayoutRecord,CourierClaim,Notice,Warning} from '../admin/types';
 import {nowIso,plusIso} from '../clock';
+import {DEMO_MODE} from '../../config';
 
 const KEY='vr-seller-mock-v1';
 const now=nowIso;
@@ -52,10 +53,23 @@ export function load():DB{
       /* An older browser kept one seller under `seller`. Move it into the list. */
       if(saved.seller&&!saved.sellers){saved.sellers=[saved.seller];saved.sellerId=saved.seller.id}
       delete saved.seller;
-      return {...EMPTY,...saved,settings:{...DEFAULT_SETTINGS,...(saved.settings||{})}};
+      return withDemoSeller({...EMPTY,...saved,settings:{...DEFAULT_SETTINGS,...(saved.settings||{})}});
     }
   }catch{}
-  return {...EMPTY};
+  return withDemoSeller({...EMPTY,sellers:[]});
+}
+
+/* DEMO_MODE only, never in production: the test seller account, already approved. */
+const DEMO_SELLER_EMAIL='sanskruti@vanrozgar.test';
+function withDemoSeller(db:DB):DB{
+  if(!DEMO_MODE||db.sellers.some(x=>String(x.email||'').toLowerCase()===DEMO_SELLER_EMAIL))return db;
+  const at=nowIso();
+  const s:Seller={id:'SLR-DEMO',kind:'individual',status:'approved',fullName:'Sanskruti',
+    phone:'9000000003',phoneVerified:true,email:DEMO_SELLER_EMAIL,
+    state:'Maharashtra',district:'Nashik',pincode:'422001',craftType:'Handmade crafts',
+    pickupAddress:'Test pickup address, Nashik',bank:{accountLast4:'0000',ifsc:'TEST0000000',status:'matched'},
+    hasCommunity:false,badge:'Verified Seller',createdAt:at,approvedAt:at};
+  return {...db,sellers:[...db.sellers,s]};
 }
 export function save(db:DB){
   try{localStorage.setItem(KEY,JSON.stringify(db))}catch{throw new Error('no-room')}
@@ -65,7 +79,15 @@ export function reset(){try{localStorage.removeItem(KEY)}catch{}}
 export const nextId=(db:DB,p:string)=>`${p}-${String(db.seq++).padStart(4,'0')}`;
 
 /* The seller signed in on this browser, and the one list every side reads. */
-export const meSeller=(d:DB):Seller|null=>d.sellers.find(s=>s.id===d.sellerId)||null;
+/* The seller record of whoever is logged in, matched by email or mobile number, so two
+   accounts in the same browser never share one. Nobody logged in: no seller. */
+const digits=(x?:string)=>String(x||'').replace(/\D/g,'').slice(-10);
+export const meSeller=(d:DB):Seller|null=>{
+  let u:any={};try{u=JSON.parse(localStorage.getItem('vr-session')||'{}').user||{}}catch{}
+  const em=String(u.email||'').trim().toLowerCase(),ph=digits(u.phone);
+  if(!em&&!ph)return d.sellers.find(s=>s.id===d.sellerId)||null;
+  return d.sellers.find(s=>(em&&String(s.email||'').toLowerCase()===em)||(ph&&digits(s.phone)===ph))||null;
+};
 export const sellerById=(d:DB,id?:string):Seller|undefined=>d.sellers.find(s=>s.id===id);
 export function putSeller(d:DB,s:Seller):Seller{
   const i=d.sellers.findIndex(x=>x.id===s.id);
@@ -88,7 +110,7 @@ export function makeOrder(db:DB,product:Product):Order{
     variant:v?variantLabel(v):undefined,qty:1,
     sellerAmount:product.sellerAmount,commission:product.commission,buyerPrice:product.buyerPrice};
   return {
-    id:nextId(db,'ORD'),sellerId:product.sellerId,status:'placed',items:[item],
+    id:nextId(db,'ORD'),sellerId:product.sellerId,status:'accepted',acceptedAt:now(),packBy:packDeadline(),items:[item],
     placedAt:now(),answerDueAt:plus(ANSWER_HOURS*H),pickupNotBefore:plus(BUYER_CANCEL_HOURS*H),
     packing:{},buyerArea:'Pune, Maharashtra',
     totals:{sellerAmount:item.sellerAmount,commission:item.commission,buyerPrice:item.buyerPrice},isTest:true,

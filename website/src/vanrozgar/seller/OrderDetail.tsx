@@ -28,7 +28,7 @@ function Body({id}:{id:string}){
   const both=!!o.packing.beforeClosingUrl&&!!o.packing.closedBoxUrl;
 
   return <>
-    <button type="button" className="b2" style={{marginBottom:10}} onClick={()=>go('#/sell/orders')}>&lsaquo; All orders</button>
+    <button type="button" className="b2" style={{marginBottom:10}} onClick={()=>go('#/profile/sell/orders')}>&lsaquo; All orders</button>
 
     <div className="sl-card">
       <div className="row" style={{justifyContent:'space-between',flexWrap:'wrap',gap:8}}>
@@ -46,21 +46,8 @@ function Body({id}:{id:string}){
 
     {act.err&&<ErrBox msg={act.err}/>}
 
-    {/* answer */}
-    {o.status==='placed'&&<div className="sl-card">
-      <h3>Can you fulfil this order?</h3>
-      <p className="sub">Please check you still have the piece. If you do not answer within 24 hours the order is cancelled and the buyer gets their money back.</p>
-      <div style={{margin:'8px 0'}}><span className="sl-timer"><i className="ti ti-clock"></i> {timeLeft(o.answerDueAt)}</span></div>
-      <div className="row" style={{gap:8}}>
-        <button className="b1" disabled={act.busy} onClick={()=>act.run(()=>sellerApi.answerOrder(o.id,'yes'),setData,'You accepted the order.')}>Yes, I can</button>
-        <button className="b2" disabled={act.busy} onClick={()=>{if(confirm('The order will be cancelled and the buyer refunded. Are you sure?'))
-          act.run(()=>sellerApi.answerOrder(o.id,'no'),setData,'The order was cancelled.')}}>No, I cannot</button>
-      </div>
-      <div className="sl-help">Saying Yes gives you {PACK_DAYS} days to pack, counted from now.</div>
-    </div>}
-
     {/* packing */}
-    {o.status==='accepted'&&<div className="sl-card">
+    {(o.status==='placed'||o.status==='accepted')&&<div className="sl-card">
       <h3>Pack the order</h3>
       <div style={{margin:'4px 0 10px'}}><span className="sl-timer"><i className="ti ti-package"></i> {timeLeft(o.packBy)}</span></div>
       <ol className="sub" style={{paddingLeft:18,lineHeight:1.9}}>
@@ -116,6 +103,6 @@ function Body({id}:{id:string}){
     </div>}
 
     <div className="sl-card"><h3>Something wrong with this order?</h3>
-      <button className="b2" onClick={()=>go('#/sell/support')}>Problem with this order</button></div>
+      <button className="b2" onClick={()=>go('#/profile/sell/support')}>Problem with this order</button></div>
   </>;
 }

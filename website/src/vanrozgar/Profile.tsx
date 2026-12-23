@@ -3,8 +3,10 @@ import {sellerApi} from './seller/api';
 import type {Seller as SellerRec} from './seller/types';
 import {LOGIN_ENABLED} from './buyer/config';
 import {useApp} from './store';
-import {Foot,RN,prod} from './helpers';
-import {StatusChip,useNeedLogin} from './requests/common';
+import {Foot,RN} from './helpers';
+import {goLogin} from './auth/back';
+import {buyerApi} from './buyer/api';
+import AccountSections from './Account';
 import {useCartCount,useWish} from './buyer/ui';
 import './sell/sell.css';
 import {LANGS} from './lang';
@@ -12,7 +14,7 @@ import {phoneOk,emailOk,PHONE_MSG} from './auth/fields';
 import './profile.css';
 
 const ABOUT:Record<string,string>={
-  gs:'Manage the village stock and approve requests',
+  gs:'Manage the village stock',
   vil:'Sell your own forest produce',
   buy:'Buy forest produce from villages',
   admin:'Look after the VanRozgar marketplace',
@@ -20,21 +22,18 @@ const ABOUT:Record<string,string>={
   sell:'Register your handmade products and reach buyers across India',
 };
 const ACT:Record<string,[string,string]>={
-  gs:['My products','#/sell/products'],
+  gs:['My products','#/profile/sell/products'],
   vil:['Sell with VanRozgar','#/signup/villager/sell'],
-  buy:['Shop products','#/resources'],
-  sell:['My products','#/sell/products'],
+  buy:['Shop products','#/shop'],
+  sell:['My products','#/profile/sell/products'],
 };
 
 /* The seller side of My profile, and one of only two places selling can start from.
    It shows exactly one of four things: Register as a seller, Waiting for approval,
    Rejected with the reason, or the Seller dashboard. The account itself never changes:
    a seller is still a buyer and can still shop. */
-function SellCard(){
+function SellCard({seller,ready}:{seller:SellerRec|null,ready:boolean}){
   const a=useApp();
-  const [seller,setSeller]=useState<SellerRec|null>(null);
-  const [ready,setReady]=useState(false);
-  useEffect(()=>{let on=true;sellerApi.me().then(s=>{if(on)setSeller(s)}).catch(()=>{}).finally(()=>{if(on)setReady(true)});return()=>{on=false}},[]);
   const go=(h:string)=>()=>{location.hash=h};
   if(!ready)return null;
 
@@ -45,7 +44,7 @@ function SellCard(){
       <p>{a.t('Are you an artisan, SHG or Gram Sabha? Register your handmade products and reach buyers across India.')}</p>
       <div className="pf-sell-s">{a.t('Free to register · Your account stays the same, and you can still buy')}</div>
     </div>
-    <div className="pf-sell-a"><button type="button" className="b1" onClick={go('#/sell/register')}>
+    <div className="pf-sell-a"><button type="button" className="b1" onClick={go('#/profile/sell/register')}>
       <i className="ti ti-plus"></i> {a.t('Register as a seller')}</button></div>
   </div>;
 
@@ -56,7 +55,7 @@ function SellCard(){
       <p>{a.t('The VanRozgar team is checking your details. We will tell you as soon as it is done.')}</p>
       <div className="pf-sell-s">{a.t('You can keep shopping in the meantime.')}</div>
     </div>
-    <div className="pf-sell-a"><button type="button" className="b2" onClick={go('#/sell/status')}>
+    <div className="pf-sell-a"><button type="button" className="b2" onClick={go('#/profile/sell/status')}>
       <i className="ti ti-clock"></i> {a.t('See what we are checking')}</button></div>
   </div>;
 
@@ -68,9 +67,9 @@ function SellCard(){
       <div className="pf-sell-s">{a.t('You can correct it and send it again. Your buying account is not affected.')}</div>
     </div>
     <div className="pf-sell-a">
-      <button type="button" className="b1" onClick={go('#/sell/register')}>
+      <button type="button" className="b1" onClick={go('#/profile/sell/register')}>
         <i className="ti ti-pencil"></i> {a.t('Correct and send again')}</button>
-      <a className="b2 pf-act" href="#/care">{a.t('Ask our team')}</a>
+      <a className="b2 pf-act" href="#/support">{a.t('Ask our team')}</a>
     </div>
   </div>;
 
@@ -82,8 +81,8 @@ function SellCard(){
       <div className="pf-sell-s">{a.t('You can still buy with the same account.')}</div>
     </div>
     <div className="pf-sell-a">
-      <button type="button" className="b1" onClick={go('#/sell/dashboard')}><i className="ti ti-layout-dashboard"></i> {a.t('Seller dashboard')}</button>
-      <a className="b2 pf-act" href="#/sell/products">{a.t('See all my products')}</a>
+      <button type="button" className="b1" onClick={go('#/profile/sell/dashboard')}><i className="ti ti-layout-dashboard"></i> {a.t('Seller dashboard')}</button>
+      <a className="b2 pf-act" href="#/profile/sell/products">{a.t('See all my products')}</a>
     </div>
   </div>;
 }
@@ -91,7 +90,15 @@ function SellCard(){
 const Row=({k,children}:{k:string,children:ReactNode})=><div className="pf-row"><span>{k}</span><b>{children}</b></div>;
 
 export default function Profile(){
-  const a=useApp(),out=useNeedLogin();const wish=useWish(),cartN=useCartCount();
+  const a=useApp(),out=a.role==='out';
+  /* An account that registered as a seller is a seller account: its role shows as Seller,
+     whatever it signed up as. Buying for oneself is still allowed, but the role stays Seller. */
+  const [seller,setSeller]=useState<SellerRec|null>(null),[sReady,setSReady]=useState(false);
+  useEffect(()=>{let on=true;sellerApi.me().then(x=>{if(on)setSeller(x)}).catch(()=>{}).finally(()=>{if(on)setSReady(true)});return()=>{on=false}},[]);
+  const roleKey=seller&&a.role!=='admin'?'sell':a.role;
+  const roleText=seller&&a.role!=='admin'
+    ?(seller.status==='approved'?RN.sell:seller.status==='rejected'?'Seller (not approved)':'Seller (waiting for approval)'):RN[a.role];
+  useEffect(()=>{if(out){if(LOGIN_ENABLED)goLogin();else location.hash='#/'}},[out]);const wish=useWish(),cartN=useCartCount();
   const [edit,setEdit]=useState(false),[d,setD]=useState({name:'',phone:'',email:'',place:''}),[er,setEr]=useState<Record<string,string>>({});
   if(out)return null;
   const start=()=>{setD({name:a.user.name||'',phone:a.user.phone||'',email:a.user.email||'',place:a.user.place||''});setEr({});setEdit(true)};
@@ -103,11 +110,11 @@ export default function Profile(){
     if(!phoneOk(d.phone))x.phone=PHONE_MSG;
     if(d.email.trim()&&!emailOk(d.email))x.email='Enter a valid email.';
     setEr(x);if(Object.keys(x).length)return;
-    a.setUser({name:d.name.trim(),phone:d.phone,email:d.email.trim(),place:d.place.trim()});setEdit(false);a.toast('Profile updated.');
+    a.setUser({name:d.name.trim(),phone:d.phone,email:d.email.trim(),place:d.place.trim()});
+    buyerApi.updateProfile({name:d.name.trim(),email:d.email.trim()||undefined}).catch(()=>{});setEdit(false);a.toast('Profile updated.');
   };
   const In=(k:string,label:string,type='text',ph?:string)=><div key={k} className="pf-ed"><label htmlFor={'pf-'+k}>{label}</label><input id={'pf-'+k} type={type} placeholder={ph} value={(d as any)[k]} onChange={set(k)} aria-invalid={!!er[k]}/>{er[k]&&<div className="e" role="alert">{er[k]}</div>}</div>;
-  const pending=a.reqs.filter(r=>r.st==='pending'||r.st==='countered').length;
-  const name=a.user.name||a.seller.profile?.fullName||'VanRozgar member',act=ACT[a.role]||ACT.buy;
+  const name=a.user.name||a.seller.profile?.fullName||'VanRozgar member',act=ACT[roleKey]||ACT.buy;
   return <div className="pf">
     <div className="pf-top"><h1>My profile</h1>
       <div className="row" style={{gap:8}}>{!edit&&<button type="button" className="pf-out" onClick={start}><i className="ti ti-pencil"></i> Edit</button>}{LOGIN_ENABLED&&<button type="button" className="pf-out" onClick={()=>{a.setRole('out');a.setUser({});location.hash='#/'}}><i className="ti ti-logout"></i> Log out</button>}</div></div>
@@ -116,13 +123,13 @@ export default function Profile(){
         <div className="pf-av"><i className="ti ti-user"></i></div>
         <h2>{name}</h2>
         {a.user.phone&&<div className="pf-ph">+91 {a.user.phone}</div>}
-        <span className="chip">{RN[a.role]}</span>
-        <p>{ABOUT[a.role]}</p>
+        <span className="chip">{roleText}</span>
+        <p>{ABOUT[roleKey]}</p>
         <a className="b2 pf-act" href={act[1]}>{act[0]}</a>
       </div>
       <div className="pf-card">
         <h3>Account details</h3>
-        <Row k="Role">{RN[a.role]}</Row>
+        <Row k="Role">{roleText}</Row>
         {edit?<>
           {In('name','Full name')}{In('phone','Phone number','tel','10-digit number')}
           {In('email','Email','email')}{In('place','City or village')}
@@ -138,17 +145,14 @@ export default function Profile(){
       </div>
       <div className="pf-card">
         <h3>Quick access</h3>
-        <a className="pf-tile" href="#/wishlist"><i className="ti ti-heart"></i><span>Wishlist</span><b>{wish.slugs.length}</b></a>
-        <a className="pf-tile" href="#/my-requests"><i className="ti ti-package"></i><span>My requests</span><b>{a.reqs.length}</b></a>
+        <a className="pf-tile" href="#/profile/wishlist"><i className="ti ti-heart"></i><span>Wishlist</span><b>{wish.slugs.length}</b></a>
+        <a className="pf-tile" href="#/profile/orders"><i className="ti ti-package"></i><span>My orders</span><b><i className="ti ti-chevron-right"></i></b></a>
         <a className="pf-tile" href="#/cart"><i className="ti ti-shopping-cart"></i><span>Cart</span><b>{cartN}</b></a>
+        <a className="pf-tile" href="#addresses" onClick={e=>{e.preventDefault();document.getElementById('addresses')?.scrollIntoView({behavior:'smooth'})}}><i className="ti ti-map-pin"></i><span>Saved addresses</span><b><i className="ti ti-chevron-right"></i></b></a>
+        <a className="pf-tile" href="#/support"><i className="ti ti-help"></i><span>Help and complaints</span><b><i className="ti ti-chevron-right"></i></b></a>
       </div>
-      <SellCard/>
-      <div className="pf-card pf-wide">
-        <div className="pf-head"><h3>Recent requests</h3>{pending>0&&<span className="lc">{pending} waiting for an answer</span>}<a href="#/my-requests">View all</a></div>
-        {a.reqs.length?a.reqs.slice(0,3).map(r=><a key={r.id} className="pf-req" href={'#/my-requests/'+r.id}>
-          <div><small>{r.id}</small><b>{prod(r.p).name}</b></div><div><small>From</small><b>{r.v}</b></div><div><small>Date</small><b>{r.d}</b></div><StatusChip s={r.st}/>
-        </a>):<div className="lc">No requests here yet.</div>}
-      </div>
+      <SellCard seller={seller} ready={sReady}/>
+      <AccountSections/>
     </div>
     <Foot/>
   </div>;

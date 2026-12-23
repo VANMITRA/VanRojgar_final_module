@@ -24,8 +24,8 @@ export default function Landing(){
         <h1 style={{fontSize:30,margin:'6px 0 10px'}}>Sell your products on VanRozgar</h1>
         <p style={{margin:'0 0 16px',maxWidth:620}}>Tribal and traditional artisans from anywhere in India can sell here. You list what you make, buyers across the country find it, and the money comes straight to your bank account.</p>
         <div className="row" style={{gap:10,flexWrap:'wrap'}}>
-          <button className="b1" onClick={()=>go('#/sell/register')}>Register as a seller <i className="ti ti-arrow-right"></i></button>
-          <button className="b2" onClick={()=>go('#/sell/dashboard')}>I have already registered</button>
+          <button className="b1" onClick={()=>go('#/profile/sell/register')}>Register as a seller <i className="ti ti-arrow-right"></i></button>
+          <button className="b2" onClick={()=>go('#/profile/sell/dashboard')}>I have already registered</button>
         </div>
       </div>
       <CraftShot p={BRASS} className="sl-hero-shot"/>
@@ -43,17 +43,8 @@ export default function Landing(){
         <h3><i className={`ti ti-${p[0]}`}></i> {p[1]}</h3><div className="sub">{p[2]}</div></div>)}</div>
     </section>
 
-    <section className="sec"><div className="sl-card">
-      <h3>What the price looks like</h3>
-      <div className="sl-row"><span>You want</span><b>&#8377;900</b></div>
-      <div className="sl-row"><span>VanRozgar {COMMISSION_PERCENT}%</span><b>&#8377;90</b></div>
-      <div className="sl-row"><span>The buyer pays</span><b>&#8377;990</b></div>
-      <div className="sl-row"><span>You receive</span><b>&#8377;900</b></div>
-      <div className="sl-help">Delivery is added separately at checkout and is paid by the buyer.</div>
-    </div></section>
-
     <section className="sec" style={{textAlign:'center',paddingBottom:24}}>
-      <button className="b1" style={{padding:'0 26px'}} onClick={()=>go('#/sell/register')}>Register as a seller <i className="ti ti-arrow-right"></i></button>
+      <button className="b1" style={{padding:'0 26px'}} onClick={()=>go('#/profile/sell/register')}>Register as a seller <i className="ti ti-arrow-right"></i></button>
     </section>
     <Foot/>
   </>;

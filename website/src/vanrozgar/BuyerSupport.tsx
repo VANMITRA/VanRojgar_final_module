@@ -2,7 +2,7 @@ import {useState} from 'react';
 import {goLogin} from './auth/back';
 import {buyerApi} from './buyer/api';
 import {Chip,Empty,ErrBox,Loading,PhotoPick,useAction,useAsync,useBuyer,when} from './buyer/ui';
-import {CARE_EMAIL,GRIEVANCE,HELP,TOPICS,searchHelp,topicName} from './help';
+import {GRIEVANCE,TOPICS,searchHelp,topicName} from './help';
 import type {Ticket} from './seller/types';
 
 export {GRIEVANCE};
@@ -28,7 +28,8 @@ export default function BuyerSupport({orderId}:{orderId?:string}){
 
   const send=()=>{
     if(!subject.trim()){setE('Write one line about the problem.');return}
-    if(!message.trim()){setE('Tell us a little more, so we can help.');return}
+    if(!order.trim()){setE('Please enter the Order ID.');return}
+    if(!message.trim()){setE(topic==='other'?'Please describe the issue.':'Tell us a little more, so we can help.');return}
     setE('');
     act.run(()=>buyerApi.createTicket({topic,subject:subject.trim(),message:message.trim(),photos,orderId:order||undefined}),
       t=>{setSubject('');setMessage('');setPhotos([]);setOrder('');tickets.reload();setSent(t.number)});
@@ -60,13 +61,9 @@ export default function BuyerSupport({orderId}:{orderId?:string}){
       <div className="by-chips">{TOPICS.map(([k,t])=>
         <button key={k} type="button" className={`fc${topic===k?' on':''}`} aria-pressed={topic===k}
           onClick={()=>{setTopic(k);setSent('')}}>{t}</button>)}</div>
-      <div className="sub" style={{margin:'10px 0 0'}}>
-        {HELP.filter(h=>h[0]===topic).slice(0,3).map(([,question])=>question).join(' \u00b7 ')||'Write to us below.'}
-      </div>
-      <div className="row" style={{gap:12,marginTop:8}}>
-        <a className="sx-more" href="#/faq">All questions</a>
-        <a className="sx-more" href="#/grievance">Grievance officer</a>
-      </div>
+      {topic==='other'&&<div className="sl-f" style={{marginTop:10}}>
+        <div><label htmlFor="other">Describe your issue *</label>
+          <textarea id="other" value={message} onChange={ev=>{setMessage(ev.target.value);setE('')}}/></div></div>}
     </div>
 
     {/* ---- raise a complaint ---- */}
@@ -80,20 +77,18 @@ export default function BuyerSupport({orderId}:{orderId?:string}){
           <div><label htmlFor="topic">Topic</label>
             <select id="topic" value={topic} onChange={ev=>setTopic(ev.target.value as Ticket['topic'])}>
               {TOPICS.map(([k,t])=><option key={k} value={k}>{t}</option>)}</select></div>
-          <div><label htmlFor="order">Which order? (if it is about one)</label>
-            <select id="order" value={order} onChange={ev=>setOrder(ev.target.value)}>
-              <option value="">Not about an order</option>
-              {(orders.data||[]).map(o=><option key={o.id} value={o.id}>{o.id} &middot; {when(o.placedAt)}</option>)}
-            </select></div>
+          <div><label htmlFor="order">Order ID *</label>
+            <input id="order" list="my-orders" value={order} placeholder="For example ORD-1001"
+              onChange={ev=>{setOrder(ev.target.value);setE('')}}/>
+            <datalist id="my-orders">{(orders.data||[]).map(o=><option key={o.id} value={o.id}>{when(o.placedAt)}</option>)}</datalist></div>
           <div><label htmlFor="subject">In one line</label>
             <input id="subject" value={subject} onChange={ev=>{setSubject(ev.target.value);setE('')}}/></div>
-          <div><label htmlFor="message">Tell us more</label>
-            <textarea id="message" value={message} onChange={ev=>{setMessage(ev.target.value);setE('')}}/></div>
+          {topic!=='other'&&<div><label htmlFor="message">Tell us more *</label>
+            <textarea id="message" value={message} onChange={ev=>{setMessage(ev.target.value);setE('')}}/></div>}
           <PhotoPick photos={photos} setPhotos={setPhotos} label="Add a photo"/>
           {e&&<div className="sl-e" role="alert">{e}</div>}
           {act.err&&<ErrBox msg={act.err}/>}
           <button className="b1" disabled={act.busy} onClick={send}>{act.busy?'Sending...':'Send'}</button>
-          <div className="sl-help">Buyers and sellers do not talk directly: everything goes through us, so nobody has to give out a phone number.</div>
         </div></div>}
 
     {/* ---- my tickets ---- */}
@@ -121,13 +116,5 @@ export default function BuyerSupport({orderId}:{orderId?:string}){
       </div>)}
     </div>}
 
-    {/* ---- how long we take, and who to write to ---- */}
-    <div className="by-box"><h3>How long we take</h3>
-      <div className="sl-row"><span>We say we have got your complaint</span><b>Within 24 hours</b></div>
-      <div className="sl-row"><span>We settle it</span><b>Within one month</b></div>
-      <div className="sl-row"><span>Email</span><b><a href={`mailto:${CARE_EMAIL}`}>{CARE_EMAIL}</a></b></div>
-      <div className="sl-row"><span>Grievance officer</span><b>{GRIEVANCE.name}</b></div>
-      <div className="sl-help">A phone number will be shown here once we have one.</div>
-    </div>
   </div>;
 }

@@ -147,7 +147,6 @@ export const adminApi={
   async dashboard():Promise<Dashboard>{
     if(USE_REAL_API)return http('GET','/admin/dashboard');
     await wait(300);const d=db();
-    const silent=d.sellers.filter(s=>silentHoursOf(d,s.id)>=SILENT_HOURS);
     const late=d.orders.filter(o=>o.status==='accepted'&&o.packBy&&new Date(o.packBy).getTime()<nowMs());
     const tickets=[...d.tickets,...d.buyerTickets].filter(t=>t.status!=='solved');
     const overdue=tickets.filter(t=>!t.acknowledgedAt&&new Date(t.acknowledgeBy).getTime()<nowMs());
@@ -156,8 +155,6 @@ export const adminApi={
     const list:Alert[]=[
       {kind:'tickets_overdue',title:'Tickets past the 24-hour answer',count:overdue.length,urgency:1,link:'#/admin/tickets',
         detail:'The rules give 24 hours to acknowledge a complaint.'},
-      {kind:'sellers_silent',title:`Sellers silent for ${SILENT_HOURS} hours`,count:silent.length,urgency:2,link:'#/admin/orders',
-        detail:`At ${AUTO_CANCEL_HOURS} hours the order is cancelled with a full refund.`},
       {kind:'orders_late',title:`Orders not packed in ${LATE_PACK_DAYS} days`,count:late.length,urgency:3,link:'#/admin/orders'},
       {kind:'returns_open',title:'Return requests to decide',count:d.returns.filter(r=>r.status==='open').length,urgency:4,link:'#/admin/returns'},
       {kind:'sellers_waiting',title:'Sellers waiting for approval',count:d.sellers.filter(s=>s.status==='waiting').length,urgency:5,link:'#/admin/sellers'},

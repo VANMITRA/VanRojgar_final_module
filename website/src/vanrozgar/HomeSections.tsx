@@ -22,9 +22,9 @@ export function Sec({id,t,s,more,moreTo,centre,children}:
 export function Categories(){
   const a=useApp();
   const {all}=useCatalogue();
-  const open=(name:string)=>{a.setCat(name);a.setQ('');go('#/resources')};
+  const open=(name:string)=>{a.setCat(name);a.setQ('');go('#/shop')};
   return <Sec id="cats" t="Shop by category" s="Every piece is grouped by what it is."
-    more="View all" moreTo={()=>{a.setCat('All');a.setQ('');go('#/resources')}}>
+    more="View all" moreTo={()=>{a.setCat('All');a.setQ('');go('#/shop')}}>
     <div className="cats8">{CATEGORIES.map(c=>{
       const n=all.filter(p=>p.category===c.name).length;
       return <button key={c.slug} type="button" className="cat8" onClick={()=>open(c.name)}>
@@ -41,10 +41,10 @@ export function Communities(){
   return <Sec id="communities" t="Communities"
     s="The artisan communities whose work is on VanRozgar."
     more="View all" moreTo={()=>go('#/communities')}>
-    <div className="com-grid">{names.map(n=>{
+    <div className="com-grid com-fit" style={{'--n':Math.min(4,names.length)} as any}>{names.map(n=>{
       const mine=all.filter(p=>communityOf(p)===n);
       return <button key={n} type="button" className="com"
-        onClick={()=>go('#/community/'+encodeURIComponent(n))}>
+        onClick={()=>go('#/communities/'+encodeURIComponent(n))}>
         <div className="ph"><Pic src={mine[0]?.images[0]} alt={n}/></div>
         <b>{n}</b><span>{`${mine.length} ${mine.length===1?'product':'products'}`}</span></button>;})}
     </div></Sec>;
@@ -56,7 +56,7 @@ export function Stories(){
   const list=artisanStories().slice(0,3);
   if(!list.length)return null;
   return <Sec t="Artisan stories" s="In the words of the people who make the work."
-    more="View all" moreTo={()=>go('#/stories')}>
+    more="View all" moreTo={()=>go('#/communities/stories')}>
     <div className="com-grid" style={{gridTemplateColumns:`repeat(${Math.min(3,list.length)},minmax(0,1fr))`}}>
       {list.map(s=><div key={s.id} className="story">
         <q>{s.story}</q>
@@ -68,7 +68,7 @@ export function Stories(){
 export function KnowBanner(){
   return <div className="banner banner-green"><div className="banner-in">
     <div><h2>Know the hands behind the craft</h2>
-      <p>Every piece is made by a person, in a place. See the communities whose work you are buying.</p></div>
+      <p className="know-p">Every piece is made by a person, in a place, in the community whose work you are buying.</p></div>
     <div><button className="b1" onClick={()=>go('#/communities')}>See the communities</button></div>
   </div></div>;
 }
@@ -76,8 +76,8 @@ export function KnowBanner(){
    Logged out, the login page comes first, and the form then opens with that mobile number. */
 export function SellBanner(){
   const a=useApp();
-  const start=()=>{if(a.role==='out')goLogin('#/sell/register');else go('#/sell/register')};
-  return <div className="banner banner-beige"><div className="banner-in">
+  const start=()=>{if(a.role==='out')goLogin('#/profile/sell/register');else go('#/profile/sell/register')};
+  return <div className="banner banner-beige banner-sell"><div className="banner-in">
     <div><h2>Are you an artisan? Register as a seller</h2>
       <p>List what you make, set your own price and reach buyers across India.
         Your account stays the same, and you can still buy.</p></div>

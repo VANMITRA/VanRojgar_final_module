@@ -39,7 +39,7 @@ export default function SignupBuyer(){
   };
 
   if(done)return <Done title="Your account is ready" text="You are logged in and can start shopping.">
-    <button type="button" className="btn" onClick={()=>{location.hash='#/resources'}}>Start shopping</button>
+    <button type="button" className="btn" onClick={()=>{location.hash='#/shop'}}>Start shopping</button>
     <button type="button" className="btn o" style={{marginTop:8}} onClick={toHome}>Go to the home page</button></Done>;
 
   return <Shell>
@@ -86,7 +86,7 @@ export default function SignupBuyer(){
       {busy?'Making your account...':'Sign up'}</button>
 
     <div className="center">Already have an account?<br/><a className="lk" href="#/login">Login</a></div>
-    <div className="hint">By signing up you agree to the <a className="lk" href="#/terms">terms of use</a> and
-      the <a className="lk" href="#/privacy">privacy policy</a>.</div>
+    <div className="hint">By signing up you agree to the <a className="lk" href="#/support/policies/terms">terms of use</a> and
+      the <a className="lk" href="#/support/policies/privacy">privacy policy</a>.</div>
   </Shell>;
 }

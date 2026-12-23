@@ -153,3 +153,13 @@
 @media(prefers-reduced-motion:reduce){
   .vr .rg-f input,.vr .rg-f select,.vr .rg-f textarea{transition:none}
 }
+
+/* changes: clearer spacing */
+.vr .rg-g{gap:var(--s5) var(--s5)}
+.vr .rg-f label{margin-bottom:6px}
+.vr .rg-chk{column-gap:var(--s4)}
+.vr .rg-chk input[type=checkbox]{width:22px!important;height:22px;flex:none}
+.vr .rg-chk-photo{margin-top:var(--s4);padding:var(--s3) var(--s4);border:1px solid var(--line);border-radius:var(--r-md);background:var(--bg)}
+.vr .rg-sub{display:flex;flex-direction:column;gap:2px;padding-top:var(--s2);border-top:1px solid var(--line)}
+.vr .rg-sub span{font-size:var(--t-sm);color:var(--ink-2)}
+.vr .rg-f select:disabled{opacity:.6;cursor:not-allowed}

@@ -9,7 +9,8 @@ import {COMMUNITY_LIST} from './mock';
 import {CATEGORIES} from './config';
 import type {BankCheck,Seller} from './types';
 import {go,useDraft} from './ui';
-import {KEEP_OUT,NEEDED,RE,init,problems} from './registerCheck';
+import {KEEP_OUT,NEEDED,RE,init,pickupLine,problems,taxKind} from './registerCheck';
+import {districtsOf} from '../sell/districts';
 import './seller.css';
 import './register.css';
 
@@ -40,7 +41,7 @@ function RegHeader(){
     <LangSelect/>
     <button className="ib" aria-label={a.t('Switch theme')} title={a.t('Switch theme')}
       onClick={a.toggleTheme}><i className={`ti ti-${a.theme==='dark'?'sun':'moon'}`}></i></button>
-    <button className="b2" onClick={()=>go('#/care')}>{a.t('Help')}</button>
+    <button className="b2" onClick={()=>go('#/support')}>{a.t('Help')}</button>
   </div></header>;
 }
 
@@ -55,7 +56,7 @@ export default function Register(){
   const [otpBusy,setOtpBusy]=useState(false),[devCode,setDevCode]=useState('');
   const [pinBusy,setPinBusy]=useState(false),[pinNote,setPinNote]=useState('');
   const [bank,setBank]=useState<BankCheck|null>(null),[bankBusy,setBankBusy]=useState(false);
-  const [acctHidden,setAcctHidden]=useState(false),[panHidden,setPanHidden]=useState(false);
+  const [acctHidden,setAcctHidden]=useState(false),[taxHidden,setTaxHidden]=useState(false);
   const [hearing,setHearing]=useState(false);
   const [sending,setSending]=useState(false),[sendErr,setSendErr]=useState('');
   const fileRef=useRef<HTMLInputElement>(null);
@@ -183,15 +184,16 @@ export default function Register(){
       phone:v.phone,phoneVerified:true,email:v.email.trim()||undefined,
       photoUrl:v.photo||undefined,photoConsent:v.photo?!!v.photoConsent:undefined,
       state:v.state,district:v.district.trim(),pincode:v.pincode,craftType:craft,
-      pickupAddress:v.pickupAddress.trim(),
-      panLast4:v.pan.trim()?v.pan.trim().toUpperCase().slice(-4):undefined,
+      pickupAddress:pickupLine(v),
+      panLast4:taxKind(v.taxId)==='pan'?v.taxId.trim().toUpperCase().slice(-4):undefined,
       artisanCardNumber:v.kind==='individual'?v.artisanCardNumber.trim()||undefined:undefined,
-      gstNumber:v.kind==='business'?v.gstNumber.trim().toUpperCase()||undefined:undefined,
-      tanNumber:v.kind==='business'?v.tanNumber.trim().toUpperCase()||undefined:undefined,
+      gstNumber:taxKind(v.taxId)==='gst'?v.taxId.trim().toUpperCase():undefined,
+      tanNumber:taxKind(v.taxId)==='tan'?v.taxId.trim().toUpperCase():undefined,
+      upiId:v.upiId.trim()||undefined,
       companyRegNumber:v.kind==='business'?v.companyRegNumber.trim()||undefined:undefined,
       udyamNumber:v.kind==='business'?v.udyamNumber.trim()||undefined:undefined,
       bank:{...(bank||{accountLast4:v.accountNumber.slice(-4),ifsc:v.ifsc.toUpperCase(),status:'pending'}),
-        otherPersonAccount:!!v.familyAccount},
+        otherPersonAccount:false},
       hasCommunity:v.hasCommunity==='yes',
       community:v.hasCommunity==='yes'?{id:'',
         name:v.communityName==='Other'?v.communityOther.trim():v.communityName,
@@ -211,7 +213,7 @@ export default function Register(){
     <h1>Thank you!</h1>
     <p>We will check your details and tell you soon. It usually takes about a day.</p>
     <div className="row">
-      <button className="b1" onClick={()=>go('#/sell/status')}>See my approval status</button>
+      <button className="b1" onClick={()=>go('#/profile/sell/status')}>See my approval status</button>
       <button className="b2" onClick={()=>go('#/')}>Go to the shop</button></div>
   </div></>;
 
@@ -224,7 +226,6 @@ export default function Register(){
     <div className="rg-top">
       <div>
         <h1>Start selling on VanRozgar</h1>
-        <p>Fill this once. Our team will check it and tell you.</p>
         <div className="rg-need">Fields with a red <Star/> are needed.</div>
       </div>
       <CraftShot p={CARPET} className="rg-shot"/>
@@ -235,14 +236,14 @@ export default function Register(){
       <h2><i className="ti ti-user" aria-hidden="true"></i>About you</h2>
       <div className="rg-g">
         <Field id="fullName" label="Full name" need err={show('fullName')}>
-          <input id="fullName" value={v.fullName} autoComplete="name"
+          <input id="fullName" value={v.fullName} autoComplete="name" placeholder="e.g. Sunita Patil"
             onChange={onText('fullName')} onBlur={blur('fullName')}/></Field>
 
         <Field id="phone" label="Mobile number" need err={show('phone')}
           ok={v.phoneVerified?'Verified':''}
           help={v.phoneVerified?'':'We send a 6-digit code to this number.'}>
           <div className="rg-in">
-            <input id="phone" type="tel" inputMode="numeric" autoComplete="tel" maxLength={10}
+            <input id="phone" type="tel" inputMode="numeric" autoComplete="tel" maxLength={10} placeholder="e.g. 9876543210"
               value={v.phone} readOnly={v.phoneVerified}
               onChange={e=>{onDigits('phone',10)(e);set('phoneVerified')(false);setOtpOpen(false);setOtp('')}}
               onBlur={blur('phone')}/>
@@ -261,8 +262,8 @@ export default function Register(){
           {import.meta.env.DEV===true&&devCode?<div className="rg-h">Test code: {devCode}</div>:null}
         </Field>}
 
-        <Field id="email" label="Email" need err={show('email')} help="So we can write to you.">
-          <input id="email" type="email" autoComplete="email" value={v.email}
+        <Field id="email" label="Email" need err={show('email')} help="Format: yourname@gmail.com">
+          <input id="email" type="email" autoComplete="email" value={v.email} placeholder="e.g. sunita.patil@gmail.com"
             onChange={onText('email')} onBlur={blur('email')}/></Field>
 
         <Field id="photo" label="Your photo">
@@ -276,7 +277,7 @@ export default function Register(){
               style={{display:'none'}} onChange={pickPhoto}/>
             {v.photo&&<button type="button" className="b2" onClick={()=>{set('photo')('');set('photoConsent')(false)}}>Remove</button>}
           </div>
-          {v.photo&&<label className="rg-chk" style={{marginTop:12}}>
+          {v.photo&&<label className="rg-chk rg-chk-photo">
             <input type="checkbox" checked={v.photoConsent}
               onChange={e=>set('photoConsent')(e.target.checked)}/>
             <span>You may show my photo on my seller page.</span></label>}
@@ -303,34 +304,30 @@ export default function Register(){
         {v.kind==='individual'
           ?<Field id="artisanCardNumber" label="Pehchan card number" cls="short"
             help="If you have an artisan ID card.">
-            <input id="artisanCardNumber" value={v.artisanCardNumber}
+            <input id="artisanCardNumber" value={v.artisanCardNumber} placeholder="e.g. MH/1234/2020"
               onChange={onText('artisanCardNumber')}/></Field>
           :<>
             <Field id="businessName" label="Business name" need err={show('businessName')}>
-              <input id="businessName" value={v.businessName} autoComplete="organization"
+              <input id="businessName" value={v.businessName} autoComplete="organization" placeholder="e.g. Nashik Bamboo Crafts"
                 onChange={onText('businessName')} onBlur={blur('businessName')}/></Field>
             <Field id="companyRegNumber" label="Company number" need err={show('companyRegNumber')}>
-              <input id="companyRegNumber" value={v.companyRegNumber}
+              <input id="companyRegNumber" value={v.companyRegNumber} placeholder="e.g. U12345MH2020PTC123456 or SHG registration no."
                 onChange={onText('companyRegNumber')} onBlur={blur('companyRegNumber')}/></Field>
-            <Field id="gstNumber" label="GST number" err={show('gstNumber')}>
-              <input id="gstNumber" maxLength={15} value={v.gstNumber}
-                onChange={e=>set('gstNumber')(e.target.value.toUpperCase())}
-                onBlur={blur('gstNumber')}/></Field>
-            <Field id="tanNumber" label="TAN" cls="short" err={show('tanNumber')}>
-              <input id="tanNumber" maxLength={10} placeholder="ABCD12345E" value={v.tanNumber}
-                onChange={e=>set('tanNumber')(e.target.value.toUpperCase().slice(0,10))}
-                onBlur={blur('tanNumber')}/></Field>
             <Field id="udyamNumber" label="Udyam number">
-              <input id="udyamNumber" value={v.udyamNumber} onChange={onText('udyamNumber')}/></Field>
-            {/* One rule for the three tax papers. The PAN is asked once, lower down. */}
-            <div className="wide" id="companyPapers" tabIndex={-1}>
-              {show('companyPapers')
-                ?<div className="rg-e" role="alert"><i className="ti ti-alert-circle" aria-hidden="true"></i>
-                  <span>{show('companyPapers')}<Star/></span></div>
-                :<div className="rg-h">Give at least one of GST, PAN or TAN.<Star/> PAN is asked below,
-                  with your bank details.</div>}
-            </div>
+              <input id="udyamNumber" value={v.udyamNumber} placeholder="e.g. UDYAM-MH-12-0012345" onChange={onText('udyamNumber')}/></Field>
           </>}
+
+        <Field id="taxId" label="GST / TAN / PAN Number" need wide err={show('taxId')}
+          ok={taxKind(v.taxId)?({gst:'GST number',tan:'TAN',pan:'PAN'} as any)[taxKind(v.taxId)]+' format is correct':''}
+          help={<>GST (GSTIN): 27ABCDE1234F1Z5 &middot; TAN: ABCD12345E &middot; PAN: ABCDE1234F</>}>
+          {taxHidden&&taxKind(v.taxId)==='pan'
+            ?<div className="rg-in">
+              <input id="taxId" readOnly value={'••••••'+String(v.taxId).toUpperCase().slice(-4)}/>
+              <button type="button" className="inb quiet" onClick={()=>{setTaxHidden(false);set('taxId')('')}}>Change</button></div>
+            :<input id="taxId" maxLength={15} placeholder="e.g. 27ABCDE1234F1Z5 or ABCD12345E or ABCDE1234F" value={v.taxId}
+              onChange={e=>set('taxId')(e.target.value.toUpperCase().replace(/\s/g,'').slice(0,15))}
+              onBlur={()=>{blur('taxId')();if(taxKind(v.taxId)==='pan')setTaxHidden(true)}}/>}
+        </Field>
       </div>
     </section>
 
@@ -354,77 +351,67 @@ export default function Register(){
         </div>
         {v.crafts.includes('Other')&&
           <Field id="craftOther" label="Tell us what you make" need wide err={show('craftOther')}>
-            <input id="craftOther" value={v.craftOther} placeholder="Bamboo baskets"
+            <input id="craftOther" value={v.craftOther} placeholder="e.g. Bamboo baskets"
               onChange={onText('craftOther')} onBlur={blur('craftOther')}/></Field>}
 
-        <Field id="pincode" label="Pincode" need wide cls="tiny" err={show('pincode')}
-          help={pinBusy?'Looking…':pinNote}>
-          <input id="pincode" inputMode="numeric" autoComplete="postal-code" maxLength={6}
-            value={v.pincode} onChange={onDigits('pincode',6)} onBlur={blur('pincode')}/></Field>
-
+        <div className="wide rg-sub"><b>Pickup address</b><span>Where our courier collects your parcels. Only our team sees this.</span></div>
+        <Field id="house" label="House / flat number" need err={show('house')}>
+          <input id="house" value={v.house} placeholder="e.g. Flat 12 or House No. 45" onChange={onText('house')} onBlur={blur('house')}/></Field>
+        <Field id="building" label="Building number / name">
+          <input id="building" value={v.building} placeholder="e.g. Sai Krupa Apartment" onChange={onText('building')}/></Field>
+        <Field id="wing" label="Wing number" cls="short">
+          <input id="wing" value={v.wing} placeholder="e.g. B" onChange={onText('wing')}/></Field>
+        <Field id="street" label="Street" need err={show('street')}>
+          <input id="street" value={v.street} placeholder="e.g. Gandhi Road" onChange={onText('street')} onBlur={blur('street')}/></Field>
+        <Field id="area" label="Area / locality" need err={show('area')}>
+          <input id="area" value={v.area} placeholder="e.g. College Road" onChange={onText('area')} onBlur={blur('area')}/></Field>
+        <Field id="city" label="City / village" need err={show('city')}>
+          <input id="city" value={v.city} placeholder="e.g. Nashik" onChange={onText('city')} onBlur={blur('city')}/></Field>
         <Field id="state" label="State" need err={show('state')}>
-          <select id="state" value={v.state} onChange={onText('state')} onBlur={blur('state')}>
-            <option value="">Choose</option>
+          <select id="state" value={v.state} onChange={e=>{set('state')(e.target.value);set('district')('')}} onBlur={blur('state')}>
+            <option value="">Choose state</option>
             {STATES.map((s:string)=><option key={s}>{s}</option>)}</select></Field>
-
-        <Field id="district" label="District" need err={show('district')}>
-          <input id="district" value={v.district} onChange={onText('district')}
-            onBlur={blur('district')}/></Field>
-
-        <Field id="pickupAddress" label="Pickup address" need wide err={show('pickupAddress')}
-          help="Only our team sees this.">
-          <textarea id="pickupAddress" autoComplete="street-address" value={v.pickupAddress}
-            onChange={onText('pickupAddress')} onBlur={blur('pickupAddress')}/></Field>
+        <Field id="district" label="District" need err={show('district')} help={v.state?'':'Choose the state first.'}>
+          <select id="district" value={v.district} disabled={!v.state} onChange={onText('district')} onBlur={blur('district')}>
+            <option value="">{v.state?'Choose district':'Choose the state first'}</option>
+            {[...districtsOf(v.state),...(v.district&&!districtsOf(v.state).includes(v.district)?[v.district]:[])]
+              .map((x:string)=><option key={x}>{x}</option>)}</select></Field>
+        <Field id="pincode" label="PIN code" need cls="tiny" err={show('pincode')}
+          help={pinBusy?'Looking…':pinNote}>
+          <input id="pincode" inputMode="numeric" autoComplete="postal-code" maxLength={6} placeholder="e.g. 422001"
+            value={v.pincode} onChange={onDigits('pincode',6)} onBlur={blur('pincode')}/></Field>
       </div>
     </section>
 
     {/* ---------- 3. money ---------- */}
     <section className="rg-card">
-      <h2><i className="ti ti-wallet" aria-hidden="true"></i>Where should we send your money?</h2>
+      <h2><i className="ti ti-wallet" aria-hidden="true"></i>Bank details for payouts</h2>
       <div className="rg-g">
-        <Field id="accountNumber" label="Account number" need err={show('accountNumber')}
-          help="Your money comes here.">
+        <Field id="accountNumber" label="Account number" need err={show('accountNumber')}>
           {acctHidden&&RE.account.test(v.accountNumber)
             ?<div className="rg-in">
               <input id="accountNumber" readOnly value={'•••• •••• '+v.accountNumber.slice(-4)}/>
               <button type="button" className="inb quiet"
                 onClick={()=>{setAcctHidden(false);set('accountNumber')('')}}>Change</button></div>
-            :<input id="accountNumber" inputMode="numeric" maxLength={18} value={v.accountNumber}
+            :<input id="accountNumber" inputMode="numeric" maxLength={18} value={v.accountNumber} placeholder="e.g. 123456789012"
               onChange={onDigits('accountNumber',18)}
               onBlur={()=>{blur('accountNumber')();if(RE.account.test(v.accountNumber))setAcctHidden(true)}}/>}
         </Field>
 
         <Field id="ifsc" label="IFSC" need cls="short" err={show('ifsc')}>
-          <input id="ifsc" maxLength={11} placeholder="SBIN0001234" value={v.ifsc}
+          <input id="ifsc" maxLength={11} placeholder="e.g. SBIN0001234" value={v.ifsc}
             onChange={e=>set('ifsc')(e.target.value.toUpperCase().slice(0,11))}
             onBlur={blur('ifsc')}/></Field>
 
-        <Field id="pan" label="PAN" cls="short" err={show('pan')}
-          need={v.kind==='business'&&!v.gstNumber.trim()&&!v.tanNumber.trim()}
-          help={v.kind==='business'?'Counts as one of GST, PAN or TAN.':''}>
-          {panHidden&&RE.pan.test(String(v.pan).toUpperCase())
-            ?<div className="rg-in">
-              <input id="pan" readOnly value={'••••••'+String(v.pan).toUpperCase().slice(-4)}/>
-              <button type="button" className="inb quiet"
-                onClick={()=>{setPanHidden(false);set('pan')('')}}>Change</button></div>
-            :<input id="pan" maxLength={10} placeholder="ABCDE1234F" value={v.pan}
-              onChange={e=>set('pan')(e.target.value.toUpperCase().slice(0,10))}
-              onBlur={()=>{blur('pan')();if(RE.pan.test(String(v.pan).toUpperCase()))setPanHidden(true)}}/>}
-        </Field>
+        <Field id="upiId" label="UPI ID" err={show('upiId')}>
+          <input id="upiId" value={v.upiId} placeholder="e.g. sunita@okaxis" onChange={e=>set('upiId')(e.target.value.trim())} onBlur={blur('upiId')}/></Field>
 
         <div className="wide">
           {bankBusy&&<div className="rg-h">Checking your account…</div>}
-          {!bankBusy&&bank&&(v.familyAccount
-            ?<div className="rg-h"><i className="ti ti-info-circle" aria-hidden="true"></i> Our team will check this account.</div>
-            :bank.status==='matched'
+          {!bankBusy&&bank&&(bank.status==='matched'
               ?<div className="rg-ok"><i className="ti ti-circle-check" aria-hidden="true"></i>
                 <span>Name matches: {bank.nameFromBank}</span></div>
               :<div className="rg-h">{bank.message}</div>)}
-          <label className="rg-chk" style={{marginTop:12}}>
-            <input type="checkbox" checked={v.familyAccount}
-              onChange={e=>set('familyAccount')(e.target.checked)}/>
-            <span>This is a family member's account.</span></label>
-          <div className="rg-h">We never keep your full account number or PAN in this browser.</div>
         </div>
       </div>
     </section>
@@ -460,20 +447,19 @@ export default function Register(){
               <input id="communityOther" value={v.communityOther}
                 onChange={onText('communityOther')} onBlur={blur('communityOther')}/></Field>}
           <Field id="livesIn" label="Where it lives">
-            <input id="livesIn" value={v.livesIn} onChange={onText('livesIn')}/></Field>
+            <input id="livesIn" value={v.livesIn} placeholder="e.g. Villages of Mandla, Madhya Pradesh" onChange={onText('livesIn')}/></Field>
           <Field id="knownFor" label="What it is known for">
-            <input id="knownFor" value={v.knownFor} onChange={onText('knownFor')}/></Field>
+            <input id="knownFor" value={v.knownFor} placeholder="e.g. Paintings made of dots and lines" onChange={onText('knownFor')}/></Field>
           <Field id="materials" label="Special materials">
-            <input id="materials" value={v.materials} onChange={onText('materials')}/></Field>
+            <input id="materials" value={v.materials} placeholder="e.g. Bamboo, natural colours" onChange={onText('materials')}/></Field>
           <Field id="festivals" label="Festivals or traditions">
-            <input id="festivals" value={v.festivals} onChange={onText('festivals')}/></Field>
+            <input id="festivals" value={v.festivals} placeholder="e.g. Diwali, Pola" onChange={onText('festivals')}/></Field>
           <Field id="special" label="What makes it special" wide>
             <textarea id="special" value={v.special} onChange={onText('special')}/></Field>
         </>}
 
-        <Field id="story" label="Tell us about your work" wide
-          help="For example: I have made bamboo baskets for twenty years. My mother taught me.">
-          <textarea id="story" value={v.story} onChange={onText('story')}/>
+        <Field id="story" label="Tell us about your work" wide>
+          <textarea id="story" value={v.story} placeholder="e.g. I have made bamboo baskets for twenty years. My mother taught me." onChange={onText('story')}/>
           {speech()&&<button type="button" className="b2" style={{marginTop:10}}
             onClick={listen} disabled={hearing}>
             <i className="ti ti-microphone" aria-hidden="true"></i> {hearing?'Listening…':'Speak instead'}</button>}
@@ -486,8 +472,8 @@ export default function Register(){
       <label className="rg-chk" id="agree" tabIndex={-1}>
         <input type="checkbox" checked={v.agree}
           onChange={e=>{set('agree')(e.target.checked);setTouched(p=>({...p,agree:true}))}}/>
-        <span><Star/> I agree to the <a href="#/seller-terms" target="_blank" rel="noopener">Seller terms</a> and
-          the <a href="#/privacy" target="_blank" rel="noopener">Privacy policy</a>.</span>
+        <span><Star/> I agree to the <a href="#/support/policies/seller-terms" target="_blank" rel="noopener">Seller Terms &amp; Conditions</a> and
+          <a href="#/support/policies/privacy" target="_blank" rel="noopener">Privacy Policy</a>.</span>
       </label>
       {show('agree')&&<div className="rg-e" role="alert">
         <i className="ti ti-alert-circle" aria-hidden="true"></i><span>{show('agree')}</span></div>}
@@ -499,7 +485,7 @@ export default function Register(){
     {sendErr&&<div className="rg-miss" role="alert">{sendErr}</div>}
 
     <div className="rg-send">
-      <button type="button" className="b1" onClick={submit} disabled={sending}>
+      <button type="button" className="b1" onClick={submit} disabled={sending||!v.agree}>
         {sending?'Sending…':'Send for approval'}</button>
     </div>
   </div></>;
