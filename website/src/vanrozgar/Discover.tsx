@@ -24,8 +24,7 @@ export function AllCommunities(){
         const mine=all.filter(p=>communityOf(p)===n);
         const open=()=>go('#/communities/'+encodeURIComponent(n));
         return <section key={n} className={`cm-row${i%2?' flip':''}`}>
-          <div className="cm-ph" onClick={open} role="link" tabIndex={0}
-            onKeyDown={e=>{if(e.key==='Enter')open()}}><Pic src={mine[0]?.images[0]} alt={`Work by the ${n} community`}/></div>
+          <div className="cm-ph" onClick={open}><Pic src={mine[0]?.images[0]} alt={`Work by the ${n} community`}/></div>
           <div className="cm-card"><h2>The {n} community</h2>
             <p>{COMMUNITY_INFO[n]?.short||''}</p>
             <span className="lc">{`${mine.length} ${mine.length===1?'product':'products'} on VanRozgar`}</span>

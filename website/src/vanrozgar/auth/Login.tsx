@@ -88,11 +88,11 @@ export default function Login(){
       <label htmlFor="who">Mobile number or email</label>
       <div className="pill"><input id="who" autoComplete="username" autoFocus
         placeholder="10-digit number or name@example.com" value={who}
-        aria-describedby={err?'lg-e':'lg-h'}
+        aria-describedby={err?'lg-e-who':'lg-h'}
         onChange={e=>{setWho(e.target.value);setErr('')}}
         onKeyDown={e=>{if(e.key==='Enter')next()}}/></div>
       <div className="hint" id="lg-h">A mobile number gets a one-time code. An email asks for your password.</div>
-      {err&&<div className="e" id="lg-e" role="alert">{err}</div>}
+      {err&&<div className="e" id="lg-e-who" role="alert">{err}</div>}
       <button type="button" className="btn" disabled={busy} onClick={next}>
         {busy?'Please wait...':'Continue'}</button>
       {DEMO_MODE&&canOtp&&<div className="hint">Trying the site out? Use 9000000001 with the code 123456.</div>}
@@ -103,11 +103,12 @@ export default function Login(){
       <div className="sub">{note}</div>
       <label htmlFor="otp">6-digit code</label>
       <div className="pill"><input id="otp" inputMode="numeric" autoComplete="one-time-code" maxLength={6}
-        autoFocus placeholder="______" value={code} aria-describedby={err?'lg-e':undefined}
+        autoFocus placeholder="______" value={code} aria-describedby={err?'lg-e-code':undefined}
         onChange={e=>{setCode(digitsOf(e.target.value).slice(0,6));setErr('')}}
         onKeyDown={e=>{if(e.key==='Enter')submitCode()}}/></div>
       {testCode&&<div className="hint">Test code: {testCode}</div>}
-      {err&&<div className="e" id="lg-e" role="alert">{err}</div>}
+      {err&&<div className="e" id="lg-e-code" role="alert">{err}</div>}
+
       <button type="button" className="btn" disabled={busy} onClick={submitCode}>
         {busy?'Checking...':'Log in'}</button>
       <div className="center"><button type="button" className="lk" onClick={startOver}>Use a different number or email</button></div>
@@ -117,12 +118,12 @@ export default function Login(){
       <div className="sub">Logging in as {who.trim()}.</div>
       <label htmlFor="pw">Password</label>
       <div className="pill"><input id="pw" type={show?'text':'password'} autoComplete="current-password"
-        autoFocus placeholder="Your password" value={password} aria-describedby={err?'lg-e':undefined}
+        autoFocus placeholder="Your password" value={password} aria-describedby={err?'lg-e-pw':undefined}
         onChange={e=>{setPassword(e.target.value);setErr('')}}
         onKeyDown={e=>{if(e.key==='Enter')submitPassword()}}/>
         <button type="button" className="lk" aria-pressed={show}
           onClick={()=>setShow(!show)}>{show?'Hide':'Show'}</button></div>
-      {err&&<div className="e" id="lg-e" role="alert">{err}</div>}
+      {err&&<div className="e" id="lg-e-pw" role="alert">{err}</div>}
       <button type="button" className="btn" disabled={busy} onClick={submitPassword}>
         {busy?'Checking...':'Log in'}</button>
       <div className="center"><button type="button" className="lk" onClick={startOver}>Use a different number or email</button></div>

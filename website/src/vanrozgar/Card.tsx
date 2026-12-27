@@ -23,15 +23,14 @@ export default function ProductCard({k,p:given}:{k?:string,p?:Product|ShopProduc
     if(!me){askLogin({kind:'cart',slug:p.slug,variantId:v.id,back:location.hash});return}
     buyerApi.addToCart(p.slug,v.id,1).catch(()=>{});
   };
-  return <div className="pcard" onClick={open} role="link" tabIndex={0}
-    onKeyDown={e=>{if(e.key==='Enter')open()}}>
+  return <div className="pcard" onClick={open}>
     <div className="pcard-ph"><Pic p={p}/>
       <button type="button" className={`pcard-wish${saved?' on':''}`} aria-pressed={saved}
         aria-label={saved?`Remove ${p.name} from Wishlist`:`Save ${p.name} to Wishlist`}
         onClick={e=>{e.stopPropagation();wish.toggle(p.slug,!!me)}}>
         <i className={`ti ti-heart${saved?'-filled':''}`} aria-hidden="true"></i></button></div>
     <div className="pcard-cat">{p.category}</div>
-    <div className="pcard-nm">{p.name}</div>
+    <button type="button" className="pcard-nm" onClick={open}>{p.name}</button>
     <div className="pcard-pl">{originOf(p)}</div>
     {!!p.rating&&!!p.reviewCount&&<div className="pcard-rate">
       <i className="ti ti-star-filled" aria-hidden="true"></i>{p.rating}

@@ -157,7 +157,7 @@ export const FeaturedProductsSection: React.FC = () => {
 
         {/* Circular Category Filters Row */}
         <div
-          role="toolbar"
+          role="group"
           aria-label="Category filters"
           className="mb-10 sm:mb-12 overflow-x-auto no-scrollbar py-2 px-1"
         >
@@ -228,17 +228,12 @@ export const FeaturedProductsSection: React.FC = () => {
         {filteredListings.length > 0 ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
             {filteredListings.map((listing) => {
-              const accessibleName = `${listing.title}, ₹${listing.pricePerUnit} per ${listing.unit}, ${listing.gramSabhaName}`;
-
               return (
                 <div
                   key={listing.id}
-                  role="button"
-                  tabIndex={0}
-                  aria-label={accessibleName}
+                  id={`card-${listing.id}`}
                   onClick={() => handleCardClick(listing)}
-                  onKeyDown={(e) => handleCardKeyDown(e, listing)}
-                  className="group relative bg-white dark:bg-[#173425] rounded-3xl border border-[#2D765C]/20 dark:border-[#2B5A46] shadow-xs hover:shadow-xl hover:border-[#FF8D20]/60 transition-all duration-200 cursor-pointer flex flex-col overflow-hidden focus:outline-none focus:ring-2 focus:ring-[#2D765C] dark:focus:ring-[#FF8D20] hover:-translate-y-1"
+                  className="group relative bg-white dark:bg-[#173425] rounded-3xl border border-[#2D765C]/20 dark:border-[#2B5A46] shadow-xs hover:shadow-xl hover:border-[#FF8D20]/60 transition-all duration-200 cursor-pointer flex flex-col overflow-hidden hover:-translate-y-1"
                 >
                   {/* Top Visual Panel (fixed height, stylized background with ResourceIcon) */}
                   <div className="relative w-full h-44 sm:h-48 bg-gradient-to-b from-[#F4F7F5] to-[#E2EBE5] dark:from-[#12281D] dark:to-[#0C1B14] p-4 flex items-center justify-center border-b border-[#2D765C]/10 dark:border-[#2B5A46]/40 overflow-hidden">
@@ -283,7 +278,13 @@ export const FeaturedProductsSection: React.FC = () => {
                     <div>
                       {/* Title & Description */}
                       <h3 className="text-sm sm:text-base font-bold text-[#13202B] dark:text-white group-hover:text-[#FF8D20] transition-colors line-clamp-2 leading-snug">
-                        {listing.title}
+                        <button type="button"
+                          className="relative block text-left cursor-pointer"
+                          onClick={() => handleCardClick(listing)}
+                          style={{ appearance: 'none', border: 'none', background: 'none', padding: 0 }}
+                        >
+                          {listing.title}
+                        </button>
                       </h3>
 
                       <p className="text-xs text-[#66737C] dark:text-[#AAB8B2] mt-1.5 line-clamp-2 leading-relaxed">
