@@ -62,7 +62,10 @@ function sameSecret(a, b) {
 export function isAdminLogin(loginId, password) {
   if (!adminConfigured()) return false;
   const email = String(loginId ?? '').trim().toLowerCase();
-  if (!sameSecret(email, String(config.ADMIN_EMAIL).trim().toLowerCase())) return false;
+  const emails = config.ADMIN_EMAILS || [String(config.ADMIN_EMAIL).trim().toLowerCase()];
+  let ok = false;
+  for (const e of emails) if (sameSecret(email, e)) ok = true;
+  if (!ok) return false;
   return sameSecret(password, config.ADMIN_PASSWORD);
 }
 
@@ -114,7 +117,8 @@ export function readSession(req) {
 
 /* ---------- wrong attempts, counted in memory so it works without MongoDB ---------- */
 
-const MAX_TRIES = 5;
+/* 5 on the live site; more on your own computer so testing is not blocked. */
+const MAX_TRIES = config.NODE_ENV === 'production' ? 5 : 50;
 const WINDOW_MS = 15 * 60 * 1000;
 const tries = new Map();
 

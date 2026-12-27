@@ -66,8 +66,11 @@ if (parsed.data.NODE_ENV === 'production' && parsed.data.JWT_SECRET.length < 32)
   throw new Error('JWT_SECRET must be at least 32 characters in production');
 }
 
-// DEMO_ADMIN_EMAIL wins over ADMIN_EMAIL, so the rest of the server reads only ADMIN_EMAIL.
-if (parsed.data.DEMO_ADMIN_EMAIL) parsed.data.ADMIN_EMAIL = parsed.data.DEMO_ADMIN_EMAIL;
+// Both ADMIN_EMAIL and DEMO_ADMIN_EMAIL may log in as admin (same password).
+// ADMIN_EMAIL is the main one; when only DEMO_ADMIN_EMAIL is set, it fills ADMIN_EMAIL.
+parsed.data.ADMIN_EMAILS = [parsed.data.ADMIN_EMAIL, parsed.data.DEMO_ADMIN_EMAIL]
+  .map((e) => String(e || '').trim().toLowerCase()).filter(Boolean);
+if (!parsed.data.ADMIN_EMAIL) parsed.data.ADMIN_EMAIL = parsed.data.DEMO_ADMIN_EMAIL;
 
 // A demo login must never be possible on the live site, whatever server/.env says.
 if (parsed.data.NODE_ENV === 'production') parsed.data.DEMO_MODE = false;

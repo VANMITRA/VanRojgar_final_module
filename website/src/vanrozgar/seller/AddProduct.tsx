@@ -4,7 +4,7 @@ import {CATEGORIES} from './config';
 import {AttrDef,attributesFor,sizeLine,suggestAttributes} from './attributes';
 
 import type {LegalDetails,Product,Variant} from './types';
-import {Chip,ErrBox,LiveCamera,Loading,SellerPage,go,rs,useAction,useDraft} from './ui';
+import {Chip,ErrBox,LiveCamera,Loading,SellerPage,go,rs,useAction} from './ui';
 
 /* --- mock AI. Each one is a single call the backend can later make real. --- */
 const sleep=(ms:number)=>new Promise(r=>setTimeout(r,ms));
@@ -21,14 +21,37 @@ const aiClean=async(url:string)=>{await sleep(1100);return url};
 type Ph={id:string,url:string,kind:'upload'|'live'};
 const MAX=4;
 
+/* A phone photo can be 5 MB; saved as it is, five of them fill the browser's storage.
+   Each photo is made at most 1000 px on its longest side and saved as a JPEG (about 100-200 KB). */
+function shrinkPhoto(f:File,max=1000):Promise<string>{
+  return new Promise((ok,bad)=>{
+    const src=URL.createObjectURL(f),img=new Image();
+    img.onload=()=>{
+      const k=Math.min(1,max/Math.max(img.width,img.height));
+      const c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);
+      const g=c.getContext('2d');if(!g){URL.revokeObjectURL(src);bad(new Error('no canvas'));return}
+      g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(img,0,0,c.width,c.height);
+      URL.revokeObjectURL(src);ok(c.toDataURL('image/jpeg',0.78))};
+    img.onerror=()=>{URL.revokeObjectURL(src);bad(new Error('bad image'))};
+    img.src=src})}
+
 export default function AddProduct({id}:{id?:string}){
   return <SellerPage tab="products" needApproved title={id?'Edit product':'Add a product'}
     sub="Four simple steps. Finish one to open the next.">
     {()=><Form id={id}/>}</SellerPage>;
 }
 
+/* Plain form state, nothing kept between visits. Also removes copies older versions kept. */
+function useBlankForm<T extends Record<string,any>>(init:T){
+  const [v,setV]=useState<T>(()=>{try{for(const k of Object.keys(sessionStorage))
+    if(k.startsWith('vr-draft-add-product'))sessionStorage.removeItem(k)}catch{}return init});
+  const set=(k:keyof T)=>(x:any)=>setV(p=>({...p,[k]:x}));
+  return {v,setV,set,clear:()=>{}};
+}
+
 function Form({id}:{id?:string}){
-  const d=useDraft('add-product'+(id||''),{name:'',words:'',description:'',tags:[] as string[],
+  /* No saved copy: every visit to this form starts blank (an edit loads the product below). */
+  const d=useBlankForm({name:'',words:'',description:'',tags:[] as string[],
     category:'',otherCategory:'',sellerAmount:'',stockType:'ready' as 'ready'|'single',
     sizeText:'',weightGrams:'',stock:'1',attrs:{} as Record<string,string>,legal:{noWildAnimalParts:false} as LegalDetails});
   const {v,set,setV}=d;
@@ -62,9 +85,8 @@ function Form({id}:{id?:string}){
     list.forEach(f=>{
       if(!/^image\/(jpeg|png|webp)$/.test(f.type)){setErrs(p=>({...p,photos:'Use jpg, png or webp photos.'}));return}
       if(f.size>5*1024*1024){setErrs(p=>({...p,photos:'Each photo must be 5 MB or less.'}));return}
-      const r=new FileReader();
-      r.onload=()=>setPhotos(p=>[...p,{id:'u'+Date.now()+Math.random(),url:String(r.result),kind:'upload'}]);
-      r.readAsDataURL(f);
+      shrinkPhoto(f).then(url=>setPhotos(p=>[...p,{id:'u'+Date.now()+Math.random(),url,kind:'upload'}]))
+        .catch(()=>setErrs(p=>({...p,photos:'This photo could not be read. Try another one.'})));
     });
     setErrs(p=>({...p,photos:''}));
   };

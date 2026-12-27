@@ -137,3 +137,27 @@ export function priceProduct<T extends {sellerAmount:number}>(p:T){
   const a=Math.max(0,Math.round(Number(p.sellerAmount)||0));
   return {...p,sellerAmount:a,commission:commissionAt(a),buyerPrice:buyerPriceAt(a)};
 }
+
+/* Older versions saved product photos at full size (up to 5 MB each), which filled the browser's
+   storage. Once per page load, any saved photo over ~300 KB is redrawn at 1000 px as a JPEG. */
+function shrinkUrl(u:string):Promise<string>{
+  return new Promise(ok=>{const img=new Image();
+    img.onload=()=>{const k=Math.min(1,1000/Math.max(img.width,img.height));
+      const c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);
+      const g=c.getContext('2d');if(!g){ok(u);return}
+      g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(img,0,0,c.width,c.height);
+      const out=c.toDataURL('image/jpeg',0.78);ok(out.length<u.length?out:u)};
+    img.onerror=()=>ok(u);img.src=u})}
+async function shrinkStoredPhotos(){
+  let raw:string|null=null;try{raw=localStorage.getItem(KEY)}catch{return}
+  if(!raw||raw.length<1_500_000)return;
+  const db=JSON.parse(raw);let changed=false;
+  const walk=async(o:any):Promise<any>=>{
+    if(typeof o==='string'){if(o.startsWith('data:image')&&o.length>300_000){const n=await shrinkUrl(o);if(n!==o)changed=true;return n}return o}
+    if(Array.isArray(o)){for(let i=0;i<o.length;i++)o[i]=await walk(o[i]);return o}
+    if(o&&typeof o==='object'){for(const k of Object.keys(o))o[k]=await walk(o[k]);return o}
+    return o};
+  await walk(db);
+  if(changed)try{localStorage.setItem(KEY,JSON.stringify(db))}catch{}
+}
+if(typeof window!=='undefined'&&typeof document!=='undefined')setTimeout(()=>{shrinkStoredPhotos().catch(()=>{})},0);
