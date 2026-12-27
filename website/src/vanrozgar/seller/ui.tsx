@@ -96,10 +96,10 @@ export function SellerPage({tab,title,sub,needApproved,children,wide}:{tab:strin
   if(err)return <ErrBox msg={err} retry={reload}/>;
   if(!seller)return <Empty icon="lock" title="Please register as a seller first"
     text="Your seller pages open once you have registered."
-    action={<button className="b1" onClick={()=>go('#/sell')}>Register as a seller</button>}/>;
+    action={<button className="b1" onClick={()=>go('#/profile/sell')}>Register as a seller</button>}/>;
   return <div className={`sl${wide?' sl-wide':''}`}>
     <nav className="sl-tabs" aria-label="Seller pages">
-      {TABS.map(([k,t,i])=><a key={k} className={k===tab?'on':''} href={'#/sell/'+k}><i className={`ti ti-${i}`}></i>{t}</a>)}
+      {TABS.map(([k,t,i])=><a key={k} className={k===tab?'on':''} href={'#/profile/sell/'+k}><i className={`ti ti-${i}`}></i>{t}</a>)}
     </nav>
     <div className="sl-main">
       <div className="sl-head"><div><h2>{title}</h2>{sub&&<div className="sub">{sub}</div>}</div>
@@ -108,11 +108,11 @@ export function SellerPage({tab,title,sub,needApproved,children,wide}:{tab:strin
       {seller.blocked&&tab!=='support'&&tab!=='profile'
         ? <Empty icon="lock" title="Your selling account is stopped"
             text={seller.blockReason||'The team has stopped this account.'}
-            action={<button className="b1" onClick={()=>go('#/sell/blocked')}>What this means</button>}/>
+            action={<button className="b1" onClick={()=>go('#/profile/sell/blocked')}>What this means</button>}/>
       : needApproved&&seller.status!=='approved'
         ? <Empty icon="clock" title="You can add products once the team approves you"
             text={seller.status==='rejected'?seller.rejectReason||'Your registration was not approved.':'We are checking your details. This usually takes a day.'}
-            action={<button className="b2" onClick={()=>go('#/sell/status')}>See my status</button>}/>
+            action={<button className="b2" onClick={()=>go('#/profile/sell/status')}>See my status</button>}/>
         : children(seller)}
     </div>
   </div>;

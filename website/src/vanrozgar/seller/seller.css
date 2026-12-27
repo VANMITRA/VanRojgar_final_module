@@ -144,3 +144,24 @@
     overflow:hidden;background:var(--beige);box-shadow:var(--sh-1)}
   .vr .sl-hero-shot img{position:absolute;max-width:none;display:block}
 }
+
+/* The seller menu is a <nav>, so the wide spacing of the site menu must not reach it. */
+.vr nav.sl-tabs{gap:2px;padding:0;margin:0;max-width:none;justify-content:flex-start;overflow:visible;white-space:normal}
+.vr nav.sl-tabs a{padding:7px 11px;border-bottom:0;font-size:14px;color:var(--ink)}
+.vr nav.sl-tabs a.on{border-bottom:0}
+@media(max-width:760px){.vr nav.sl-tabs{gap:4px;overflow-x:auto;white-space:nowrap}}
+
+/* add product: the four steps */
+.ap-steps{display:flex;gap:6px;list-style:none;padding:0;margin:0 0 4px;flex-wrap:wrap}
+.ap-steps li{flex:1;min-width:130px}
+.ap-steps button{width:100%;display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;
+  border:1px solid var(--line-2);background:var(--card);color:var(--ink-2);font:inherit;font-size:14px;cursor:pointer}
+.ap-steps button:disabled{cursor:default;opacity:.7}
+.ap-steps span{width:24px;height:24px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;
+  background:var(--beige);font-weight:600;font-size:13px;flex:none}
+.ap-steps li.now button{border-color:var(--green);color:var(--ink);font-weight:600}
+.ap-steps li.now span,.ap-steps li.done span{background:var(--green);color:var(--on-green)}
+.ap-attrs{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
+.ap-nav{gap:8px;margin-top:16px;flex-wrap:wrap}
+.ap-review{display:flex;flex-direction:column;gap:4px;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.ap-review span{font-size:14px;color:var(--ink-2)}

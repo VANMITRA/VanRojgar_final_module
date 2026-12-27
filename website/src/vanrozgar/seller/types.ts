@@ -53,6 +53,7 @@ export type Seller={
      and companyRegNumber is compulsory. The frontend checks this; the backend must too. */
   gstNumber?:string,tanNumber?:string,companyRegNumber?:string,udyamNumber?:string,
   bank:BankCheck,
+  upiId?:string,
   hasCommunity:boolean,
   community?:Community,
   story?:string,
@@ -117,6 +118,8 @@ export type Product={
   stockType:'ready'|'single',
   variants:Variant[],
   sizeText?:string,
+  /* Answers to the category questions, for example {diameter:"25",material:"Bamboo"}. */
+  attributes?:Record<string,string>,
   weightGrams:number,
   createdAt:string,
   updatedAt:string,

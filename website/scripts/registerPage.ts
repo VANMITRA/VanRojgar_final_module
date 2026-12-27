@@ -34,19 +34,19 @@ ok('the big outer card is gone',!has('sl-card'));
 
 /* ---- what had to appear ---- */
 ok('the title is there',has('Start selling on VanRozgar'));
-ok('the one line under it is there',has('Fill this once. Our team will check it and tell you.'));
+ok('the old line under the title is gone',!has('Fill this once.'));
 ok('it says what the red star means',has('are needed.'));
 ok('the four groups are all on one page',
   has('About you')&&has('Your craft and address')&&
-  has('Where should we send your money?')&&has('Your community and story'));
+  has('Bank details for payouts')&&has('Your community and story'));
 ok('each group has its own icon',count('rg-card')>=4);
 ok('a craft photo sits beside the title',has('rg-shot')&&has('.webp'));
 ok('the page has its own small header',has('rg-head'));
 ok('Help is in that header',has('#/care')||has('Help'));
 
 /* ---- the fields ---- */
-for(const id of ['fullName','phone','email','pincode','state','district','pickupAddress',
-  'accountNumber','ifsc','pan','story'])
+for(const id of ['fullName','phone','email','taxId','house','building','wing','street','area','city','pincode','state','district',
+  'accountNumber','ifsc','upiId','story'])
   ok(`the ${id} box is on the page`,has(`id="${id}"`));
 ok('the Pehchan number shows for "Myself"',has('Pehchan card number'));
 ok('the business fields are hidden until "Business or group" is chosen',
@@ -61,8 +61,11 @@ ok('compulsory fields carry a red star',count('class="star"')>=10);
 ok('the email carries a red star',/Email<span class="star"/.test(html));
 ok('"I sell as" carries a red star',/I sell as<span class="star"/.test(html));
 ok('the pickup address says only the team sees it',has('Only our team sees this.'));
-ok('the family-account tick box is there',has('family member'));
-ok('it promises not to keep the account number or the PAN',has('never keep your full account number'));
+ok('the family-account tick box is gone',!has('family member'));
+ok('the line about keeping the account number is gone',!has('never keep your full account number'));
+ok('"Your money comes here" is gone',!has('Your money comes here'));
+ok('the agreement names the Seller Terms & Conditions and Privacy Policy',has('Seller Terms &amp; Conditions')&&has('Privacy Policy'));
+ok('the district list waits for the state',/id="district"[^>]*disabled/.test(html));
 ok('the send button is there',has('Send for approval'));
 ok('nothing is marked as a mistake before the seller has typed anything',
   !has('class="rg-e"')&&!has('role="alert"'));
@@ -70,7 +73,7 @@ ok('no mistake list is shown before the seller presses send',!has('rg-miss'));
 
 /* ---- the agreement ---- */
 ok('the agreement is a tick box on one line',has('rg-chk')&&has('id="agree"'));
-ok('it links to the seller terms and the privacy policy',has('#/seller-terms')&&has('#/privacy'));
+ok('it links to the seller terms and the privacy policy',has('#/support/policies/seller-terms')&&has('#/support/policies/privacy'));
 
 /* ---- the right keyboard on a phone ---- */
 ok('the mobile number opens the number keyboard',/id="phone"[^>]*inputmode="numeric"/i.test(html));
@@ -88,11 +91,11 @@ const b2=(x:string)=>biz.includes(x);
 
 console.log('\nSeller registration: "Business or group", with a community');
 ok('the business name is asked for',b2('id="businessName"'));
-ok('the company, GST, TAN and Udyam numbers appear',
-  b2('id="companyRegNumber"')&&b2('id="gstNumber"')&&b2('id="tanNumber"')&&b2('id="udyamNumber"'));
+ok('the company and Udyam numbers appear, with one GST / TAN / PAN box',
+  b2('id="companyRegNumber"')&&b2('id="taxId"')&&!b2('id="gstNumber"')&&!b2('id="tanNumber"')&&b2('id="udyamNumber"'));
 ok('the company number carries a red star',/Company number<span class="star"/.test(biz));
-ok('the rule for GST, PAN or TAN is shown',b2('Give at least one of GST, PAN or TAN.'));
-ok('it says where the PAN is asked',b2('PAN is asked below'));
+ok('the old "at least one of" line is gone',!b2('Give at least one of GST, PAN or TAN.'));
+ok('the GST / TAN / PAN box shows each format',b2('GST / TAN / PAN Number')&&b2('27ABCDE1234F1Z5')&&b2('ABCD12345E')&&b2('ABCDE1234F'));
 ok('the Pehchan number is put away',!b2('Pehchan card number'));
 ok('the business name carries a red star',/id="businessName"/.test(biz)&&/Business name<span class="star"/.test(biz));
 ok('the community questions are open',b2('Where it lives')&&b2('What it is known for'));

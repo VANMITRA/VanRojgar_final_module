@@ -37,7 +37,7 @@ export const PRODUCTS:Product[]=[
   {id:"VAN-PD-10",slug:"hand-painted-decorative-plates",name:"Hand-Painted Decorative Plates",category:"Paintings & Wall Art",price:2000,quantity:null,unit:null,community:"Gond",location:"wast bengol",about:"Wooden plates hand-painted with folk motifs of birds, fish and figures. Made to hang on a wall or display on a stand.",images:["/products/hand-painted-decorative-plates-1.webp"]},
   {id:"VAN-PD-11",slug:"pattachitra-tray-kettle-lamp-coaster-set",name:"Pattachitra Tray, Kettle, Lamp & Coaster Set",category:"Home Décor & Showpieces",price:2000,quantity:null,unit:null,community:"Patachitra",location:"West bengal",about:"Everyday pieces – trays, kettles, lamps and coasters – hand-painted in the Pattachitra style of West Bengal with fish, birds and figures.",images:["/products/pattachitra-tray-kettle-lamp-coaster-set-1.webp"]},
   {id:"VAN-PD-12",slug:"rajasthani-mojari-jutti",name:"Rajasthani Mojari (Jutti)",category:"Textiles, Clothing & Footwear",price:1500,quantity:null,unit:null,community:"Rajasthani",location:"Rajasthan",about:"Handcrafted Rajasthani mojaris with colourful embroidery and leather soles, made by artisans in Rajasthan.",images:["/products/rajasthani-mojari-jutti-1.webp","/products/rajasthani-mojari-jutti-2.webp"]},
-  {id:"VAN-PD-13",slug:"hand-painted-lamp-shades-plates",name:"Hand-Painted Lamp Shades & Plates",category:"Home Décor & Showpieces",price:100000,quantity:null,unit:null,community:"Gond",location:"Bhopal mp",about:"Gond-painted lamp shades and plates with bright tree, bird and leaf motifs, made in Bhopal, Madhya Pradesh.",images:["/products/hand-painted-lamp-shades-plates-1.webp","/products/hand-painted-lamp-shades-plates-2.webp","/products/hand-painted-lamp-shades-plates-3.webp"]},
+  {id:"VAN-PD-13",slug:"hand-painted-lamp-shades-plates",name:"Hand-Painted Lamp Shades & Plates",category:"Home Décor & Showpieces",price:1000,quantity:null,unit:null,community:"Gond",location:"Bhopal mp",about:"Gond-painted lamp shades and plates with bright tree, bird and leaf motifs, made in Bhopal, Madhya Pradesh.",images:["/products/hand-painted-lamp-shades-plates-1.webp","/products/hand-painted-lamp-shades-plates-2.webp","/products/hand-painted-lamp-shades-plates-3.webp"]},
   {id:"VAN-PD-14",slug:"gond-painted-diary",name:"Gond Painted Diary",category:"Toys, Dolls & Gifts",price:1000,quantity:null,unit:null,community:"Gond",location:"Bhopal mp",about:"Notebook with a hand-painted Gond art cover showing birds and trees. A gift-ready stationery piece from Bhopal.",images:["/products/gond-painted-diary-1.webp"]},
   {id:"VAN-PD-15",slug:"lac-bangles",name:"Lac Bangles",category:"Jewellery & Accessories",price:150,quantity:null,unit:null,community:null,location:"Karnataka",about:"Smooth, glossy hand-made lac bangles in bright single colours from Karnataka. Sold as a set.",images:["/products/lac-bangles-1.webp","/products/lac-bangles-2.webp"]},
   {id:"VAN-PD-16",slug:"channapatna-wooden-toys",name:"Channapatna Wooden Toys",category:"Toys, Dolls & Gifts",price:750,quantity:null,unit:null,community:"Gond",location:"karnataka",about:"Classic Channapatna toys from Karnataka – turned wood, coloured with natural lacquer, safe and smooth for children.",images:["/products/channapatna-wooden-toys-1.webp","/products/channapatna-wooden-toys-2.webp","/products/channapatna-wooden-toys-3.webp"]},
@@ -98,7 +98,7 @@ export const catBySlug:Record<string,Category>=Object.fromEntries(CATEGORIES.map
 export const catByName:Record<string,Category>=Object.fromEntries(CATEGORIES.map(c=>[c.name,c]));
 export const inCategory=(name:string):Product[]=>PRODUCTS.filter(p=>p.category===name);
 
-/* Eight featured products, one from each category. */
+/* Sixteen featured products, two from each category: four full rows on the home page. */
 export const FEATURED:string[]=[
   "hand-painted-lamp-shades-plates",
   "odisha-pattachitra-painting",
@@ -108,6 +108,14 @@ export const FEATURED:string[]=[
   "banana-fibre-bags-hats",
   "channapatna-wooden-toys",
   "assam-pickle-achar",
+  "jaipur-blue-pottery",
+  "bhil-pithora-painting",
+  "kala-cotton-khadi-stole",
+  "banjara-oxidised-earrings",
+  "dhokra-brass-statue",
+  "sabai-grass-baskets",
+  "glass-art-figurines",
+  "maghai-tambul-mukhwas",
 ];
 
 const cap=(s:string)=>s.charAt(0).toUpperCase()+s.slice(1);

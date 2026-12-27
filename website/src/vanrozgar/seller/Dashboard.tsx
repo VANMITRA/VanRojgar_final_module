@@ -7,7 +7,7 @@ export default function Dashboard(){
     s.status!=='approved'
       ? <Empty icon="clock" title={s.status==='rejected'?'Your registration was not approved':'We are checking your details'}
           text={s.status==='rejected'?s.rejectReason:'You can add products as soon as the team approves you.'}
-          action={<button className="b2" onClick={()=>go('#/sell/status')}>See my status</button>}/>
+          action={<button className="b2" onClick={()=>go('#/profile/sell/status')}>See my status</button>}/>
       : <Body/>}</SellerPage>;
 }
 
@@ -20,8 +20,9 @@ function Body(){
   if(busy)return <Loading what="Loading your dashboard"/>;
   if(err)return <ErrBox msg={err} retry={reload}/>;
   const {products,orders,earnings,returns}=data!;
-  const isNew=orders.filter(o=>o.status==='placed');
-  const toPack=orders.filter(o=>o.status==='accepted');
+  /* Every order is confirmed when it is placed. New: placed in the last 24 hours. */
+  const toPack=orders.filter(o=>o.status==='placed'||o.status==='accepted');
+  const isNew=toPack.filter(o=>Date.now()-new Date(o.placedAt).getTime()<24*3600e3);
   const low=products.filter(p=>p.status==='approved'&&totalStock(p)<=2);
   const openReturns=returns.filter(r=>r.status==='open');
 
@@ -37,8 +38,8 @@ function Body(){
       {!isNew.length?<p className="sub">No new orders right now.</p>
       :isNew.map(o=><div key={o.id} className="sl-it"><div className="m">
         <b>{o.items[0]?.productName}</b><span>{o.id} &middot; {rs(o.totals.sellerAmount)} for you</span>
-        <div style={{marginTop:4}}><span className="sl-timer"><i className="ti ti-clock"></i> {timeLeft(o.answerDueAt)} to answer</span></div></div>
-        <div className="sl-acts"><button className="b1" onClick={()=>go('#/sell/orders/'+o.id)}>Open</button></div></div>)}
+        <div style={{marginTop:4}}><span className="sl-timer"><i className="ti ti-clock"></i> Pack it: {timeLeft(o.packBy||o.answerDueAt)}</span></div></div>
+        <div className="sl-acts"><button className="b1" onClick={()=>go('#/profile/sell/orders/'+o.id)}>Open</button></div></div>)}
     </div>
 
     <div className="sl-card"><h3>Work to do</h3>
@@ -46,7 +47,7 @@ function Body(){
       :toPack.map(o=><div key={o.id} className="sl-it"><div className="m">
         <b>{o.items[0]?.productName}</b><span>{o.id}</span>
         <div style={{marginTop:4}}><span className="sl-timer"><i className="ti ti-package"></i> Pack it: {timeLeft(o.packBy)}</span></div></div>
-        <div className="sl-acts"><button className="b2" onClick={()=>go('#/sell/orders/'+o.id)}>Open</button></div></div>)}
+        <div className="sl-acts"><button className="b2" onClick={()=>go('#/profile/sell/orders/'+o.id)}>Open</button></div></div>)}
     </div>
 
     <div className="sl-card"><h3>Running low on stock</h3>
@@ -54,7 +55,7 @@ function Body(){
       :low.map(p=><div key={p.id} className="sl-it">
         {p.photos[0]&&<img src={p.photos[0].url} alt=""/>}
         <div className="m"><b>{p.name}</b><span>{totalStock(p)} left</span></div>
-        <div className="sl-acts"><button className="b2" onClick={()=>go('#/sell/products')}>Edit stock</button></div></div>)}
+        <div className="sl-acts"><button className="b2" onClick={()=>go('#/profile/sell/products')}>Edit stock</button></div></div>)}
     </div>
 
     {openReturns.length>0&&<div className="sl-card"><h3>Returns</h3>

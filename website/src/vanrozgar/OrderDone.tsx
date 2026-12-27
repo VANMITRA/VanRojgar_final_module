@@ -12,11 +12,11 @@ export function OrderSuccess({ids}:{ids:string}){
     <div className="by-box" style={{textAlign:'left',marginTop:12}}>
       <h3>Your order number{list.length>1?'s':''}</h3>
       {list.map(id=><div key={id} className="sl-row"><span>{id}</span>
-        <a className="b2" style={{textDecoration:'none',display:'inline-flex',alignItems:'center',height:32,padding:'0 12px',borderRadius:8}} href={'#/orders/'+id}>Track it</a></div>)}
+        <a className="b2" style={{textDecoration:'none',display:'inline-flex',alignItems:'center',height:32,padding:'0 12px',borderRadius:8}} href={'#/profile/orders/'+id}>Track it</a></div>)}
     </div>
     <div className="row" style={{gap:8,justifyContent:'center',marginTop:12}}>
-      <button className="b1" onClick={()=>{location.hash='#/orders'}}>My orders</button>
-      <button className="b2" onClick={()=>{location.hash='#/resources'}}>Keep shopping</button></div>
+      <button className="b1" onClick={()=>{location.hash='#/profile/orders'}}>My orders</button>
+      <button className="b2" onClick={()=>{location.hash='#/shop'}}>Keep shopping</button></div>
     <div className="sub" style={{marginTop:10}}>You can cancel for 48 hours. After that the order is on its way.</div>
     <NeedHelp/><Foot/>
   </div>;
@@ -28,7 +28,7 @@ export function PaymentFailed(){
     <h1 style={{fontSize:26,margin:'8px 0'}}>The payment did not go through</h1>
     <p className="sub">No money was taken and nothing was ordered. Your cart is just as you left it, so you can try again.</p>
     <div className="row" style={{gap:8,justifyContent:'center',marginTop:12}}>
-      <button className="b1" onClick={()=>{location.hash='#/checkout'}}>Try again</button>
+      <button className="b1" onClick={()=>{location.hash='#/cart/checkout'}}>Try again</button>
       <button className="b2" onClick={()=>{location.hash='#/cart'}}>Back to cart</button></div>
     <NeedHelp/><Foot/>
   </div>;

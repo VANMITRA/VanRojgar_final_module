@@ -5,6 +5,7 @@
   /* ---------- colour, light ---------- */
   --bg:#F8F4EC;          /* the page */
   --card:#FFFDF9;        /* cards and panels */
+  --cd:var(--card);      /* old name, still used by some admin and seller styles */
   --beige:#EDE4D6;       /* soft beige: bands, circles, quiet fills */
   --green:#20382B;       /* dark green: buttons and banners */
   --green-soft:#2C4B39;  /* the same green, lifted, for hover */

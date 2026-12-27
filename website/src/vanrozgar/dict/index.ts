@@ -4,7 +4,6 @@ import home from './home';
 import places from './places';
 import plants from './plants';
 import forms from './forms';
-import requests from './requests';
 import modals from './modals';
 import details from './details';
 import sell from './sell';
@@ -13,7 +12,7 @@ import admin from './admin';
 
 /* One row per string: [English, Hindi, Marathi]. Numbers are written as {n}; {w} is a slot that is translated on its own. */
 export type Row=[string,string,string];
-const ALL:Row[]=[...ui,...home,...places,...plants,...forms,...requests,...modals,...details,...sell,...seller,...admin];
+const ALL:Row[]=[...ui,...home,...places,...plants,...forms,...modals,...details,...sell,...seller,...admin];
 
 const NUM=/\d[\d,]*(?:\.\d+)?/g;
 const TOK=/(\{w\}|\{n\})/;

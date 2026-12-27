@@ -1,6 +1,5 @@
 import {createContext,useContext} from 'react';
 import type {Lang} from './lang';
-import type {Req} from './requests/mock';
 import type {SellerState} from './sell/sellerStore';
 
 export type User={name?:string,phone?:string,email?:string,place?:string};
@@ -12,7 +11,6 @@ export type App={
   metric:string,setMetric:(c:string)=>void,faq:number,setFaq:(n:number)=>void,jt:string,setJt:(c:string)=>void,
   sel:string,setSel:(c:string)=>void,toast:(t:string)=>void,modal:Modal,setModal:(m:Modal)=>void,
   openP:(k:string)=>void,swapStart:(v?:string,id?:string)=>void,
-  reqs:Req[],setReqs:(f:(p:Req[])=>Req[])=>void,
   /* The seller's own details and products. setSeller returns '' on success, or a message if it could not be saved. */
   seller:SellerState,setSeller:(f:(p:SellerState)=>SellerState)=>string,
   user:User,setUser:(u:User)=>void,theme:string,toggleTheme:()=>void,lang:Lang,setLang:(l:Lang)=>void,t:(s:string)=>string,hash:string,cur:string,

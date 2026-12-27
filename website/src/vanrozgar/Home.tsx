@@ -52,7 +52,7 @@ function MiniCard(){
   },[]);
   const p=MINI[i];
   return <div className="hero2-mini">
-    <a className="ph" href={'#/product/'+p.slug} aria-label={p.alt}>
+    <a className="ph" href={'#/shop/product/'+p.slug} aria-label={p.alt}>
       <img key={p.slug} src={p.src} alt={p.alt} style={cropStyle(p)}
         loading="eager" decoding="async"/></a>
     <div className="hero2-dots">{MINI.map((x,n)=>
@@ -87,10 +87,10 @@ export default function Home(){
     <section className="hero2">
       <div className="hero2-t">
         <span className="eyebrow">From villages to your home</span>
-        <h1>Handmade with skill, <span className="em">rooted in tradition.</span></h1>
+        <h1>Handmade by India's artisans, <span className="em">rooted in tradition.</span></h1>
         <p>Discover paintings, baskets, jewellery and more from artisans across India.</p>
         <div className="hero2-acts">
-          <button className="b1" onClick={()=>go('#/resources')}>Shop now</button>
+          <button className="b1" onClick={()=>go('#/shop')}>Shop now</button>
           <a className="hero2-link" role="link" tabIndex={0} onClick={()=>go('#/communities')}
             onKeyDown={e=>{if(e.key==='Enter')go('#/communities')}}>
             Meet the communities <i className="ti ti-arrow-right" aria-hidden="true"></i></a>
@@ -100,7 +100,7 @@ export default function Home(){
       </div>
       <div className="hero2-art">
         <div className="hero2-circle" aria-hidden="true"></div>
-        <a className="hero2-photo" href={'#/product/'+BIG.slug} aria-label={BIG.alt}>
+        <a className="hero2-photo" href={'#/shop/product/'+BIG.slug} aria-label={BIG.alt}>
           <img src={BIG.src} alt={BIG.alt} style={cropStyle(BIG)}
             loading="eager" decoding="async" fetchPriority="high"/></a>
         <MiniCard/>
@@ -116,8 +116,8 @@ export default function Home(){
     {/* 5. Categories, 6. Featured, 7. Banner, 8. Communities, 9. Stories, 10. Banner */}
     <Categories/>
     <Sec t="Featured products" s="A piece from every category."
-      more="View all" moreTo={()=>go('#/resources')}>
-      <div className="pgrid">{feat.map(p=><ProductCard key={p.slug} p={p}/>)}</div>
+      more="View all" moreTo={()=>go('#/shop')}>
+      <div className="pgrid pgrid4">{feat.map(p=><ProductCard key={p.slug} p={p}/>)}</div>
     </Sec>
     <KnowBanner/>
     <Communities/>

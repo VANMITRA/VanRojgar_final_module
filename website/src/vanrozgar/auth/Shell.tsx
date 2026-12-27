@@ -17,7 +17,7 @@ export default function Shell({children}:{children:ReactNode}){
     </div>
     <div className="lg">
       <div className="r">{children}
-        <div className="foot"><span>{a.t('Need help? Contact the VanRozgar team')}</span><span><a className="lk" href="#/terms" target="_blank" rel="noopener">{a.t('Terms of use')}</a> · <a className="lk" href="#/privacy" target="_blank" rel="noopener">{a.t('Privacy policy')}</a></span></div></div>
+        <div className="foot"><span>{a.t('Need help? Contact the VanRozgar team')}</span><span><a className="lk" href="#/support/policies/terms" target="_blank" rel="noopener">{a.t('Terms of use')}</a> · <a className="lk" href="#/support/policies/privacy" target="_blank" rel="noopener">{a.t('Privacy policy')}</a></span></div></div>
     </div>
   </div>;
 }

@@ -14,10 +14,10 @@ export default function SellerPublic({id}:{id:string}){
   if(err)return <ErrBox msg={err} retry={reload}/>;
   if(!s||s.id!==id)return <div style={{padding:'20px 0'}}>
     <Empty icon="user" title="We could not find this seller"
-      action={<button className="b1" onClick={()=>{location.hash='#/resources'}}>Back to the shop</button>}/><Foot/></div>;
+      action={<button className="b1" onClick={()=>{location.hash='#/shop'}}>Back to the shop</button>}/><Foot/></div>;
 
   return <div style={{padding:'20px 0 0'}}>
-    <div className="lc" style={{marginBottom:6}}><a href="#/resources" style={{color:'var(--or)'}}>Shop</a> &rsaquo; Seller</div>
+    <div className="lc" style={{marginBottom:6}}><a href="#/shop" style={{color:'var(--or)'}}>Shop</a> &rsaquo; Seller</div>
     <h1 style={{fontSize:28,margin:'0 0 4px'}}>{s.businessName||s.fullName}</h1>
     <div className="sub">{s.craftType} &middot; {s.district}, {s.state}</div>
     <div className="row" style={{gap:8,marginTop:8}}>
@@ -30,7 +30,7 @@ export default function SellerPublic({id}:{id:string}){
 
     {s.hasCommunity&&s.community?.name&&<div className="by-box">
       <h3>Community</h3>
-      <p style={{margin:0}}>{s.community.name}{s.community.livesIn?`, ${s.community.livesIn}`:''}. <a href={'#/community/'+encodeURIComponent(s.community.name)} style={{color:'var(--or)'}}>Know more about the community</a></p></div>}
+      <p style={{margin:0}}>{s.community.name}{s.community.livesIn?`, ${s.community.livesIn}`:''}. <a href={'#/communities/'+encodeURIComponent(s.community.name)} style={{color:'var(--or)'}}>Know more about the community</a></p></div>}
 
     <div className="by-box"><h3>Contact</h3>
       <div className="sub">Questions go through VanRozgar, so no one has to give out a phone number. Use the Need help? button and we will pass it on.</div>

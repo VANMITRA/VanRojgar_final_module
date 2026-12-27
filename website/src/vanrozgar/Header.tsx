@@ -34,16 +34,16 @@ export default function Header(){
         <div className="search"><i className="ti ti-search" aria-hidden="true"></i>
           <input aria-label={a.t('Search products')} placeholder={a.t('Search products, crafts or places')}
             value={a.cur==='resources'?a.q:''}
-            onChange={e=>{a.setQ(e.target.value);if(a.cur!=='resources')go('#/resources')}}
-            onKeyDown={e=>{if(e.key==='Enter')go('#/resources')}}/>
+            onChange={e=>{a.setQ(e.target.value);if(a.cur!=='resources')go('#/shop')}}
+            onKeyDown={e=>{if(e.key==='Enter')go('#/shop')}}/>
           <button type="button" className="by-cam" aria-label={a.t('Search with a photo')}
-            title={a.t('Search with a photo')} onClick={()=>go('#/photo-search')}>
+            title={a.t('Search with a photo')} onClick={()=>go('#/shop/photo-search')}>
             <i className="ti ti-camera" aria-hidden="true"></i></button></div>
         <LangSelect/>
         <button className="ib" aria-label={a.t('Switch theme')} title={a.t('Switch theme')}
           onClick={a.toggleTheme}><i className={`ti ti-${a.theme==='dark'?'sun':'moon'}`}></i></button>
         <button className="ib cartb" aria-label={`${a.t('Wishlist')} (${saved})`} title={a.t('Wishlist')}
-          onClick={()=>go('#/wishlist')}><i className="ti ti-heart"></i>
+          onClick={()=>go('#/profile/wishlist')}><i className="ti ti-heart"></i>
           {saved>0&&<span className="cn">{saved}</span>}</button>
         <button className="ib cartb" aria-label={`${a.t('Cart')} (${cart})`} title={a.t('Cart')}
           onClick={()=>go('#/cart')}><i className="ti ti-shopping-cart"></i>

@@ -13,7 +13,7 @@ const now=nowIso;
 const fail=(code:string,message:string,field?:string):never=>{throw new SellerApiError({code,message,field} as ApiError)};
 
 /* ---- real backend ---- */
-async function http<T>(method:string,path:string,body?:any):Promise<T>{
+export async function http<T>(method:string,path:string,body?:any):Promise<T>{
   const r=await fetch(API_BASE+path,{
     method,credentials:'include',
     headers:body instanceof FormData?undefined:{'Content-Type':'application/json'},

@@ -33,6 +33,7 @@ const configSchema = z.object({
   // Same as ADMIN_EMAIL; when both are set, this one is used.
   DEMO_ADMIN_EMAIL: z.string().trim().default(''),
   ADMIN_PASSWORD: z.string().default(''),
+  ADMIN_NAME: z.string().default('VanRozgar team'),
   // A demo buyer that can log in while MongoDB is down. Forced off in production, below.
   // Comma-separated paths of UIDAI's public certificates (.cer), downloaded from uidai.gov.in. Empty = Aadhaar verification is off.
   AADHAAR_CERT_PATHS: z.string().trim().default(''),

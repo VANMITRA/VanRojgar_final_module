@@ -17,10 +17,10 @@ function List(){
   const ps=data||[];
   if(!ps.length)return <Empty icon="box" title="You have not added a product yet"
     text="Add your first one and the team will check it."
-    action={<button className="b1" onClick={()=>go('#/sell/products/new')}>Add a product</button>}/>;
+    action={<button className="b1" onClick={()=>go('#/profile/sell/products/new')}>Add a product</button>}/>;
 
   return <>
-    <div className="row" style={{marginBottom:10}}><button className="b1" onClick={()=>go('#/sell/products/new')}><i className="ti ti-plus"></i> Add a product</button></div>
+    <div className="row" style={{marginBottom:10}}><button className="b1" onClick={()=>go('#/profile/sell/products/new')}><i className="ti ti-plus"></i> Add a product</button></div>
     <div className="sl-card">{ps.map(p=><div key={p.id} className="sl-it">
       {p.photos[0]?<img src={p.photos[0].url} alt=""/>:<img src="" alt="" style={{visibility:'hidden'}}/>}
       <div className="m">
@@ -31,7 +31,7 @@ function List(){
       </div>
       <div className="sl-acts">
         <button className="b2" onClick={()=>setEdit(p)}>Edit stock</button>
-        <button className="b2" onClick={()=>go('#/sell/product/'+p.id)}>Edit product</button>
+        <button className="b2" onClick={()=>go('#/profile/sell/product/'+p.id)}>Edit product</button>
       </div></div>)}</div>
     {edit&&<StockBox p={edit} onClose={()=>setEdit(null)} onSaved={()=>{setEdit(null);reload()}}/>}
   </>;

@@ -61,7 +61,7 @@ export function Chips({id,options,value,onPick,err}:{id:string,options:string[],
 }
 export function Chk({f,id}:{f:F,id:string}){
   const err=f.errs[id],a=useApp();
-  return <><label className="chk"><input type="checkbox" id={id} checked={!!f.v[id]} onChange={e=>f.set(id)(e.target.checked)} {...aria(id,err)}/> {a.t('I agree to the')} <a href="#/terms" target="_blank" rel="noopener" style={{color:'inherit',textDecoration:'underline'}}>{a.t('Terms of use')}</a> / <a href="#/privacy" target="_blank" rel="noopener" style={{color:'inherit',textDecoration:'underline'}}>{a.t('Privacy policy')}</a></label>{err&&<div className="e" id={id+'-e'} role="alert">{err}</div>}</>;
+  return <><label className="chk"><input type="checkbox" id={id} checked={!!f.v[id]} onChange={e=>f.set(id)(e.target.checked)} {...aria(id,err)}/> {a.t('I agree to the')} <a href="#/support/policies/terms" target="_blank" rel="noopener" style={{color:'inherit',textDecoration:'underline'}}>{a.t('Terms of use')}</a> / <a href="#/support/policies/privacy" target="_blank" rel="noopener" style={{color:'inherit',textDecoration:'underline'}}>{a.t('Privacy policy')}</a></label>{err&&<div className="e" id={id+'-e'} role="alert">{err}</div>}</>;
 }
 
 export function PhoneBlock({f,id='phone',span=true}:{f:F,id?:string,span?:boolean}){

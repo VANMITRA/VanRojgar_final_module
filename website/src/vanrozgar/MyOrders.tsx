@@ -4,7 +4,23 @@ import {Foot} from './helpers';
 import {buyerApi} from './buyer/api';
 import {RETURN_REASONS,CANCEL_HOURS,DAMAGE_HOURS,RETURN_DAYS,NOT_A_REASON} from './buyer/config';
 import {Chip,Empty,ErrBox,Loading,NeedHelp,PhotoPick,Stars,rs,timeLeft,useAction,useAsync,useBuyer,when} from './buyer/ui';
-import type {ReturnReason} from './seller/types';
+import type {Order,ReturnReason} from './seller/types';
+
+/* Received: it reached the buyer. Everything else that is not cancelled is still in process. */
+const DONE=['delivered','completed','return_asked','refunded'];
+const RAIL=['Order placed','Order picked up','On the way','Delivered'];
+const railAt=(st:string)=>st==='picked_up'?1:st==='on_the_way'?2:['delivered','completed','return_asked','refunded'].includes(st)?3:0;
+
+/* The railway track: a tick on every stop passed, a glowing marker on the current one. */
+function Rail({o}:{o:{status:string}}){
+  const at=railAt(o.status);
+  return <div className="rail" style={{'--p':`${at/(RAIL.length-1)*100}%`} as any}>
+    <div className="rail-line"><div className="rail-fill"></div></div>
+    {RAIL.map((t,i)=><div key={t} className={`rail-stop${i<at||at===3?' done':''}${i===at?' now':''}`}>
+      <span className="rail-dot">{(i<at||at===3)?<i className="ti ti-check"></i>:i===at?<i className="ti ti-truck"></i>:null}</span>
+      <b>{t}</b></div>)}
+  </div>;
+}
 
 export function MyOrders(){
   const {me,ready}=useBuyer();
@@ -17,16 +33,19 @@ export function MyOrders(){
   return <div style={{padding:'20px 0 0'}}>
     <h1 style={{fontSize:26}}>My orders</h1>
     {!os.length?<Empty icon="receipt" title="You have not ordered anything yet"
-      action={<button className="b1" onClick={()=>{location.hash='#/resources'}}>Browse products</button>}/>
-    :<div className="by-box">{os.map(o=><div key={o.id} className="sl-it">
+      action={<button className="b1" onClick={()=>{location.hash='#/shop'}}>Browse products</button>}/>
+    :<>{[['In-process orders',os.filter(o=>!DONE.includes(o.status)&&o.status!=='cancelled')],['Received orders',os.filter(o=>DONE.includes(o.status))],
+      ...(os.some(o=>o.status==='cancelled')?[['Cancelled orders',os.filter(o=>o.status==='cancelled')]]:[])]
+      .map(([title,list])=><div key={title as string} className="by-box"><h3>{title as string}</h3>
+      {!(list as typeof os).length?<div className="sub">No orders here.</div>:(list as typeof os).map(o=><div key={o.id} className="sl-it">
       {o.items[0]?.photoUrl&&<img src={o.items[0].photoUrl} alt=""/>}
       <div className="m"><b>{o.items.map(i=>i.productName).join(', ')}</b>
         <span>{o.id} &middot; {when(o.placedAt)} &middot; {rs(o.totals.buyerPrice)}</span>
-        <div style={{marginTop:4}}><Chip s={o.status}/>{o.isTest&&<span className="sl-chip sl-n" style={{marginLeft:6}}>Test</span>}</div>
+        <div style={{marginTop:4}}><Chip s={o.status}/></div>
         {buyerApi.canCancel(o)&&<div className="sl-help">You can cancel for {timeLeft(new Date(new Date(o.placedAt).getTime()+CANCEL_HOURS*3600e3).toISOString())}</div>}
       </div>
-      <div className="sl-acts"><button className="b1" onClick={()=>{location.hash='#/orders/'+o.id}}>Open</button></div>
-    </div>)}</div>}
+      <div className="sl-acts"><button className="b1" onClick={()=>{location.hash='#/profile/orders/'+o.id}}>Open</button></div>
+    </div>)}</div>)}</>}
     <NeedHelp/><Foot/>
   </div>;
 }
@@ -38,14 +57,13 @@ export function OrderDetail({id}:{id:string}){
   if(busy)return <Loading what="Opening your order"/>;
   if(err)return <ErrBox msg={err} retry={reload}/>;
   const o=data!;
-  const steps=buyerApi.track(o);
   const canCancel=buyerApi.canCancel(o);
   const cancelBy=new Date(new Date(o.placedAt).getTime()+CANCEL_HOURS*3600e3).toISOString();
   const rw=buyerApi.returnWindow(o);
   const food=buyerApi.isFood(o);
 
   return <div style={{padding:'20px 0 0'}}>
-    <button type="button" className="b2" style={{marginBottom:10}} onClick={()=>{location.hash='#/orders'}}>&lsaquo; My orders</button>
+    <button type="button" className="b2" style={{marginBottom:10}} onClick={()=>{location.hash='#/profile/orders'}}>&lsaquo; My orders</button>
     <div className="by-two">
       <div>
         <div className="by-box">
@@ -60,9 +78,7 @@ export function OrderDetail({id}:{id:string}){
         </div>
 
         <div className="by-box"><h3>Where it is</h3>
-          <div className="by-track">{steps.map(s=><div key={s.status} className={s.done?'on':''}>
-            <i className={`ti ti-${s.done?'circle-check-filled':'circle'}`}></i>
-            <div><b>{s.label}</b>{s.at&&<><br/><span>{when(s.at)}</span></>}</div></div>)}</div>
+          {o.status!=='cancelled'&&<Rail o={o}/>}
           {o.status==='cancelled'&&<div className="sub">This order was cancelled and the money has gone back to you.</div>}
         </div>
 
@@ -75,6 +91,8 @@ export function OrderDetail({id}:{id:string}){
             act.run(()=>buyerApi.cancelOrder(o.id),setData,'Your order is cancelled.')}}>Cancel this order</button></div>}
         {!canCancel&&!['cancelled','refunded'].includes(o.status)&&
           <div className="by-box"><h3>Cancelling</h3><p className="sub">The {CANCEL_HOURS}-hour cancel time is over, so this order is on its way to you. If something is wrong when it arrives, ask for a return.</p></div>}
+
+        {buyerApi.canChangeAddress(o)&&<ChangeAddress o={o} onDone={setData}/>}
 
         {tab==='return'&&<ReturnForm o={o} onDone={()=>{setTab('');reload()}}/>}
         {tab==='review'&&<ReviewForm o={o} onDone={()=>setTab('')}/>}
@@ -156,4 +174,24 @@ function ReviewForm({o,onDone}:{o:any,onDone:()=>void}){
         <button className="b1" disabled={act.busy} onClick={send}>{act.busy?'Sending...':'Send the review'}</button>
         <button className="b2" onClick={onDone}>Cancel</button></div>
     </div></div>;
+}
+
+/* Change the delivery address, until the courier has picked the order up. */
+function ChangeAddress({o,onDone}:{o:Order,onDone:(o:Order)=>void}){
+  const addr=useAsync(()=>buyerApi.addresses(),[]);
+  const [open,setOpen]=useState(false),[pick,setPick]=useState('');
+  const act=useAction();
+  return <div className="by-box"><h3>Delivery address</h3>
+    <div className="sub" style={{marginTop:0}}>Delivering to {o.buyerArea}. You can change this until the order is picked up.</div>
+    {!open?<button type="button" className="b2" onClick={()=>setOpen(true)}>Change delivery address</button>
+    :<>{(addr.data||[]).map(a=><label key={a.id} className={`by-opt${pick===a.id?' on':''}`}>
+        <input type="radio" name="chg" checked={pick===a.id} onChange={()=>setPick(a.id)}/>
+        <span><b>{a.name}</b>, {a.line}, {a.city}, {a.state} {a.pincode}</span></label>)}
+      {act.err&&<ErrBox msg={act.err}/>}
+      <div className="row" style={{gap:8}}>
+        <button type="button" className="b1" disabled={!pick||act.busy} onClick={()=>{const a=(addr.data||[]).find(x=>x.id===pick);
+          if(a)act.run(()=>buyerApi.changeOrderAddress(o.id,a),x=>{onDone(x);setOpen(false)},'The delivery address is changed.')}}>Use this address</button>
+        <button type="button" className="b2" onClick={()=>{location.hash='#/profile'}}>Add new address</button>
+        <button type="button" className="b2" onClick={()=>setOpen(false)}>Cancel</button></div></>}
+  </div>;
 }

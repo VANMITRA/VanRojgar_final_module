@@ -68,7 +68,7 @@ export function isAdminLogin(loginId, password) {
 
 export const ADMIN_USER = () => ({
   id: 'admin',
-  name: 'VanRozgar team',
+  name: config.ADMIN_NAME || 'VanRozgar team',
   email: String(config.ADMIN_EMAIL).trim().toLowerCase(),
   phone: '',
   role: 'team'
