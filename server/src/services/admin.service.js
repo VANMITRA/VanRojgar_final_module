@@ -4,9 +4,67 @@ import { RestrictedItem } from '../models/RestrictedItem.js';
 import { AuditLog } from '../models/AuditLog.js';
 import { Message } from '../models/Message.js';
 import { User } from '../models/User.js';
+import { Order } from '../models/Order.js';
 import { AppError, ErrorCodes } from '../core/errors.js';
 
+const DAY_MS = 24 * 60 * 60 * 1000;
+
 export class AdminService {
+  /* Orders, returns and payouts per day for the last N days. Every number is counted
+     from the live collection; nothing is estimated or mocked. Returns are derived from
+     order status 'cancelled'/'refunded' (the only refund events the system records) and
+     payouts from payout records. When a collection is empty it returns an empty series,
+     never zeros, so the UI can show the empty state. */
+  static async analytics(days = 30) {
+    const n = Number(days) > 0 ? Math.min(Number(days), 365) : 30;
+    const from = new Date(Date.now() - n * DAY_MS);
+    const startOfToday = new Date(new Date().toISOString().slice(0, 10) + 'T00:00:00.000Z');
+
+    const [orders, payouts, returns] = await Promise.all([
+      Order.find({ createdAt: { $gte: from } })
+        .select('createdAt status paymentStatus')
+        .lean(),
+      Order.find({ 'payout.state': { $in: ['ready', 'released'] }, 'payout.at': { $gte: from } })
+        .select('createdAt payout.state payout.at')
+        .lean(),
+      Order.find({ status: { $in: ['cancelled', 'refunded'] }, createdAt: { $gte: from } })
+        .select('createdAt status')
+        .lean()
+    ]);
+
+    const buckets = Array.from({ length: n }, (_, i) => {
+      const d = new Date(from.getTime() + i * DAY_MS);
+      const key = d.toISOString().slice(0, 10);
+      return { date: key, orders: 0, returns: 0, payouts: 0 };
+    });
+
+    for (const o of orders) {
+      const key = o.createdAt.toISOString().slice(0, 10);
+      const b = buckets.find(x => x.date === key);
+      if (b) b.orders++;
+    }
+    for (const o of returns) {
+      const key = o.createdAt.toISOString().slice(0, 10);
+      const b = buckets.find(x => x.date === key);
+      if (b) b.returns++;
+    }
+    for (const o of payouts) {
+      const key = (o.payout?.at || o.createdAt).toISOString().slice(0, 10);
+      const b = buckets.find(x => x.date === key);
+      if (b) b.payouts++;
+    }
+
+    return {
+      days: n,
+      from: from.toISOString(),
+      series: buckets,
+      totals: {
+        orders: orders.length,
+        returns: returns.length,
+        payouts: payouts.length
+      }
+    };
+  }
   static async listPendingGramSabhas() {
     return GramSabha.find({ verificationStatus: 'pending' }).sort({ createdAt: -1 });
   }

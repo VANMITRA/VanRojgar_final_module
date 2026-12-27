@@ -7,7 +7,7 @@ dotenv.config();
 
 const configSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
-  PORT: z.coerce.number().default(3000),
+  PORT: z.coerce.number().default(3001),
   MONGODB_URI: z.string().min(1).default('mongodb://127.0.0.1:27017/vanrozgar'),
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace']).default('info'),
   GIT_SHA: z.string().default('unknown'),

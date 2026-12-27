@@ -10,6 +10,12 @@ CFR_Nashik_2026_MRSAC_Resources.docx
 !.env.example
 server/.env
 website/.env
+server/.data/
+key.properties
+*.p12
+*.key
+*service-account*.json
+*credentials*.json
 *.pem
 *.jks
 *.keystore
@@ -21,3 +27,7 @@ venv/
 .venv/
 .dart_tool/
 __pycache__/
+
+server/.data/
+docs/qa/
+.claude/settings.local.json

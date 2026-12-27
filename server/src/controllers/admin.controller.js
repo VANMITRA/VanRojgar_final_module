@@ -3,6 +3,18 @@ import { ListingService } from '../services/listing.service.js';
 import { successEnvelope, serializeGramSabha } from '../core/serializers.js';
 
 export class AdminController {
+  static async analytics(req, res, next) {
+    try {
+      const days = (req.query.days && /^[1-9][0-9]{0,2}$/.test(String(req.query.days)))
+        ? Number(req.query.days)
+        : 30;
+      const data = await AdminService.analytics(days);
+      return res.json(successEnvelope(data));
+    } catch (err) {
+      next(err);
+    }
+  }
+
   static async listPendingGramSabhas(req, res, next) {
     try {
       const gss = await AdminService.listPendingGramSabhas();

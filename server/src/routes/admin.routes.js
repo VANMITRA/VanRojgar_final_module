@@ -18,6 +18,7 @@ export const adminRouter = Router();
 // Restricted strictly to 'team' role
 adminRouter.use(authenticate, authorize('team'));
 
+adminRouter.get('/analytics', AdminController.analytics);
 adminRouter.get('/gramsabhas', AdminController.listPendingGramSabhas);
 adminRouter.patch('/gramsabhas/:id/verification', validate(verifyGramSabhaSchema), AdminController.verifyGramSabha);
 
