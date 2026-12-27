@@ -22,7 +22,19 @@ const UserSchema = new mongoose.Schema({
   address: { type: String, trim: true },
   buyerType: { type: String, enum: ['Person', 'Business'] },
   isDeliveryApplicant: { type: Boolean, default: false },
-  status: { type: String, enum: ['active', 'suspended'], default: 'active' }
+  status: { type: String, enum: ['active', 'suspended'], default: 'active' },
+  // Identity check of a seller. Absent = not verified. No Aadhaar number, image or QR data is ever stored.
+  sellerVerification: {
+    aadhaarVerificationStatus: { type: String, enum: ['pending', 'verified', 'failed', 'manual_review'] },
+    aadhaarVerificationDate: Date,
+    verificationReferenceId: String,
+    verificationMethod: { type: String, enum: ['secure_qr', 'manual'] },
+    verificationFailureReason: String,
+    consentAt: Date,
+    startedAt: Date,
+    // The signed name, kept only while a person has to compare it
+    reviewName: { type: String, select: false }
+  }
 }, {
   timestamps: true
 });

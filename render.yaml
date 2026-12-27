@@ -22,6 +22,8 @@ services:
         sync: false
       - key: UPI_ID
         sync: false   # the team UPI ID (name@bank); empty switches UPI off
+      - key: AADHAAR_CERT_PATHS
+        value: "certs/uidai/uidai_offline_publickey_2026.cer,certs/uidai/uidai_offline_publickey_17022026.cer,certs/uidai/uidai_offline_publickey_26022021.cer,certs/uidai/uidai_offline_publickey_29032019.cer"   # UIDAI public certificates, not secrets
 
   # The livelihood report server (Python). It must use the SAME JWT_SECRET and database as vanrozgar-api
   # (see docs/DEPLOY.md section 7). Secrets are entered in the Render dashboard, never in this file.

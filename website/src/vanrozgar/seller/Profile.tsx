@@ -1,4 +1,5 @@
 import {useState} from 'react';
+import AadhaarVerify from './AadhaarVerify';
 import {sellerApi} from './api';
 import type {Seller} from './types';
 import {Chip,ErrBox,SellerPage,rs,useAction,when} from './ui';
@@ -32,6 +33,8 @@ function Body({s}:{s:Seller}){
       <div className="sl-help">Joined {when(me.createdAt)}</div>
     </div>
 
+    <AadhaarVerify/>
+
     <div className="sl-card"><h3>What buyers can see</h3>
       {[['Name',me.businessName||me.fullName],['Where you are',`${me.district}, ${me.state}`],
         ['Craft',me.craftType],['Badge',me.status==='approved'?me.badge||'-':'After approval'],
@@ -45,7 +48,7 @@ function Body({s}:{s:Seller}){
         ['Bank account','\u2022\u2022\u2022\u2022 '+me.bank.accountLast4],['IFSC',me.bank.ifsc],
         ['PAN',me.panLast4?'\u2022\u2022\u2022\u2022 '+me.panLast4:'Not given']]
         .map(r=><div key={r[0]} className="sl-row"><span>{r[0]}</span><b>{r[1]||'-'}</b></div>)}
-      <div className="sl-help">We never ask for an Aadhaar copy. Your full account number is never kept in this browser.</div>
+      <div className="sl-help">Your full account number is never kept in this browser.</div>
     </div>
 
     <div className="sl-card">

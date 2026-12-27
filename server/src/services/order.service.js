@@ -158,7 +158,7 @@ export class OrderService {
       throw new AppError(ErrorCodes.FORBIDDEN, 'You do not have access to cancel this order', 403);
     }
 
-    if (['handed_over', 'delivered', 'closed', 'cancelled'].includes(order.orderStatus)) {
+    if (order.shipment?.trackingNumber || ['handed_over', 'delivered', 'closed', 'cancelled'].includes(order.orderStatus)) {
       throw new AppError(ErrorCodes.CONFLICT, `Cannot cancel an order with status '${order.orderStatus}'`, 409);
     }
 

@@ -1,5 +1,7 @@
 import dotenv from 'dotenv';
 import { z } from 'zod';
+import { fileURLToPath } from 'node:url';
+import path from 'node:path';
 
 dotenv.config();
 
@@ -22,6 +24,8 @@ const configSchema = z.object({
   SEED_TEAM_PASSWORD: z.string().default('VanMitraAdmin@2026'),
   // The team's UPI ID for buyers' UPI payments. Never committed: set it in the Render dashboard. Empty = UPI is off.
   UPI_ID: z.string().trim().regex(/^([A-Za-z0-9._-]{2,256}@[A-Za-z][A-Za-z0-9]{1,63})?$/, 'UPI_ID must look like name@bank').default(''),
+  // Courier tracking (DTDC, Speed Post). Empty = tracking numbers are saved but not looked up.
+  TRACK17_API_KEY: z.string().trim().default(''),
   UPI_PAYEE_NAME: z.string().trim().default('VanRozgar'),
   // The admin's own email and password. They live in server/.env (never committed, never logged,
   // never sent to the browser) and are compared here on the server only. Empty = no admin login.
@@ -30,6 +34,8 @@ const configSchema = z.object({
   DEMO_ADMIN_EMAIL: z.string().trim().default(''),
   ADMIN_PASSWORD: z.string().default(''),
   // A demo buyer that can log in while MongoDB is down. Forced off in production, below.
+  // Comma-separated paths of UIDAI's public certificates (.cer), downloaded from uidai.gov.in. Empty = Aadhaar verification is off.
+  AADHAAR_CERT_PATHS: z.string().trim().default(''),
   DEMO_MODE: z.string().transform(v => v === 'true').default('false'),
 });
 
@@ -64,6 +70,11 @@ if (parsed.data.DEMO_ADMIN_EMAIL) parsed.data.ADMIN_EMAIL = parsed.data.DEMO_ADM
 
 // A demo login must never be possible on the live site, whatever server/.env says.
 if (parsed.data.NODE_ENV === 'production') parsed.data.DEMO_MODE = false;
+
+// Relative certificate paths are relative to server/, wherever the server is started from
+const serverDir = fileURLToPath(new URL('../../', import.meta.url));
+parsed.data.AADHAAR_CERT_PATHS = parsed.data.AADHAAR_CERT_PATHS.split(',')
+  .map((p) => p.trim()).filter(Boolean).map((p) => path.resolve(serverDir, p)).join(',');
 
 export const config = {
   ...parsed.data,

@@ -47,7 +47,7 @@ const GUIDE:[string,string,string[]][]=[
   ['file-text','Papers and legal details',[
     'Your own phone number, your craft and your pick-up address. The team checks them once.',
     'Bank account and IFSC for your payout. These are never shown to buyers.',
-    'PAN is optional. We never ask for a copy of your Aadhaar.',
+    'PAN is optional. Aadhaar verification is optional, and we do not save the file or your Aadhaar number.',
     'For food and forest produce you must enter the ingredients, the packing date and the shelf life.',
     'For jewellery and metal you must say what the metal is. For anything for children, say it is safe and non-toxic.']],
   ['cash','Money and returns',[

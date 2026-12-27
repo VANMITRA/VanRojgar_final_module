@@ -14,10 +14,12 @@ const RequestSchema = new mongoose.Schema({
   unit: { type: String, required: true },
   deliveryPref: {
     type: String,
-    enum: ['pickup', 'delivery'],
+    enum: ['pickup', 'delivery', 'courier'],
     default: 'pickup'
   },
   dropVillage: { type: String, trim: true },
+  // Courier parcel: where it goes and the charge the buyer was shown
+  shipping: { pincode: String, address: String, courier: String, chargePaise: Number, grams: Number, quantity: Number },
   paymentMethod: { type: String, enum: ['upi', 'cod'], default: 'cod' },
   dropLocation: {
     type: {

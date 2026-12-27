@@ -25,7 +25,7 @@ const BODY:Record<Kind,[string,string[]][]>={
     ['Returns',['A buyer may ask for a return within 7 days of delivery, and must report damage within 48 hours. Our team decides each case from the photos.']],
     ['Money',['Your payout is released after delivery and after the return window has passed, to the bank account you gave at registration. Bank details are never shown to buyers.']],
     ['If we have to stop you selling',['Repeated complaints, wrong or copied photos, or goods that are not what was listed can lead to a warning and then to the account being blocked. A blocked account cannot list or sell, and its products leave the shop.']],
-    ['What we never ask for',['We never ask for a copy of your Aadhaar. PAN is optional. We never ask for your bank password or any one-time code.']],
+    ['What we never ask for',['Aadhaar verification of a seller is optional: the file you upload is checked and not saved, and your Aadhaar number is not stored. PAN is optional. We never ask for your bank password or any one-time code.']],
   ],
   terms:[
     ['Using the site',['Anyone may look at VanRozgar and search it. You need to log in with your phone number to use the cart or the wishlist, to order, or to ask for a return.']],

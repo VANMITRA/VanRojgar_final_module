@@ -17,7 +17,7 @@ const OrderSchema = new mongoose.Schema({
     totalPaise: { type: Number, required: true }
   },
   fulfilment: {
-    method: { type: String, enum: ['pickup', 'delivery'], default: 'pickup' },
+    method: { type: String, enum: ['pickup', 'delivery', 'courier'], default: 'pickup' },
     dropVillage: String,
     dropLocation: {
       type: { type: String, enum: ['Point'], default: 'Point' },
@@ -63,6 +63,17 @@ const OrderSchema = new mongoose.Schema({
     actorId: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
     note: String
   }],
+  // Courier charge the buyer pays on top of line.totalPaise
+  shipping: { pincode: String, address: String, courier: String, chargePaise: { type: Number, default: 0 } },
+  // Parcel sent by courier; status and events come from the tracking service
+  shipment: {
+    courier: { type: String, enum: ['dtdc', 'speed_post'] },
+    trackingNumber: String,
+    status: String,
+    events: [{ _id: false, at: Date, text: String, location: String }],
+    registeredAt: Date,
+    checkedAt: Date
+  },
   deliveryId: { type: mongoose.Schema.Types.ObjectId, ref: 'Delivery' }
 }, {
   timestamps: true

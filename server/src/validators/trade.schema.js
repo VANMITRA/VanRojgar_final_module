@@ -3,7 +3,9 @@ import { z } from 'zod';
 export const createRequestSchema = z.object({
   listingId: z.string().min(1, 'Listing ID is required'),
   quantity: z.coerce.number().positive('Quantity must be greater than zero'),
-  deliveryPref: z.enum(['pickup', 'delivery']).default('pickup'),
+  deliveryPref: z.enum(['pickup', 'delivery', 'courier']).default('pickup'),
+  pincode: z.string().trim().regex(/^[1-9]\d{5}$/, 'Enter a 6 digit pincode').optional(),
+  address: z.string().trim().min(10).max(300).optional(),
   paymentMethod: z.enum(['upi', 'cod']).default('cod'),
   dropVillage: z.string().trim().optional(),
   reason: z.string().trim().optional()

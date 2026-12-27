@@ -1,0 +1,8 @@
+{
+  "name": "vanrozgar",
+  "private": true,
+  "scripts": {
+    "setup": "npm install --prefix server && npm install --prefix website",
+    "dev": "node dev.mjs"
+  }
+}

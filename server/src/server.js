@@ -27,7 +27,9 @@ async function bootstrap() {
       await RateLimit.deleteMany({ key: /^login:/ }).catch(() => {});
       logger.info('🧹 Cleared development login rate limit locks');
     }
-    const server = app.listen(config.PORT, '0.0.0.0', () => {
+    const server = app.listen(config.PORT, '0.0.0.0', (err) => {
+      // e.g. the port is already taken: say so instead of claiming to listen
+      if (err) { logger.fatal({ err }, `Cannot listen on port ${config.PORT}`); process.exit(1); }
       logger.info(`🚀 VanRozgar Server listening on port ${config.PORT} [${config.NODE_ENV}]`);
       logger.info(`📡 API endpoint: http://localhost:${config.PORT}/api/v1`);
     });

@@ -55,10 +55,10 @@ export class PaymentService {
       throw new AppError(ErrorCodes.CONFLICT, 'UPI is not set up on this server yet. Choose cash on delivery.', 409);
     }
     return {
-      link: buildUpiLink({ orderId: order._id, totalPaise: order.line.totalPaise }),
+      link: buildUpiLink({ orderId: order._id, totalPaise: order.line.totalPaise + (order.shipping?.chargePaise || 0) }),
       payeeName: config.UPI_PAYEE_NAME,
       upiId: config.UPI_ID,
-      amountPaise: order.line.totalPaise
+      amountPaise: order.line.totalPaise + (order.shipping?.chargePaise || 0)
     };
   }
 

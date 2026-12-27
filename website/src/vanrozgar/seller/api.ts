@@ -84,7 +84,7 @@ export const sellerApi={
     const d=db();
     if(d.sellers.some(x=>x.phone===payload.phone))fail('already_registered','This phone number already has a seller account.');
     const s:Seller={...payload,id:M.nextId(d,'SLR'),status:'waiting',createdAt:now(),
-      badge:payload.kind==='business'?'Verified Business':'Verified Seller'};
+      badge:payload.kind==='business'?'Verified Business':undefined};
     M.putSeller(d,s);d.sellerId=s.id;
     /* The team is told there is a new seller to check (Section 5.2). */
     d.notices.unshift({id:M.nextId(d,'NTC'),at:now(),to:'admin',event:'seller_waiting',

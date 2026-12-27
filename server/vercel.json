@@ -1,4 +1,9 @@
 {
+  "functions": {
+    "api/index.js": {
+      "includeFiles": "{certs/**,node_modules/@hyzyla/pdfium/dist/*.wasm,node_modules/zxing-wasm/dist/reader/*.wasm}"
+    }
+  },
   "rewrites": [
     {
       "source": "/(.*)",

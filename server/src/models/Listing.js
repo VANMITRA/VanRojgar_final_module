@@ -27,6 +27,7 @@ const ListingSchema = new mongoose.Schema({
     enum: ['kg', 'g', 'quintal', 'litre', 'piece', 'bundle', 'jar', 'bag'],
     required: true
   },
+  weightGrams: { type: Number, min: 1 }, // packed weight of one unit, for the courier charge
   pricePerUnitPaise: { type: Number, required: true, min: 0 }, // selling price, integer paise
   mrpPerUnitPaise: { type: Number, min: 0 }, // original price (MRP), set by the seller; never below the selling price
   mode: {

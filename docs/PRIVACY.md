@@ -15,3 +15,5 @@ Same text as the app's **About & Privacy** screen (`app/lib/features/about/about
 **Deletion:** to have an account and report deleted, contact the VanRozgar team. There is no self-service delete yet (open item).
 
 **To confirm before the judges:** a named contact for deletion requests; that no other SDK collects data in the APK build.
+
+**Seller identity check (website, optional):** a seller may upload an Aadhaar picture or e-Aadhaar PDF, after giving consent. The server reads the Secure QR code, checks the UIDAI signature, compares the name and discards the file. It never stores the file, the Aadhaar number or the QR data. It keeps the result, the date, the consent time and a random reference; if the name differs, the name on the card is kept until the team has reviewed it. A seller can instead ask the team to check identity another way.

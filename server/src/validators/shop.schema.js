@@ -25,11 +25,18 @@ export const cartCheckoutSchema = z.object({
     listingId: z.string().min(1, 'Listing ID is required'),
     quantity: z.coerce.number().positive('Quantity must be greater than zero')
   })).min(1, 'The cart is empty').max(20, 'At most 20 products in one checkout'),
-  deliveryPref: z.enum(['pickup', 'delivery']).default('pickup'),
+  deliveryPref: z.enum(['pickup', 'delivery', 'courier']).default('pickup'),
+  pincode: z.string().trim().regex(/^[1-9]\d{5}$/, 'Enter a 6 digit pincode').optional(),
+  address: z.string().trim().min(10).max(300).optional(),
   paymentMethod: z.enum(['upi', 'cod']).default('cod'),
   dropVillage: z.string().trim().optional(),
   reason: z.string().trim().optional()
 }).refine((d) => new Set(d.items.map((i) => i.listingId)).size === d.items.length, {
   message: 'The same product appears twice. Add up its quantity instead.',
   path: ['items']
+});
+
+export const shippingQuoteSchema = z.object({
+  items: z.array(z.object({ listingId: z.string().regex(/^[a-f0-9]{24}$/i), quantity: z.coerce.number().positive() })).min(1).max(20),
+  pincode: z.string().trim().regex(/^[1-9]\d{5}$/, 'Enter a 6 digit pincode')
 });

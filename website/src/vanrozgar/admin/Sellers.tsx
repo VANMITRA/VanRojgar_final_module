@@ -151,7 +151,7 @@ export function SellerDetail({id}:{id:string}){
                   <dt>Company registration</dt><dd>{s.companyRegNumber||'Not given'}</dd>
                   <dt>Udyam</dt><dd>{s.udyamNumber||'Not given'}</dd></>}
           </dl>
-          <div className="lc" style={{fontSize:12,marginTop:8}}>Aadhaar copies are never asked for or kept.</div>
+          <div className="lc" style={{fontSize:12,marginTop:8}}>Aadhaar copies and numbers are never kept.</div>
         </div>
 
         <div className="ad-box">

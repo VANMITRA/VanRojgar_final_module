@@ -1,5 +1,6 @@
 import { OrderService } from '../services/order.service.js';
 import { PaymentService } from '../services/payment.service.js';
+import { ShipmentService } from '../services/shipment.service.js';
 import { successEnvelope } from '../core/serializers.js';
 
 export class OrderController {
@@ -20,6 +21,22 @@ export class OrderController {
     try {
       const order = await OrderService.getOrderById(req.params.id, req.user);
       return res.json(successEnvelope(order));
+    } catch (err) {
+      next(err);
+    }
+  }
+
+  static async dispatch(req, res, next) {
+    try {
+      return res.json(successEnvelope(await ShipmentService.dispatch(req.params.id, req.user, req.body)));
+    } catch (err) {
+      next(err);
+    }
+  }
+
+  static async tracking(req, res, next) {
+    try {
+      return res.json(successEnvelope(await ShipmentService.track(req.params.id, req.user)));
     } catch (err) {
       next(err);
     }

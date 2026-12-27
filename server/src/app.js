@@ -4,6 +4,7 @@ import cors from 'cors';
 import pinoHttp from 'pino-http';
 import { logger } from './core/logger.js';
 import { config } from './core/config.js';
+import { connectDB } from './core/db.js';
 import { requestIdMiddleware } from './middleware/requestId.js';
 import { errorHandler } from './middleware/errorHandler.js';
 import { notImplemented } from './middleware/notImplemented.js';
@@ -21,6 +22,7 @@ import { deliveryRouter } from './routes/delivery.routes.js';
 import { barterRouter } from './routes/barter.routes.js';
 import { shopRouter } from './routes/shop.routes.js';
 import { adminRouter } from './routes/admin.routes.js';
+import { sellerVerificationRouter } from './routes/sellerVerification.routes.js';
 
 export const app = express();
 
@@ -54,6 +56,8 @@ const corsOptions = config.CORS_ORIGINS
   : { origin: true, credentials: true }; // Allow mobile apps / localhost
 
 app.use(cors(corsOptions));
+// Every request makes sure the database is connected (health still answers when it is not)
+app.use(async (req, res, next) => { await connectDB().catch(() => {}); next(); });
 app.use(express.json({ limit: '100kb' }));
 
 // Mount API v1 Routes
@@ -72,6 +76,7 @@ apiV1.use('/delivery-partners', deliveryRouter);
 apiV1.use('/deliveries', deliveryRouter);
 apiV1.use('/barter-requests', barterRouter);
 apiV1.use('/admin', adminRouter);
+apiV1.use('/seller/aadhaar', sellerVerificationRouter);
 
 // Phase B4 Planned endpoints (501 NOT_IMPLEMENTED contract)
 apiV1.use('/images', notImplemented('Photo uploads and image storage', 'B4'));

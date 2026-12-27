@@ -23,9 +23,9 @@ async function fixSrvDns(uri) {
 }
 
 export async function connectDB() {
-  if (cached.conn) {
-    return cached.conn;
-  }
+  if (mongoose.connection.readyState === 1) return mongoose;
+  // A paused serverless instance can lose the connection: forget the old one and connect again
+  if (cached.conn) cached.conn = cached.promise = null;
 
   if (!cached.promise) {
     const opts = {
@@ -36,10 +36,10 @@ export async function connectDB() {
 
     await fixSrvDns(config.MONGODB_URI);
     cached.promise = mongoose.connect(config.MONGODB_URI, opts).then((m) => {
-      logger.info(' Connected to MongoDB Atlas / Local MongoDB instance');
+      logger.info(`✅ MongoDB connected: ${m.connection.host}/${m.connection.name}`);
       return m;
     }).catch((err) => {
-      logger.error({ err }, ' MongoDB connection failed');
+      logger.error({ err }, '❌ MongoDB NOT connected. Check MONGODB_URI in server/.env and Atlas Network Access');
       cached.promise = null;
       throw err;
     });

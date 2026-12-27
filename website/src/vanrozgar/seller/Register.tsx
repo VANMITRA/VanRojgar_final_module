@@ -5,6 +5,7 @@ import {useApp} from '../store';
 import {CARPET,CraftShot} from '../crop';
 import {STATES} from '../sell/states';
 import {sellerApi} from './api';
+import AadhaarVerify from './AadhaarVerify';
 import {COMMUNITY_LIST} from './mock';
 import {CATEGORIES} from './config';
 import type {BankCheck,Seller} from './types';
@@ -229,6 +230,9 @@ export default function Register(){
       </div>
       <CraftShot p={CARPET} className="rg-shot"/>
     </div>
+
+    {/* Aadhaar comes first. Its name box is the same value as Full name below. */}
+    <AadhaarVerify name={v.fullName} onName={set('fullName')}/>
 
     {/* ---------- 1. about you ---------- */}
     <section className="rg-card">

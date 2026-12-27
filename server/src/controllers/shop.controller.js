@@ -1,4 +1,5 @@
 import { ShopService } from '../services/shop.service.js';
+import { quoteCart } from '../services/shipping.service.js';
 import { successEnvelope } from '../core/serializers.js';
 
 export class ShopController {
@@ -29,6 +30,14 @@ export class ShopController {
   static async stock(req, res, next) {
     try {
       return res.json(successEnvelope(await ShopService.stock(req.validatedQuery.ids)));
+    } catch (err) {
+      next(err);
+    }
+  }
+
+  static async shippingQuote(req, res, next) {
+    try {
+      return res.json(successEnvelope(await quoteCart(req.body.items, req.body.pincode)));
     } catch (err) {
       next(err);
     }

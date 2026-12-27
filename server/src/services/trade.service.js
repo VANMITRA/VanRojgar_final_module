@@ -7,6 +7,7 @@ import { Delivery } from '../models/Delivery.js';
 import { AppError, ErrorCodes } from '../core/errors.js';
 import { config } from '../core/config.js';
 import { assertValidTransition } from './requestMachine.js';
+import { quoteShipping } from './shipping.service.js';
 import { minimumOrderProblem } from '../core/pricing.js';
 
 export class TradeService {
@@ -53,7 +54,7 @@ export class TradeService {
       );
     }
 
-    if (data.deliveryPref === 'delivery' && listing.fulfilment === 'pickup') {
+    if (data.deliveryPref !== 'pickup' && listing.fulfilment === 'pickup') {
       throw new AppError(
         ErrorCodes.VALIDATION_ERROR,
         'This listing is available for pickup only; delivery is not offered',
@@ -65,7 +66,17 @@ export class TradeService {
       throw new AppError(ErrorCodes.CONFLICT, 'UPI payment is not set up yet. Choose cash on delivery.', 409);
     }
 
+    let shipping;
+    if (data.deliveryPref === 'courier') {
+      if (!data.pincode || !data.address) {
+        throw new AppError(ErrorCodes.VALIDATION_ERROR, 'Courier delivery needs your address and pincode', 422);
+      }
+      const quote = await quoteShipping(listing, data.quantity, data.pincode);
+      shipping = { ...quote, pincode: data.pincode, address: data.address, quantity: data.quantity };
+    }
+
     const request = await Request.create({
+      shipping,
       listingId: listing._id,
       requesterId: user._id,
       requesterRole: user.role,
@@ -212,6 +223,14 @@ export class TradeService {
       });
       await request.save({ session: session || undefined });
 
+      // A counter offer may have changed the quantity: only then is the courier charge worked out again
+      let shipping;
+      if (request.deliveryPref === 'courier') {
+        const { pincode, address, quantity } = request.shipping;
+        const quote = quantity === qty ? request.shipping : await quoteShipping(listing, qty, pincode);
+        shipping = { pincode, address, courier: quote.courier, chargePaise: quote.chargePaise };
+      }
+
       // Create Order - respect agreed counter-offer price if present
       const unitPricePaise = (request.counter && request.counter.pricePerUnitPaise)
         ? request.counter.pricePerUnitPaise
@@ -231,6 +250,7 @@ export class TradeService {
           pricePerUnitPaise: unitPricePaise,
           totalPaise
         },
+        shipping,
         fulfilment: {
           method: request.deliveryPref,
           dropVillage: request.dropVillage,

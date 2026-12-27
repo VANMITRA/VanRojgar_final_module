@@ -159,6 +159,10 @@ export class AuthService {
 
   static async updateProfile(userId, updateData) {
     await assertEmailFree(updateData.email, userId);
+    // A verification belongs to the name it was checked against: a new name starts again
+    if (updateData.name) {
+      await User.updateOne({ _id: userId, name: { $ne: updateData.name } }, { $unset: { sellerVerification: 1 } });
+    }
     const user = await User.findByIdAndUpdate(
       userId,
       { $set: updateData },

@@ -143,6 +143,7 @@ export class ListingService {
       minOrderQuantity: data.minOrderQuantity ?? 1,
       isSample: data.isSample === true,
       unit: data.unit,
+      weightGrams: data.weightGrams,
       pricePerUnitPaise,
       mrpPerUnitPaise: data.mrpPerUnitRupees !== undefined ? Math.round(data.mrpPerUnitRupees * 100) : pricePerUnitPaise,
       mode: data.mode,
@@ -255,6 +256,7 @@ export class ListingService {
     if (updateData.barterWants !== undefined) listing.barterWants = updateData.barterWants;
     if (updateData.status) listing.status = updateData.status;
     if (updateData.fulfilment) listing.fulfilment = updateData.fulfilment;
+    if (updateData.weightGrams) listing.weightGrams = updateData.weightGrams;
 
     await listing.save();
     return serializeListing(listing, { isOwnerOrParticipant: true });
