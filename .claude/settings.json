@@ -1,121 +1,21 @@
 {
   "permissions": {
     "deny": [
-      {
-        "tool": "Read",
-        "path": ".env"
-      },
-      {
-        "tool": "Read",
-        "path": ".env.*"
-      },
-      {
-        "tool": "Edit",
-        "path": ".env"
-      },
-      {
-        "tool": "Edit",
-        "path": ".env.*"
-      },
-      {
-        "tool": "Read",
-        "path": "*.pem"
-      },
-      {
-        "tool": "Edit",
-        "path": "*.pem"
-      },
-      {
-        "tool": "Read",
-        "path": "*.key"
-      },
-      {
-        "tool": "Edit",
-        "path": "*.key"
-      },
-      {
-        "tool": "Read",
-        "path": "*.p12"
-      },
-      {
-        "tool": "Edit",
-        "path": "*.p12"
-      },
-      {
-        "tool": "Read",
-        "path": "*.jks"
-      },
-      {
-        "tool": "Edit",
-        "path": "*.jks"
-      },
-      {
-        "tool": "Read",
-        "path": "*.keystore"
-      },
-      {
-        "tool": "Edit",
-        "path": "*.keystore"
-      },
-      {
-        "tool": "Read",
-        "path": "key.properties"
-      },
-      {
-        "tool": "Edit",
-        "path": "key.properties"
-      },
-      {
-        "tool": "Read",
-        "path": "local.properties"
-      },
-      {
-        "tool": "Edit",
-        "path": "local.properties"
-      },
-      {
-        "tool": "Read",
-        "path": "google-services.json"
-      },
-      {
-        "tool": "Edit",
-        "path": "google-services.json"
-      },
-      {
-        "tool": "Read",
-        "path": "data/**"
-      },
-      {
-        "tool": "Edit",
-        "path": "data/**"
-      },
-      {
-        "tool": "Read",
-        "path": "server/.data/**"
-      },
-      {
-        "tool": "Edit",
-        "path": "server/.data/**"
-      },
-      {
-        "tool": "Read",
-        "path": "*.xlsx"
-      },
-      {
-        "tool": "Read",
-        "path": "*.xls"
-      },
-      {
-        "tool": "Read",
-        "path": "CFR_Nashik_2026_MRSAC_Resources.docx"
-      }
+      "Read(**/.env)", "Read(**/.env.local)", "Read(**/.env.production)", "Read(**/.env.development)",
+      "Edit(**/.env)", "Edit(**/.env.local)", "Edit(**/.env.production)", "Edit(**/.env.development)",
+      "Read(**/*.pem)", "Read(**/*.key)", "Read(**/*.p12)", "Read(**/*.jks)", "Read(**/*.keystore)",
+      "Read(**/key.properties)", "Read(**/local.properties)", "Read(**/google-services.json)",
+      "Read(./data/**)", "Read(./server/.data/**)", "Read(**/*.xlsx)", "Read(**/*.xls)",
+      "Read(./CFR_Nashik_2026_MRSAC_Resources.docx)"
     ]
   },
   "hooks": {
     "PreToolUse": [
       {
-        "matcher": "Read|Edit|Write|Bash|PowerShell",
-        "command": "node -e 'const input = process.argv[1] || \"\"; const forbidden = /(\\.env(\\.[^\\/]+)?$|\\.pem$|\\.key$|\\.p12$|\\.jks$|\\.keystore$|key\\.properties|local\\.properties|google-services\\.json|service-account|credentials|data[\\/].*|server\\/\\.data[\\/].*|\\.xlsx$|\\.xls$|CFR_Nashik_2026_MRSAC_Resources\\.docx)/i; if (forbidden.test(input) && !/\\.env\\.example/i.test(input)) { console.error(\"BLOCKED: Access to sensitive/secret path denied by security policy.\"); process.exit(1); }'"
+        "matcher": "Read|Edit|Write|Grep|Bash|PowerShell",
+        "hooks": [
+          { "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/protect.js\"" }
+        ]
       }
     ]
   }
